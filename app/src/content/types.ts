@@ -23,9 +23,10 @@ export type YardGameId = (typeof YARD_GAME_IDS)[number];
 /**
  * 2026-11-13 (spec-dao-moi-xe-ra-dao): the rides — the plane, the train and the rocket left the yard for the island.
  * Each is a moving (or parked) thing on the map with no kart stop: a tap on it zooms in and opens its game
- * (content/stations.ts › RIDES). Scene key === GameId still holds.
+ * (content/stations.ts › RIDES). Scene key === GameId still holds. 2026-11-30 (spec-mua-lan): Múa lân, the lion
+ * flying in the island's sky.
  */
-export const RIDE_GAME_IDS = ['plane', 'train', 'rocket'] as const;
+export const RIDE_GAME_IDS = ['plane', 'train', 'rocket', 'lion-dance'] as const;
 export type RideGameId = (typeof RIDE_GAME_IDS)[number];
 
 /** Every mini-game id: the island games, the yard games, then the rides. */
@@ -98,6 +99,11 @@ export type SnapshotPartials = {
    * parts' colours, the trip's surprise and whether the flag stands. Kept on Home only while a part is on the rocket.
    */
   rocket: { step: string; colours: string[]; surprise: string; flag: boolean };
+  /**
+   * Múa lân (2026-11-30, spec-mua-lan): the show's energy (the lit lanterns follow from it) and its phase. Kept on Home
+   * only while the lion dances with some energy; any other partial starts a fresh show.
+   */
+  'lion-dance': { energy: number; phase: string };
 };
 
 /** The closed questions of a round so far (Story 2.5): a resumed round judges `nextLevel` on all of them. */

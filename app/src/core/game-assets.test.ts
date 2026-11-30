@@ -136,3 +136,18 @@ describe('multi-page atlases (Story 3.3)', () => {
     expect(releasePlan(GAME_CONTENT['dino-puzzle']!.assets)).toContainEqual({ kind: 'texture', key: 'atlas.dino-puzzle' });
   });
 });
+
+describe('binaries (spec-mua-lan: the lion GLB)', () => {
+  const WITH_GLB: GameAssets = { ...ASSETS, binaries: [{ key: 'glb.lion-dance', path: 'assets/lion-dance/lion.glb' }] };
+
+  it('loadPlan emits a binary call, skipping a cached binary key', () => {
+    expect(loadPlan(WITH_GLB, () => false)).toContainEqual({ kind: 'binary', key: 'glb.lion-dance', url: 'assets/lion-dance/lion.glb' });
+    expect(loadPlan(WITH_GLB, (kind, key) => kind === 'binary' && key === 'glb.lion-dance').map((c) => c.key)).not.toContain('glb.lion-dance');
+    // a texture with the same key does not count as the binary being cached
+    expect(loadPlan(WITH_GLB, (kind) => kind === 'texture').map((c) => c.key)).toContain('glb.lion-dance');
+  });
+
+  it('releasePlan releases the binary from the binary cache', () => {
+    expect(releasePlan(WITH_GLB)).toContainEqual({ kind: 'binary', key: 'glb.lion-dance' });
+  });
+});

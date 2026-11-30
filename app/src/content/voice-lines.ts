@@ -99,6 +99,9 @@ export const VOICE_LINES = [
   { id: 'vo.shell.invite.train', text: 'Xoài ơi, mình đi | tàu hỏa nào!', keywordPauseMs: 300 },
   { id: 'vo.shell.invite.plane', text: 'Xoài ơi, mình lái | máy bay nào!', keywordPauseMs: 300 },
   { id: 'vo.shell.invite.rocket', text: 'Xoài ơi, mình bay | lên Mặt Trăng nào!', keywordPauseMs: 300 },
+  // Múa lân (2026-11-30, spec-mua-lan): the flying lion ride — its name (said on a tap) and its idle invitation.
+  { id: 'vo.shell.station-name.lion-dance', text: 'Múa lân' },
+  { id: 'vo.shell.invite.lion-dance', text: 'Xoài ơi, mình xem | múa lân nào!', keywordPauseMs: 300 },
   // Tiệm kem (Story 1.8; 5.2): the single-flavour ask names Xoài — "Xoài ơi, kem … nào!" (+ its colour word: hồng, trắng, xanh); the
   // retry after a wrong scoop. "sô-cô-la" counts as 3 words, so its lines carry no colour word.
   // Played only through core/hint-director. Not yet approved.
@@ -509,6 +512,22 @@ export const VOICE_LINES = [
   { id: 'vo.rocket.surprise.satellite', text: 'Vệ tinh kìa!' },
   { id: 'vo.rocket.home', text: 'Về nhà thôi!' },
   { id: 'vo.rocket.parent.1', text: 'Bố mẹ | cùng đếm ngược nhé!', keywordPauseMs: 300 },
+  // Múa lân đón Tết (2026-11-30, spec-mua-lan): the prompt (the idle hint and the Speaker prompt), the wake, fast and slow,
+  // the catch, the new-year wish, the instrument names and the Tết words (naming only, no praise), the parent line.
+  { id: 'vo.lion-dance.prompt', text: 'Xoài ơi, gõ | trống nào!', keywordPauseMs: 300 },
+  { id: 'vo.lion-dance.wake', text: 'Lân thức dậy rồi!' },
+  { id: 'vo.lion-dance.fast', text: 'Nhanh quá!' },
+  { id: 'vo.lion-dance.slow', text: 'Chậm thôi…' },
+  { id: 'vo.lion-dance.catch', text: 'Lân đớp | lì xì!', keywordPauseMs: 300 },
+  { id: 'vo.lion-dance.new-year', text: 'Chúc mừng năm mới!' },
+  { id: 'vo.lion-dance.name.drum', text: 'Cái trống!' },
+  { id: 'vo.lion-dance.name.gong', text: 'Cái chiêng!' },
+  { id: 'vo.lion-dance.name.cymbals', text: 'Chũm chọe!' },
+  { id: 'vo.lion-dance.name.lion', text: 'Con lân!' },
+  { id: 'vo.lion-dance.name.lantern', text: 'Đèn lồng!' },
+  { id: 'vo.lion-dance.name.firework', text: 'Pháo hoa!' },
+  { id: 'vo.lion-dance.name.peach', text: 'Hoa đào!' },
+  { id: 'vo.lion-dance.parent.1', text: 'Bố mẹ gõ chiêng | cùng Xoài nhé!', keywordPauseMs: 300 },
 ] as const satisfies readonly VoiceLine[];
 
 export type VoiceLineId = (typeof VOICE_LINES)[number]['id'];

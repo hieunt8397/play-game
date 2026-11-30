@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AUDIO_CATALOG } from '../../src/content/audio-catalog.ts';
 import { VOICE_LINES, voiceHashPath, voicePath } from '../../src/content/voice-lines.ts';
 import { lineHash } from '../tts/line-hash.ts';
-import { ATLASES, BACKGROUNDS, TOUCH_TALK_PLATES } from '../../src/content/assets.ts';
+import { ATLASES, BACKGROUNDS, LION_DANCE_PLATES, TOUCH_TALK_PLATES } from '../../src/content/assets.ts';
 import { REQUIRED_FRAMES, dinoLayoutInfo, featureProblems, run, shadowCatalogueProblems } from './validate-content.ts';
 
 const dirs: string[] = [];
@@ -154,6 +154,12 @@ function goodTree(): string {
   for (const t of rk.textures) put(root, `assets/atlases/${t.image}`, pngHeader(2048, 2048));
   put(root, ATLASES.rocket.json, JSON.stringify(rk));
   put(root, BACKGROUNDS.rocket.path, pngHeader(2048, 1536));
+  // Múa lân (2026-11-30): the lion-dance multiatlas JSON is the real one (its frames and instrument sizes are checked);
+  // one background per parallax plate.
+  const ld = JSON.parse(readFileSync(join(APP, 'public', ATLASES['lion-dance'].json), 'utf8')) as { textures: { image: string }[] };
+  for (const t of ld.textures) put(root, `assets/atlases/${t.image}`, pngHeader(2048, 2048));
+  put(root, ATLASES['lion-dance'].json, JSON.stringify(ld));
+  for (const plate of LION_DANCE_PLATES) put(root, BACKGROUNDS[`lion-dance-${plate}`].path, pngHeader(2048, 1536));
   return root;
 }
 
@@ -182,6 +188,7 @@ function layoutDir(): string {
   put(dir, 'plane.layout.json', JSON.stringify(realLayout('plane')));
   put(dir, 'train.layout.json', JSON.stringify(realLayout('train')));
   put(dir, 'rocket.layout.json', JSON.stringify(realLayout('rocket')));
+  put(dir, 'lion-dance.layout.json', JSON.stringify(realLayout('lion-dance')));
   return dir;
 }
 

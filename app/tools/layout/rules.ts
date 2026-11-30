@@ -9,7 +9,8 @@ import { FRAME_NAME } from '../../src/content/assets.ts';
 import { decorationFootprint, decorationFrameName, padRect, rectPolygon, type Rect as DecoRect } from '../../src/core/geometry-pad.ts';
 import { gameIconFrame } from '../../src/content/game-icons.ts';
 import { distToPolyline, minWidth, pointInPolygon, polygonDistance } from './geometry.ts';
-import { circleHitsRect, hudKeepOutRects } from './hud-keep-out.ts';
+import { LION_FLIGHT, lionReachY } from '../../src/core/map-rides.ts';
+import { circleHitsRect, hudKeepOutRects, visibleRectAt } from './hud-keep-out.ts';
 import { baseRadius } from '../../src/games/pizza/geometry.ts';
 import type { PieceId, SpeciesId } from '../../src/content/games/dino-puzzle.ts';
 import { assign, clearOfSlots, displayedRect, hitRadius, pairsClear, rectGap, type StartGeo } from '../../src/games/dino-puzzle/starts.ts';
@@ -1995,6 +1996,108 @@ export function validateBand(layout: ScreenLayout, input: BandRuleInput, atlas?:
   return problems;
 }
 
+// --- Múa lân đón Tết (spec-mua-lan, 2026-11-30) --------------------------------------------------------------------
+
+/** spec-mua-lan: each instrument is drawn ≥ 150 px (its idle frame's longest side) with a tap area ≥ 120 px wide. */
+export const LION_INSTRUMENT_MIN_PX = 150;
+export const LION_INSTRUMENT_HIT_MIN_PX = 120;
+
+export interface LionDanceRuleInput {
+  ids: ScreenIds;
+  /** The instrument ids: `hit.<id>`, `anchor.<id>`, frames `<id>/idle/00` and `<id>/struck/00`. */
+  instruments: readonly string[];
+  /** The meter lanterns' layout ids (`hit.<id>`, `anchor.<id>`). */
+  lanterns: readonly string[];
+  /** The standing lion's raw hull (render.ts keeps it unpadded) and the peach tree's tap area. */
+  lion: string;
+  peach: string;
+  limits: LayoutLimits;
+  /** spacing.targetMin: a lantern's or the peach tree's (padded) hull is at least this wide. */
+  targetMin: number;
+  /** spacing.targetGap: the peach tree and each instrument keep this far from the lion's raw hull. */
+  gap: number;
+  /** 2 × spacing.targetGap: two instruments' padded hulls are at least this far apart (two fingers, two instruments). */
+  instrumentGap: number;
+  instrumentMin: number;
+  instrumentHitMin: number;
+  keepOut: readonly { readonly id: string; readonly rect: Rect }[];
+  renderScale: number;
+}
+
+/** The Múa lân rules from Tokens and the content ids (spec-mua-lan). */
+export function lionDanceLimits(ids: ScreenIds, instruments: readonly string[], lanterns: readonly string[], lion: string, peach: string): LionDanceRuleInput {
+  return {
+    ids,
+    instruments,
+    lanterns,
+    lion,
+    peach,
+    limits: layoutLimits(),
+    targetMin: Tokens.spacing.targetMin,
+    gap: Tokens.spacing.targetGap,
+    instrumentGap: 2 * Tokens.spacing.targetGap,
+    instrumentMin: LION_INSTRUMENT_MIN_PX,
+    instrumentHitMin: LION_INSTRUMENT_HIT_MIN_PX,
+    keepOut: hudKeepOutRects().map((rect) => ({ id: 'Home/Speaker keep-out zone', rect })),
+    renderScale: RENDER_SCALE,
+  };
+}
+
+/**
+ * Múa lân screen rules (spec-mua-lan; run by `render`, `atlas` and `validate:content`). Each message names the id.
+ *   - required: every id of `ids` (the instruments', lanterns', lion's and peach's hits, the anchors); with the atlas,
+ *     every frame;
+ *   - every tap area (instruments, lanterns, peach, the standing lion) lies inside the interactive rect and clear of the
+ *     Home/Speaker zones; lanterns and the peach are ≥ targetMin wide;
+ *   - instruments: each hull ≥ instrumentHitMin wide, ≥ instrumentGap from each other, ≥ gap from the lion's raw hull;
+ *     the peach ≥ gap from the lion and from every instrument;
+ *   - sizes (atlas): each instrument's idle frame has its longest side ≥ instrumentMin (design px).
+ */
+export function validateLionDance(layout: ScreenLayout, input: LionDanceRuleInput, atlas?: AtlasJsonLike): string[] {
+  const problems = requiredIdProblems(layout, input.ids);
+  const r = input.limits.rect;
+  const hull = (id: string, minW: number): readonly Point[] | undefined => {
+    const poly = layout.hits[id];
+    if (!poly) return undefined;
+    if (poly.length < MIN_HIT_POINTS) {
+      problems.push(`hit "${id}": fewer than 3 points`);
+      return undefined;
+    }
+    const w = minWidth(poly);
+    if (w < minW) problems.push(`hit "${id}": ${round2(w)} px wide (min ${minW})`);
+    const out = poly.find((p) => !inRect(p, r));
+    if (out) problems.push(`hit "${id}": ${fmt(out)} leaves the interactive rect x∈[${r.x0},${r.x1}] y∈[${r.y0},${r.y1}]`);
+    for (const k of input.keepOut) if (polygonDistance(poly, rectPolygon4(k.rect)) === 0) problems.push(`hit "${id}": reaches into the ${k.id} ${fmtRect(k.rect)}`);
+    return poly;
+  };
+  const instruments = input.instruments.flatMap((id) => {
+    const poly = hull(id, input.instrumentHitMin);
+    return poly ? [{ id, poly }] : [];
+  });
+  for (const id of input.lanterns) hull(id, input.targetMin);
+  if (!layout.hits[input.peach]) problems.push(`hit "${input.peach}": missing (the peach tree names "Hoa đào!")`);
+  const peach = hull(input.peach, input.targetMin);
+  const lion = hull(input.lion, 0);
+  const apart = (a: { id: string; poly: readonly Point[] }, b: { id: string; poly: readonly Point[] }, min: number): void => {
+    const d = polygonDistance(a.poly, b.poly);
+    if (d < min) problems.push(`hits "${a.id}" and "${b.id}": ${round2(d)} px apart (min ${min})`);
+  };
+  for (let i = 0; i < instruments.length; i++) for (let j = i + 1; j < instruments.length; j++) apart(instruments[i]!, instruments[j]!, input.instrumentGap);
+  const others = [...instruments, ...(peach ? [{ id: input.peach, poly: peach }] : [])];
+  if (lion) for (const o of others) apart(o, { id: input.lion, poly: lion }, input.gap);
+  if (peach) for (const o of instruments) apart(o, { id: input.peach, poly: peach }, input.gap);
+  if (!atlas) return problems;
+  for (const f of input.ids.frames) if (!trimmedSize(atlas, f)) problems.push(`atlas "lion-dance": frame "${f}" is missing`);
+  for (const id of input.instruments) {
+    const f = `${id}/idle/00`;
+    const rect = designRect(atlas, f, input.renderScale);
+    if (!rect) continue;
+    const longest = Math.max(rect.w, rect.h);
+    if (longest < input.instrumentMin) problems.push(`frame "${f}": longest side ${round2(longest)} is under ${input.instrumentMin}`);
+  }
+  return problems;
+}
+
 // --- Giờ đi ngủ (Story 7.4) --------------------------------------------------------------------------------
 
 export interface BedtimeRuleInput {
@@ -3023,6 +3126,7 @@ export function mapRidesLimits(stations: readonly string[]): MapRidesLimits {
 export const MAP_RIDE_ANCHORS = [
   'train', 'plane', 'rocket', 'ga-tau', 'volcano', 'train-car-1', 'train-car-2', 'train-car-3',
   'rail-tunnel-in', 'rail-tunnel-out', 'rail-crossing-from', 'rail-crossing-to', 'rail-signal', 'crossing-near', 'crossing-far',
+  'lion-dance',
 ] as const;
 
 /**
@@ -3030,6 +3134,12 @@ export const MAP_RIDE_ANCHORS = [
  * the interactive rect; the static ride hits (Ga tàu, the parked plane, the rocket): inside the rect, ≥ targetMin wide,
  * clear of the Home/Speaker zones and ≥ targetGap from each other and from every station; the plane's loop and its twin
  * (same count) inside the rect and clear of the Home/Speaker zones; the compass (3 points).
+ * 2026-11-30 (spec-mua-lan): the flying lion (`anchor.lion-dance`, `hit.lion-dance`) is a ride in flight like the
+ * plane in the air (its tap wins over a station it passes: z 1), so it is not held to targetGap. At its rest spot (where
+ * it stays under reduced motion) its hit is ≥ targetMin wide, its middle inside the interactive rect, and it overlaps
+ * no station's or other ride's hit; moved over its whole flight (core/map-rides › LION_FLIGHT: the x range, the swoop
+ * and the bob) its middle stays inside the interactive rect and its hit stays on screen at the widest aspect and clear
+ * of the Home/Speaker zones.
  */
 export function validateMapRides(layout: ScreenLayout, limits: MapRidesLimits): string[] {
   const problems: string[] = [];
@@ -3082,5 +3192,36 @@ export function validateMapRides(layout: ScreenLayout, limits: MapRidesLimits): 
     if (hud.length > 0) problems.push(`path "plane-loop": ${hud.length} point(s) inside a Home/Speaker keep-out zone, e.g. ${fmt(hud[0]!)}`);
   }
   if ((layout.paths.compass?.length ?? 0) !== 3) problems.push('path "compass": must have 3 points (origin, east, north)');
+  const lionAt = layout.anchors['lion-dance'];
+  const lionHit = layout.hits['lion-dance'];
+  if (!lionHit || lionHit.length < MIN_HIT_POINTS) problems.push('hit "lion-dance": missing or has fewer than 3 points (the rides)');
+  else if (lionAt) {
+    const w = minWidth(lionHit);
+    if (w < limits.targetMin) problems.push(`hit "lion-dance": minimum width ${w.toFixed(1)} px is under ${limits.targetMin}`);
+    for (const [id, poly] of [...polys, ...limits.stations.map((s): [string, readonly Point[] | undefined] => [s, layout.hits[s]])]) {
+      if (poly && polygonDistance(lionHit, poly) === 0) problems.push(`hit "lion-dance": overlaps hit "${id}" at its rest spot`);
+    }
+    const screen = visibleRectAt(Tokens.supportedAspect.max);
+    const onScreen = (p: Point): boolean => p.x >= screen.x && p.x <= screen.x + screen.w && p.y >= screen.y && p.y <= screen.y + screen.h;
+    const reach = lionReachY();
+    let middle: string | undefined;
+    let outside: string | undefined;
+    let hud: string | undefined;
+    const xs = [lionAt.x];
+    for (let x = LION_FLIGHT.xMin; x <= LION_FLIGHT.xMax + 1e-9; x += Math.max(1, (LION_FLIGHT.xMax - LION_FLIGHT.xMin) / 40)) xs.push(x);
+    for (const x of xs) {
+      for (const dy of [-reach, reach]) {
+        const at = { x, y: lionAt.y + dy };
+        if (!middle && !inRect(at, limits.rect)) middle = fmt(at);
+        const moved = lionHit.map((p) => ({ x: p.x + x - lionAt.x, y: p.y + dy }));
+        const out = moved.find((p) => !onScreen(p));
+        if (out && !outside) outside = `with its middle at x ${x.toFixed(0)}, e.g. ${fmt(out)}`;
+        if (!hud && limits.keepOut.some((k) => polygonDistance(moved, rectPoly(k)) === 0)) hud = `with its middle at x ${x.toFixed(0)}`;
+      }
+    }
+    if (middle) problems.push(`anchor "lion-dance": its flight takes its middle out of the interactive rect, e.g. ${middle}`);
+    if (outside) problems.push(`hit "lion-dance": its flight leaves the screen at the widest aspect ${outside}`);
+    if (hud) problems.push(`hit "lion-dance": its flight reaches into a Home/Speaker keep-out zone ${hud}`);
+  }
   return problems;
 }

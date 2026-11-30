@@ -32,11 +32,13 @@
     "doctor": "node tools/doctor/doctor.ts"
   },
   "dependencies": {
-    "phaser": "4.2.1"
+    "phaser": "4.2.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.1",
+    "@types/three": "0.187.0",
     "eslint": "10.12.0",
     "free-tex-packer-core": "0.3.9",
     "happy-dom": "20.14.5",

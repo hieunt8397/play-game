@@ -6,12 +6,20 @@ export type { AtlasRef };
 /** A single image a game loads (Story 1.8: its plate, `bg.<screen>`). */
 export type ImageRef = BackgroundRef;
 
+/** A raw file a game loads (spec-mua-lan: the lion GLB) — an ArrayBuffer in `cache.binary` under `key`. */
+export interface BinaryRef {
+  readonly key: string;
+  readonly path: string;
+}
+
 /** What Map loads while the kart drives to a station (and releases when the game shuts down). */
 export interface GameAssets {
   /** The game's own atlases (never `ATLASES.map`, which Map keeps for the session). */
   readonly atlases: readonly AtlasRef[];
   /** The game's own single images (never `BACKGROUNDS.map`). */
   readonly images?: readonly ImageRef[];
+  /** The game's raw binary files (`load.binary`; only lion-dance's GLB so far). */
+  readonly binaries?: readonly BinaryRef[];
   /** Voice-line ids (`vo.<gameId>.…`) or audio-catalog ids the game plays. */
   readonly audio: readonly string[];
 }

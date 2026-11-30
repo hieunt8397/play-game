@@ -20,6 +20,10 @@
 #   the take-off roll, a loop over the island, the landing roll back to its spot);
 # - the launch pad and the rocket (appended from art/rocket.blend: the yard corner's colours) on the bottom-left beach:
 #   `sprite.rocket` (states idle, puff-1…3: a soft steam cloud at its foot), `anchor.rocket`, `hit.rocket`;
+# - 2026-11-30 (spec-mua-lan): the flying lion (the Múa lân ride; art/src/lion-map.blend) in the sky above the island's
+#   top edge: `sprite.lion-dance` (states fly-r / fly-l: facing screen right / left, LION_FRAMES paddling poses each,
+#   `lion-dance/fly-r/00`…), `anchor.lion-dance` (its middle: the runtime drifts and bobs it round there),
+#   `hit.lion-dance` (every pose of both facings);
 # - `path.rail-back`: the rail points (a subset of `path.rail`'s) that a sprite in front hides from the camera (a ray
 #   from the camera to the train's height there hits a station, the volcano, an occluder… first): the runtime draws the
 #   train under every sprite there, so it passes behind the cave or the dinosaurs instead of over them (review
@@ -109,7 +113,21 @@ PUFFS = [  # per puff state: (x, y, r) spheres round the pad's foot, scaled by t
 # Rail-back: rays to these heights above the track (m) at every layout rail point; the sprites that never hide the track
 # (the rides themselves, drawn by the runtime, and the kart, which moves).
 BACK_HEIGHTS = (0.25, 0.6, 1.0)
-NOT_BLOCKERS = ('sprite.train-', 'sprite.plane', 'sprite.kart')
+NOT_BLOCKERS = ('sprite.train-', 'sprite.plane', 'sprite.kart', 'sprite.lion-dance')
+
+# 2026-11-30 (spec-mua-lan): the flying lion (the Múa lân ride). The approved lion (the harrylanxi0417 head on the
+# agent-built body, art/src/lion-map.blend: the assembled lion, lights and camera stripped; BHC_LION_BLEND overrides
+# the path) floats in the sky above the island's top edge, rendered in two facings × LION_FRAMES paddling poses.
+LION_BLEND = os.environ.get('BHC_LION_BLEND') or os.path.join(ART, 'src', 'lion-map.blend')
+LION_ID = 'lion-dance'
+LION_RIG = 'BODY_RIG'
+LION_AT = (566.0, 112.0)  # its rest spot on screen (design px): between Khủng long and Đoán bóng, above Nói chuyện
+LION_PX = 104.0  # its width on screen at rest (design px)
+LION_SKY_Z = 3.2  # its height above the ground (m)
+LION_TURN_DEG = 28.0  # each facing turns this far from screen-right / -left toward the camera (a 3/4 view)
+LION_PITCH_DEG = -8.0  # nose up a little: it flies
+LION_FRAMES = 4
+LION_FIRST_FRAME = 401  # timeline frames of the poses: fly-r on 401…404, fly-l on 405…408 (the plate renders at 1)
 
 GROUND_NAMES = ('Grass', 'Sand', 'Shallow', 'Sea', 'Road', 'RoadEdge', 'Pond', 'RailPath')
 OCCLUDER_PREFIXES = ('Palm', 'PTr', 'RTr', 'Pine', 'Crown', 'Flower')
@@ -881,6 +899,160 @@ def build_rocket(rail, centre, mats, sprite_parent, layout, ground_z, colours):
     return spot
 
 
+# --- the flying lion (2026-11-30, spec-mua-lan) -------------------------------------------------------------------------
+
+def lion_states():
+    """{state: [timeline frames]} of `sprite.lion-dance` (render_screen.py's `states` prop)."""
+    return {f'fly-{side}': [LION_FIRST_FRAME + i * LION_FRAMES + k for k in range(LION_FRAMES)] for i, side in enumerate('rl')}
+
+
+def sky_point(scene, u, v, z):
+    """The world point on the camera ray through design fraction (u, v) (from the top-left) at height `z`."""
+    cam = scene.camera
+    tr, br, bl, tl = cam.data.view_frame(scene=scene)
+    local = tl + (tr - tl) * u + (bl - tl) * v
+    d = cam.matrix_world.to_3x3() @ local
+    o = cam.matrix_world.translation
+    if abs(d.z) < 1e-6:
+        fail('the camera ray to the lion is level')
+    t = (z - o.z) / d.z
+    if t <= 0:
+        fail('the lion spot is behind the camera')
+    return o + d * t
+
+
+def pose_lion(rig, objs, k):
+    """Paddling-in-the-air pose k of LION_FRAMES on the BODY_RIG lion (axes as in the approved choreography: a leg's
+    thigh negative swings forward; neck positive looks up; JAW positive opens; EAR_L z positive lifts it)."""
+    ph = 2 * math.pi * k / LION_FRAMES + math.pi / 4
+    pb = rig.pose.bones
+    r = lambda *deg: tuple(math.radians(d) for d in deg)  # noqa: E731
+    for b in pb:
+        b.rotation_mode = 'XYZ'
+        b.rotation_euler = (0.0, 0.0, 0.0)
+        b.location = (0.0, 0.0, 0.0)
+    s, c = math.sin(ph), math.cos(ph)
+    # a leap: front legs reaching forward, rear legs stretched back, each pair paddling in turn
+    pb['thigh_FL'].rotation_euler = r(-58 + 14 * s, 0, 0)
+    pb['shin_FL'].rotation_euler = r(14 + 16 * max(0.0, s), 0, 0)
+    pb['thigh_FR'].rotation_euler = r(-58 - 14 * s, 0, 0)
+    pb['shin_FR'].rotation_euler = r(14 + 16 * max(0.0, -s), 0, 0)
+    pb['thigh_RL'].rotation_euler = r(46 + 10 * c, 0, 0)
+    pb['shin_RL'].rotation_euler = r(12 + 10 * max(0.0, c), 0, 0)
+    pb['thigh_RR'].rotation_euler = r(46 - 10 * c, 0, 0)
+    pb['shin_RR'].rotation_euler = r(12 + 10 * max(0.0, -c), 0, 0)
+    pb['front_hips'].location = (0.0, 0.03 * s, 0.0)
+    pb['rear_hips'].location = (0.0, -0.03 * s, 0.0)
+    pb['neck'].rotation_euler = r(10 + 3 * s, 0, 0)
+    for i, name in enumerate(['spine1', 'spine2', 'spine3', 'spine4', 'spine5']):
+        pb[name].rotation_euler = r(3.5 * math.sin(ph - 0.7 * (i + 1)), 0, 4.0 * math.sin(ph - 0.9 * (i + 1)))
+    pb['tail'].rotation_euler = r(-14 + 10 * math.sin(ph - 2.0), 0, 10 * math.sin(ph - 2.6))
+    o = {x.name.split('.')[0]: x for x in objs}
+    o['HEAD'].rotation_euler = r(-4 + 3 * math.sin(ph - 0.6), 0, 0)
+    o['JAW'].rotation_euler = r(12, 0, 0)  # a happy open mouth, never a snarl
+    for lid in ('LID_L', 'LID_R'):
+        o[lid].rotation_euler = (0.0, 0.0, 0.0)
+    flap = 14 + 16 * math.sin(ph + 0.8)
+    o['EAR_L'].rotation_euler = r(0, 0, flap)
+    o['EAR_R'].rotation_euler = r(0, 0, -flap)
+
+
+def build_lion(scene, screen, sprite_parent, layout, ground_z):
+    if not os.path.exists(LION_BLEND):
+        fail(f'{LION_BLEND} is missing (the assembled lion; BHC_LION_BLEND overrides the path)')
+    with bpy.data.libraries.load(LION_BLEND, link=False) as (src, dst):
+        dst.objects = [n for n in src.objects]
+    objs = [o for o in dst.objects if o is not None and o.type not in ('LIGHT', 'CAMERA')]
+    group = bpy.data.collections.new(f'sprite.{LION_ID}')
+    sprite_parent.children.link(group)
+    group['movable'] = 1
+    group['occlude'] = 0
+    states = lion_states()
+    group['states'] = json.dumps(states)
+    for o in objs:
+        group.objects.link(o)
+    rig = next((o for o in objs if o.name.split('.')[0] == LION_RIG), None)
+    if rig is None:
+        fail(f'{LION_BLEND} has no {LION_RIG}')
+    if rig.animation_data:
+        rig.animation_data.action = None
+    # the lion's visual middle at rest: the root pivots there (the runtime bobs and tilts the sprite round its anchor)
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    pts = eval_world_verts(objs, depsgraph)
+    if not pts:
+        fail('the lion has no mesh')
+    mid = Vector(((min(p.x for p in pts) + max(p.x for p in pts)) / 2, (min(p.y for p in pts) + max(p.y for p in pts)) / 2,
+                  (min(p.z for p in pts) + max(p.z for p in pts)) / 2))
+    W, H = screen.w, screen.h
+    at = sky_point(scene, LION_AT[0] / W, LION_AT[1] / H, ground_z + LION_SKY_Z)
+    root = bpy.data.objects.new(f'{LION_ID}-root', None)
+    group.objects.link(root)
+    root.location = at
+    rig.parent = root
+    rig.location = -mid
+    # the facings: screen right / left on the ground, turned toward the camera
+    cm = scene.camera.matrix_world.to_3x3()
+    right = Vector((cm.col[0].x, cm.col[0].y, 0.0)).normalized()
+    toward = Vector((cm.col[2].x, cm.col[2].y, 0.0)).normalized()  # the camera's +Z points back at the camera
+    turn = math.radians(LION_TURN_DEG)
+    yaws = {}
+    for side, sign in (('r', 1.0), ('l', -1.0)):
+        d = right * sign * math.cos(turn) + toward * math.sin(turn)
+        yaws[side] = math.atan2(d.x, -d.y)  # the lion faces local -Y
+    # its size: LION_PX wide on screen (the projection is near-linear over so small an object)
+    root.rotation_euler = (math.radians(LION_PITCH_DEG), 0.0, yaws['r'])
+    root.scale = (1.0, 1.0, 1.0)
+    bpy.context.view_layer.update()
+    xs = [screen.project(p)[0] for p in eval_world_verts(objs, bpy.context.evaluated_depsgraph_get())]
+    k = LION_PX / max(1e-6, max(xs) - min(xs))
+    root.scale = (k, k, k)
+    # the keys: every pose of each facing (constant: one pose per rendered frame)
+    keyed = [o for o in objs if o.name.split('.')[0] in ('HEAD', 'JAW', 'LID_L', 'LID_R', 'EAR_L', 'EAR_R')]
+    for side in 'rl':
+        for n, f in enumerate(states[f'fly-{side}']):
+            root.rotation_euler = (math.radians(LION_PITCH_DEG), 0.0, yaws[side])
+            root.keyframe_insert('rotation_euler', frame=f)
+            pose_lion(rig, objs, n)
+            for b in rig.pose.bones:
+                b.keyframe_insert('rotation_euler', frame=f)
+                b.keyframe_insert('location', frame=f)
+            for o in keyed:
+                o.keyframe_insert('rotation_euler', frame=f)
+    for owner in [root, rig] + keyed:
+        ad = owner.animation_data
+        action = ad.action if ad else None
+        if action is None:
+            continue
+        for fc in action_fcurves(action):
+            for kp in fc.keyframe_points:
+                kp.interpolation = 'CONSTANT'
+    # the hit: every pose of both facings
+    hull = []
+    for fs in states.values():
+        for f in fs:
+            scene.frame_set(f)
+            hull.extend(eval_world_verts(objs, bpy.context.evaluated_depsgraph_get()))
+    scene.frame_set(1)
+    hull_object(f'hit.{LION_ID}', hull, layout)
+    add_empty(f'anchor.{LION_ID}', tuple(at), layout)
+    sx, sy = screen.project(at)
+    log(f'lion at ({at.x:.2f}, {at.y:.2f}, {at.z:.2f}) → ({sx:.0f}, {sy:.0f}) px, scale {k:.3f}, {sum(len(v) for v in states.values())} frames')
+    return at
+
+
+def action_fcurves(action):
+    """An action's F-curves (Blender 5 keeps them in layered channelbags)."""
+    if hasattr(action, 'fcurves') and len(getattr(action, 'fcurves', [])) > 0:
+        return list(action.fcurves)
+    out = []
+    for layer in getattr(action, 'layers', []):
+        for strip in layer.strips:
+            for bag in getattr(strip, 'channelbags', []):
+                out.extend(bag.fcurves)
+    return out
+
+
 # --- what hides the track ---------------------------------------------------------------------------------------------
 
 def blockers(sprite_parent):
@@ -993,5 +1165,7 @@ def build_rides(scene, params, screen, sprite_parent, layout, road, road_half, i
     back = rail_back(scene, rail, ss, sprite_parent)
     if back:
         add_path('path.rail-back', [tuple(rail.point3(s)) for s in back], layout)
+    # 2026-11-30 (spec-mua-lan): the flying lion, after the rail-back rays (it never hides the track: it flies above all).
+    lion = build_lion(scene, screen, sprite_parent, layout, ground_z)
     return {'rail': rail, 'tunnel': (t_in, t_out), 'crossing': crossing_s, 'station': station_s, 'park': park, 'ring': (ring.x, ring.y),
-            'pad': pad, 'occluders': occ, 'loop': loop}
+            'pad': pad, 'occluders': occ, 'loop': loop, 'lion': lion}

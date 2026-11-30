@@ -813,7 +813,9 @@ export class MapScene extends Scene {
       this.tracker.track(id, []);
       return;
     }
-    const calls = loadPlan(assets, (kind, key) => (kind === 'texture' ? this.textures.exists(key) : this.cache.audio.exists(key)));
+    const calls = loadPlan(assets, (kind, key) =>
+      kind === 'texture' ? this.textures.exists(key) : kind === 'binary' ? this.cache.binary.exists(key) : this.cache.audio.exists(key),
+    );
     this.tracker.track(id, calls.map((c) => c.key));
     this.loadedGames.add(id);
     if (calls.length === 0) return;
@@ -821,6 +823,7 @@ export class MapScene extends Scene {
       if (c.kind === 'atlas') this.load.atlas(c.key, c.png, c.json);
       else if (c.kind === 'multiatlas') this.load.multiatlas(c.key, c.json, c.path);
       else if (c.kind === 'image') this.load.image(c.key, c.url);
+      else if (c.kind === 'binary') this.load.binary(c.key, c.url);
       else this.load.audio(c.key, c.url);
     }
     this.load.start();
@@ -1011,6 +1014,8 @@ export class MapScene extends Scene {
     for (const r of releasePlan(assets)) {
       if (r.kind === 'texture') {
         if (this.textures.exists(r.key)) this.textures.remove(r.key);
+      } else if (r.kind === 'binary') {
+        this.cache.binary.remove(r.key);
       } else {
         this.cache.audio.remove(r.key);
       }

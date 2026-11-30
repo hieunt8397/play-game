@@ -186,6 +186,14 @@ export const AUDIO_IDS = [
   'sfx.rocket.boing',
   'sfx.rocket.bloop',
   'sfx.rocket.trill',
+  'sfx.lion-dance.drum',
+  'sfx.lion-dance.drum-rim',
+  'sfx.lion-dance.gong',
+  'sfx.lion-dance.cymbals',
+  'sfx.lion-dance.firework',
+  'sfx.lion-dance.sparkle',
+  'sfx.lion-dance.chomp',
+  'sfx.lion-dance.yawn-whoosh',
 ] as const;
 
 export type AudioId = (typeof AUDIO_IDS)[number];
@@ -478,6 +486,15 @@ export const AUDIO_CATALOG: Record<AudioId, AudioEntry> = {
   'sfx.rocket.boing': { path: 'assets/audio/sfx/sfx.rocket.boing.m4a', kind: 'sfx' },
   'sfx.rocket.bloop': { path: 'assets/audio/sfx/sfx.rocket.bloop.m4a', kind: 'sfx' },
   'sfx.rocket.trill': { path: 'assets/audio/sfx/sfx.rocket.trill.m4a', kind: 'sfx' },
+  /** Múa lân đón Tết (2026-11-30, spec-mua-lan): our own ffmpeg recipes (tools/audio/make-lion-dance.ts): each ≤ 0.8 s, a 50 ms fade-in, two 150 Hz highpasses, peak ≈ −19 dBFS; calm — a warm drum (never a boom) and its rim, a small gong, a bright cymbal "chẹp", a soft firework "bụp" with a sparkle tail (never a bang), a sparkle, the lion's wooden jaw "cạch-cạch" and an airy yawn. All marked `creature` so `npm run audio:check` measures every one (spec: every sound passes audio:check). Load with the game. */
+  'sfx.lion-dance.drum': { path: 'assets/audio/sfx/sfx.lion-dance.drum.m4a', kind: 'sfx', creature: true },
+  'sfx.lion-dance.drum-rim': { path: 'assets/audio/sfx/sfx.lion-dance.drum-rim.m4a', kind: 'sfx', creature: true },
+  'sfx.lion-dance.gong': { path: 'assets/audio/sfx/sfx.lion-dance.gong.m4a', kind: 'sfx', creature: true },
+  'sfx.lion-dance.cymbals': { path: 'assets/audio/sfx/sfx.lion-dance.cymbals.m4a', kind: 'sfx', creature: true },
+  'sfx.lion-dance.firework': { path: 'assets/audio/sfx/sfx.lion-dance.firework.m4a', kind: 'sfx', creature: true },
+  'sfx.lion-dance.sparkle': { path: 'assets/audio/sfx/sfx.lion-dance.sparkle.m4a', kind: 'sfx', creature: true },
+  'sfx.lion-dance.chomp': { path: 'assets/audio/sfx/sfx.lion-dance.chomp.m4a', kind: 'sfx', creature: true },
+  'sfx.lion-dance.yawn-whoosh': { path: 'assets/audio/sfx/sfx.lion-dance.yawn-whoosh.m4a', kind: 'sfx', creature: true },
   /** Island background loop, mastered to −30 LUFS (EXPERIENCE › Âm thanh: music ≤ −30 LUFS). */
   'music.island': { path: 'assets/audio/music/music.island.m4a', kind: 'music', loop: true },
 };

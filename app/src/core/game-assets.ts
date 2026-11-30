@@ -1,5 +1,6 @@
 // Game asset loading (Story 1.7), pure. Map loads a game's registry `assets` while the kart drives
-// (its own loader: `load.atlas` / `load.image` (Story 1.8) / `load.audio`, then `load.start()`), feeds the loader's
+// (its own loader: `load.atlas` / `load.image` (Story 1.8) / `load.binary` (spec-mua-lan) / `load.audio`, then
+// `load.start()`), feeds the loader's
 // `filecomplete` / `loaderror` keys to an AssetTracker, and enters once the game is settled. When the
 // game scene shuts down Map removes the game's keys again (AR39). Boot keys (atlas.map, bg.map, the
 // catalog and the shell voice lines) are never part of a game's assets.
@@ -7,14 +8,16 @@ import type { GameAssets } from '../content/games/types';
 import { AUDIO_CATALOG, isAudioId } from '../content/audio-catalog';
 import { isVoiceLineId, voicePath } from '../content/voice-lines';
 
-export type CacheKind = 'texture' | 'audio';
+export type CacheKind = 'texture' | 'audio' | 'binary';
 
 export type LoadCall =
   | { readonly kind: 'atlas'; readonly key: string; readonly png: string; readonly json: string }
   /** Story 3.3: a multi-page atlas (Phaser multiatlas JSON; its pages load from `path`). */
   | { readonly kind: 'multiatlas'; readonly key: string; readonly json: string; readonly path: string }
   | { readonly kind: 'image'; readonly key: string; readonly url: string }
-  | { readonly kind: 'audio'; readonly key: string; readonly url: string };
+  | { readonly kind: 'audio'; readonly key: string; readonly url: string }
+  /** spec-mua-lan: a raw file (`load.binary` → an ArrayBuffer in `cache.binary`), e.g. the lion GLB. */
+  | { readonly kind: 'binary'; readonly key: string; readonly url: string };
 
 export interface ReleaseCall {
   readonly kind: CacheKind;
@@ -43,6 +46,11 @@ export function loadPlan(assets: GameAssets, isCached: (kind: CacheKind, key: st
     seen.add(img.key);
     calls.push({ kind: 'image', key: img.key, url: img.path });
   }
+  for (const bin of assets.binaries ?? []) {
+    if (seen.has(bin.key) || isCached('binary', bin.key)) continue;
+    seen.add(bin.key);
+    calls.push({ kind: 'binary', key: bin.key, url: bin.path });
+  }
   for (const id of assets.audio) {
     const url = audioUrl(id);
     if (!url || seen.has(id) || isCached('audio', id)) continue;
@@ -57,6 +65,7 @@ export function releasePlan(assets: GameAssets): ReleaseCall[] {
   return [
     ...assets.atlases.map((a) => ({ kind: 'texture' as const, key: a.key })),
     ...(assets.images ?? []).map((img) => ({ kind: 'texture' as const, key: img.key })),
+    ...(assets.binaries ?? []).map((bin) => ({ kind: 'binary' as const, key: bin.key })),
     ...assets.audio.filter((id) => audioUrl(id) !== undefined).map((id) => ({ kind: 'audio' as const, key: id })),
   ];
 }

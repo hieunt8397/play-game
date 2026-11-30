@@ -507,4 +507,23 @@ describe("validateParentInvite (Story 5.7)", () => {
       'voice "vo.race.parent.1": prompt lasts 4.50 s (at most 4 s, NFR15)',
     ]);
   });
+
+  it("2026-11-30 (Múa lân): only the spec's own parent line 'Bố mẹ gõ chiêng cùng Xoài nhé!' is exempt from the name rule", () => {
+    const ok: VoiceLine = { id: "vo.lion-dance.parent.1", text: "Bố mẹ gõ chiêng | cùng Xoài nhé!", keywordPauseMs: 300 };
+    const other: VoiceLine = { id: "vo.lion-dance.parent.2", text: "Bố mẹ gõ trống | cùng Xoài nhé!", keywordPauseMs: 300 };
+    const files = new Set([ok, other].flatMap((l) => [`assets/audio/vo/${l.id}.m4a`, `assets/audio/vo/${l.id}.hash`]));
+    const problems = validateContent({
+      gameIds: GAME_IDS,
+      voice: {
+        lines: [ok, other],
+        hashLine: () => "h",
+        fileExists: (path) => files.has(path),
+        listVoiceFiles: () => [...files].map((path) => path.slice("assets/audio/vo/".length)),
+        readHash: () => "h",
+        durationMs: () => 2000,
+        promptMaxMs: 4000,
+      },
+    });
+    expect(problems).toEqual(['voice "vo.lion-dance.parent.2": the name "Xoài" is only for greetings, invitations and prompts (never praise)']);
+  });
 });

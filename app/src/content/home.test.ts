@@ -93,8 +93,9 @@ describe('content/home (Story 7.1)', () => {
     expect(yardCorners((id) => id === 'bedtime').filter((c) => c.awake).map((c) => c.id)).toEqual(['bed']);
   });
 
-  it('2026-11-13: the plane, the train and the rocket are rides on the island, each with its name and invitation lines', () => {
+  it('2026-11-13: the plane, the train and the rocket (2026-11-30: and the flying lion, Múa lân) are rides on the island, each with its name and invitation lines', () => {
     expect(RIDES.map((r) => r.id).sort()).toEqual([...RIDE_GAME_IDS].sort());
+    expect(RIDES.find((r) => r.id === 'lion-dance')?.label).toBe('Múa lân');
     for (const r of RIDES) {
       expect(Object.prototype.hasOwnProperty.call(GAME_CONTENT, r.id)).toBe(true);
       expect(VOICE_LINES.find((l) => l.id === stationNameLine(r.id))?.text).toBe(r.label);

@@ -615,3 +615,132 @@ export function rocketPuffFrame(clockMs: number, everyMs: number, frames: number
   const k = Math.floor(t / frameMs);
   return k < frames ? k : undefined;
 }
+
+// --- the flying lion (2026-11-30, spec-mua-lan) -------------------------------------------------------------------
+
+/**
+ * The Múa lân ride: a small pre-rendered lion (`sprite.lion-dance`, map_rides.py) floats in the sky over the island's
+ * top edge. It drifts slowly left and right over the anchor x range [xMin, xMax] (a sine: it slows to a turn at each
+ * end, where it swaps its facing frames), swoops gently up and down with the drift, bobs and tilts on its own clock,
+ * and paddles through its pose frames. `hold` (an invitation ring is up, a ride is opening…) eases the drift to a stop
+ * (the bob goes on); under reduced motion it never drifts and bobs at half height.
+ */
+export interface LionFlightConfig {
+  /** The anchor's drift range on screen (design px, absolute x of its middle). */
+  readonly xMin: number;
+  readonly xMax: number;
+  /** One drift there and back (ms). */
+  readonly lapMs: number;
+  /** The swoop's height over the drift (design px; twice per lap). */
+  readonly swoopPx: number;
+  /** The bob's height (design px) and period (ms). */
+  readonly bobPx: number;
+  readonly bobMs: number;
+  /** The tilt with the bob (radians). */
+  readonly tiltRad: number;
+  /** One paddling pose frame (ms). */
+  readonly frameMs: number;
+  /** The drift speed eases between 0 and full over this long (ms). */
+  readonly easeMs: number;
+}
+
+/** Map's lion flight (rules.ts › validateMapRides keeps its whole envelope inside the rect and clear of the HUD). */
+export const LION_FLIGHT: LionFlightConfig = {
+  xMin: 236,
+  xMax: 790,
+  lapMs: 42000,
+  swoopPx: 6,
+  bobPx: 5,
+  bobMs: 2600,
+  tiltRad: 0.05,
+  frameMs: 150,
+  easeMs: 900,
+};
+
+export type LionFacing = 'r' | 'l';
+
+export interface LionPose {
+  /** Offset of the sprite from its anchor (design px). */
+  readonly dx: number;
+  readonly dy: number;
+  /** Screen rotation (radians). */
+  readonly rotation: number;
+  readonly facing: LionFacing;
+  /** Paddling pose frame (0 … frames − 1). */
+  readonly frame: number;
+}
+
+/** The furthest the lion strays from its anchor vertically (design px): the swoop plus the bob. */
+export function lionReachY(cfg: LionFlightConfig = LION_FLIGHT): number {
+  return cfg.swoopPx + cfg.bobPx;
+}
+
+export class MapLion {
+  private theta = 0;
+  private speed: number;
+  private clock = 0;
+  private facingNow: LionFacing = 'r';
+  private readonly theta0: number;
+  private readonly mid: number;
+  private readonly amp: number;
+  private readonly anchorX: number;
+  private readonly frames: number;
+  private readonly reduced: boolean;
+  private readonly cfg: LionFlightConfig;
+
+  constructor(anchorX: number, frames: number, reduced: boolean, cfg: LionFlightConfig = LION_FLIGHT) {
+    this.anchorX = anchorX;
+    this.frames = frames;
+    this.reduced = reduced;
+    this.cfg = cfg;
+    this.mid = (cfg.xMin + cfg.xMax) / 2;
+    this.amp = Math.max(0, (cfg.xMax - cfg.xMin) / 2);
+    // the drift phase at which it is at its anchor (clamped into the range)
+    this.theta0 = this.amp > 0 ? Math.asin(Math.max(-1, Math.min(1, (anchorX - this.mid) / this.amp))) : 0;
+    this.theta = this.theta0;
+    this.speed = reduced ? 0 : 1;
+  }
+
+  get facing(): LionFacing {
+    return this.facingNow;
+  }
+
+  /** True while it drifts (not eased to a stop). */
+  get drifting(): boolean {
+    return this.speed > 0;
+  }
+
+  /** One frame; `hold` eases the drift to a stop (the bob and the paddling go on). */
+  tick(dtMs: number, hold: boolean): void {
+    const dt = Math.max(0, Math.min(Number.isFinite(dtMs) ? dtMs : 0, 100));
+    this.clock += dt;
+    const target = hold || this.reduced ? 0 : 1;
+    const step = this.cfg.easeMs > 0 ? dt / this.cfg.easeMs : 1;
+    this.speed = this.speed < target ? Math.min(target, this.speed + step) : Math.max(target, this.speed - step);
+    if (this.cfg.lapMs > 0) this.theta = (this.theta + (2 * Math.PI * dt * this.speed) / this.cfg.lapMs) % (2 * Math.PI);
+    const v = Math.cos(this.theta) * this.speed;
+    if (v > 0.02) this.facingNow = 'r';
+    else if (v < -0.02) this.facingNow = 'l';
+  }
+
+  /** Back at its anchor, facing right (Map wakes after a game). */
+  park(): void {
+    this.theta = this.theta0;
+    this.facingNow = 'r';
+    this.speed = this.reduced ? 0 : 1;
+  }
+
+  pose(): LionPose {
+    const k = this.reduced ? 0.5 : 1;
+    const bob = (2 * Math.PI * this.clock) / Math.max(1, this.cfg.bobMs);
+    const x = this.mid + this.amp * Math.sin(this.theta);
+    const swoop = this.cfg.swoopPx * (Math.sin(2 * this.theta) - Math.sin(2 * this.theta0));
+    return {
+      dx: this.amp > 0 ? x - this.anchorX : 0,
+      dy: swoop / 2 + this.cfg.bobPx * k * Math.sin(bob),
+      rotation: this.cfg.tiltRad * k * Math.cos(bob),
+      facing: this.facingNow,
+      frame: this.frames > 0 ? Math.floor(this.clock / Math.max(1, this.cfg.frameMs)) % this.frames : 0,
+    };
+  }
+}

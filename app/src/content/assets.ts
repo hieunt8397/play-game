@@ -2,7 +2,7 @@
 // `npm run render -- <screen>` + `npm run atlas -- <screen>`; checked by `npm run check`.
 
 // Story 7.1: 'home' is the yard behind the island's home station (content/home.ts). Story 7.2: 'animal-pens', the yard's pen game. Story 7.3: 'band', the yard's stage game. Story 7.4: 'bedtime', the yard's bed game. Story 8.1: 'pet-clinic', the yard's clinic game. Story 8.2: 'dress-up', the yard's wardrobe game. 2026-10-30: 'garden', the yard's garden game (Trồng cây); 'car-wash', the yard's car-wash game (Rửa xe). 2026-11-11: 'plane', the yard's plane game (Phi công nhí). 2026-11-12: 'train', the yard's train game (Tàu hỏa chở bạn); 'rocket', the yard's rocket game (Tên lửa lên Mặt Trăng).
-export const SCREEN_IDS = ['map', 'ice-cream', 'pizza', 'dino-puzzle', 'shadow-match', 'race', 'fishing', 'touch-talk', 'home', 'animal-pens', 'band', 'bedtime', 'pet-clinic', 'dress-up', 'garden', 'car-wash', 'plane', 'train', 'rocket'] as const;
+export const SCREEN_IDS = ['map', 'ice-cream', 'pizza', 'dino-puzzle', 'shadow-match', 'race', 'fishing', 'touch-talk', 'home', 'animal-pens', 'band', 'bedtime', 'pet-clinic', 'dress-up', 'garden', 'car-wash', 'plane', 'train', 'rocket', 'lion-dance'] as const;
 export type ScreenId = (typeof SCREEN_IDS)[number];
 
 export interface AtlasRef {
@@ -29,7 +29,7 @@ export interface BackgroundRef {
  * Story 3.3: screens whose atlas may span several pages (the dino frames cannot fit one 2048² page). Story 8.2: the
  * outfit overlays (11 items over every Shiba frame) push ice-cream and dress-up over one page.
  */
-export const ATLAS_MAX_PAGES: Readonly<Partial<Record<ScreenId, number>>> = { map: 3, 'dino-puzzle': 4, 'shadow-match': 3, 'touch-talk': 3, 'pet-clinic': 3, 'ice-cream': 3, 'dress-up': 2, garden: 3, 'car-wash': 4, plane: 3, train: 3, rocket: 4 };
+export const ATLAS_MAX_PAGES: Readonly<Partial<Record<ScreenId, number>>> = { map: 3, 'dino-puzzle': 4, 'shadow-match': 3, 'touch-talk': 3, 'pet-clinic': 3, 'ice-cream': 3, 'dress-up': 2, garden: 3, 'car-wash': 4, plane: 3, train: 3, rocket: 4, 'lion-dance': 2 };
 
 /** The folder of every atlas (a multiatlas loads its pages from here). */
 export const ATLAS_DIR = 'assets/atlases/';
@@ -54,10 +54,18 @@ const background = (id: ScreenId): BackgroundRef => ({ key: `bg.${id}`, path: `a
  */
 export const TOUCH_TALK_PLATES = ['sea', 'street', 'kitchen', 'bathroom', 'bakery', 'picnic'] as const;
 export type TouchTalkPlate = (typeof TOUCH_TALK_PLATES)[number];
-export const SCREEN_PLATES: Readonly<Partial<Record<ScreenId, readonly string[]>>> = { 'touch-talk': TOUCH_TALK_PLATES };
-type PlatedScreen = 'touch-talk';
+/**
+ * 2026-11-30 (spec-mua-lan): the Múa lân courtyard's parallax plates (tools/render/blender/build_lion_dance.py), each a
+ * full-frame layer (`bg.lion-dance.<plate>`): the day and the sunset sky (opaque), then transparent `far`, `mid`,
+ * `floor` and `front`. The floor plate cuts out whatever stands on it (holdout), so it may be drawn above or below far
+ * and mid; the three.js lion goes above all of them but `front`.
+ */
+export const LION_DANCE_PLATES = ['sky-day', 'sky-sunset', 'far', 'mid', 'floor', 'front'] as const;
+export type LionDancePlate = (typeof LION_DANCE_PLATES)[number];
+export const SCREEN_PLATES: Readonly<Partial<Record<ScreenId, readonly string[]>>> = { 'touch-talk': TOUCH_TALK_PLATES, 'lion-dance': LION_DANCE_PLATES };
+type PlatedScreen = 'touch-talk' | 'lion-dance';
 /** A background id: a single-plate screen, or `<screen>-<plate>`. */
-export type BackgroundId = Exclude<ScreenId, PlatedScreen> | `touch-talk-${TouchTalkPlate}`;
+export type BackgroundId = Exclude<ScreenId, PlatedScreen> | `touch-talk-${TouchTalkPlate}` | `lion-dance-${LionDancePlate}`;
 const plateBackground = (id: ScreenId, plate: string): BackgroundRef => ({ key: `bg.${id}.${plate}`, path: `assets/bg/${id}-${plate}.png` });
 
 export const ATLASES: Readonly<Record<ScreenId, AtlasRef>> = {
@@ -80,6 +88,7 @@ export const ATLASES: Readonly<Record<ScreenId, AtlasRef>> = {
   plane: atlas('plane'),
   train: atlas('train'),
   rocket: atlas('rocket'),
+  'lion-dance': atlas('lion-dance'),
 };
 
 export const BACKGROUNDS: Readonly<Record<BackgroundId, BackgroundRef>> = {
@@ -107,6 +116,12 @@ export const BACKGROUNDS: Readonly<Record<BackgroundId, BackgroundRef>> = {
   plane: background('plane'),
   train: background('train'),
   rocket: background('rocket'),
+  'lion-dance-sky-day': plateBackground('lion-dance', 'sky-day'),
+  'lion-dance-sky-sunset': plateBackground('lion-dance', 'sky-sunset'),
+  'lion-dance-far': plateBackground('lion-dance', 'far'),
+  'lion-dance-mid': plateBackground('lion-dance', 'mid'),
+  'lion-dance-floor': plateBackground('lion-dance', 'floor'),
+  'lion-dance-front': plateBackground('lion-dance', 'front'),
 };
 
 /** Every background of a screen with its plate (undefined for a single-plate screen). */
@@ -185,12 +200,20 @@ export const MAP_RIDES = {
   railBack: 'rail-back',
   planeLoopUp: 'plane-loop-up',
   compass: 'compass',
+  /**
+   * 2026-11-30 (spec-mua-lan): the flying lion (`sprite.lion-dance`, `anchors['lion-dance']` its middle,
+   * `hits['lion-dance']`): `frames` paddling poses facing screen right (fly-r) and left (fly-l).
+   */
+  lion: { sprite: 'lion-dance', frames: 4 },
 } as const;
 
 /** A heading frame of a ride sprite (`<sprite>/h<k>/00`). */
 export const headingFrameName = (sprite: string, k: number): string => `${sprite}/h${k}/00`;
 /** A frame of a still sprite in its one state (`<sprite>/<state>/00`). */
 export const stateFrameName = (sprite: string, state = 'idle'): string => `${sprite}/${state}/00`;
+
+/** A flying-lion pose frame (`lion-dance/fly-<r|l>/<nn>`). */
+export const lionFrameName = (facing: 'r' | 'l', k: number): string => `${MAP_RIDES.lion.sprite}/fly-${facing}/${String(k).padStart(2, '0')}`;
 
 /** Every map atlas frame of MAP_RIDES (validate:content requires them). */
 export const MAP_RIDE_FRAMES: readonly string[] = [
@@ -199,6 +222,7 @@ export const MAP_RIDE_FRAMES: readonly string[] = [
   ...MAP_RIDES.rocket.puff,
   ...MAP_RIDES.crossings.flatMap((c) => [stateFrameName(c, 'up'), stateFrameName(c, 'down')]),
   stateFrameName(MAP_RIDES.volcano),
+  ...(['r', 'l'] as const).flatMap((f) => Array.from({ length: MAP_RIDES.lion.frames }, (_v, k) => lionFrameName(f, k))),
 ];
 
 /** Story 5.6: every map atlas frame of MAP_AMBIENT. */

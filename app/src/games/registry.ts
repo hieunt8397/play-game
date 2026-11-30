@@ -13,6 +13,7 @@ import { DressUp } from './dress-up/DressUp';
 import { Fishing } from './fishing/Fishing';
 import { Garden } from './garden/Garden';
 import { IceCream } from './ice-cream/IceCream';
+import { LionDance } from './lion-dance/LionDance';
 import { PetClinic } from './pet-clinic/PetClinic';
 import { Pizza } from './pizza/Pizza';
 import { Plane } from './plane/Plane';
@@ -60,6 +61,8 @@ export const SCENE_CLASSES: Readonly<Partial<Record<GameId, GameSceneClass>>> = 
   train: Train,
   // Tên lửa lên Mặt Trăng (2026-11-12): a yard game; registering it wakes the yard's rocket corner.
   rocket: Rocket,
+  // Múa lân (2026-11-30, spec-mua-lan): an island ride (the flying lion in the island sky).
+  'lion-dance': LionDance,
 };
 
 function buildGames(): Partial<Record<GameId, GameEntry>> {

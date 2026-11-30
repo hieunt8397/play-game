@@ -10,6 +10,7 @@ import * as dressUp from './dress-up.ts';
 import * as fishing from './fishing.ts';
 import * as garden from './garden.ts';
 import * as iceCream from './ice-cream.ts';
+import * as lionDance from './lion-dance.ts';
 import * as petClinic from './pet-clinic.ts';
 import * as pizza from './pizza.ts';
 import * as plane from './plane.ts';
@@ -49,4 +50,6 @@ export const GAME_CONTENT: Readonly<Partial<Record<GameId, GameContent>>> = {
   train: { assets: train.assets, screen: train.screen },
   // Tên lửa lên Mặt Trăng (2026-11-12): a yard game (no station, no ladder); registering it wakes the yard's rocket corner.
   rocket: { assets: rocket.assets, screen: rocket.screen },
+  // Múa lân (2026-11-30, spec-mua-lan): an island ride (the flying lion; no station, no ladder).
+  'lion-dance': { assets: lionDance.assets, screen: lionDance.screen },
 };

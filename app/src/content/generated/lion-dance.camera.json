@@ -1,0 +1,119 @@
+{
+  "stage": [
+    1024,
+    768
+  ],
+  "render": [
+    2048,
+    1536
+  ],
+  "camera": {
+    "location": [
+      -3.7165,
+      -3.1282,
+      1.603
+    ],
+    "rotation_euler_xyz": [
+      1.41422,
+      -0.0,
+      -0.859887
+    ],
+    "target": [
+      0.1981,
+      0.2427,
+      0.7874
+    ],
+    "lens_mm": 26.0,
+    "sensor_width_mm": 36.0,
+    "sensor_fit": "HORIZONTAL",
+    "hfov_deg": 69.39,
+    "vfov_deg": 54.879,
+    "clip": [
+      0.1,
+      400
+    ],
+    "note": "Blender Z-up. three.js (Y-up): (x, y, z)_three = (x, z, -y)_blender. Camera looks along its -Z."
+  },
+  "sun": {
+    "rotation_euler_xyz": [
+      0.959931,
+      0.0,
+      -0.523599
+    ],
+    "direction_to_sun": [
+      -0.4096,
+      -0.7094,
+      0.5736
+    ],
+    "color_srgb": "#FFDDB2",
+    "energy": 3.6
+  },
+  "floor": "z = 0; lion origin at world (0,0,0), facing -Y",
+  "plates": [
+    "sky-day|sky-sunset",
+    "floor",
+    "far",
+    "mid",
+    "<three.js lion>",
+    "front"
+  ],
+  "screen_px": {
+    "lion_origin": [
+      520.0,
+      505.0
+    ],
+    "lion_muzzle_floor": [
+      573.5,
+      519.5
+    ],
+    "lion_tail_floor": [
+      348.7,
+      458.6
+    ],
+    "lion_head_top_standing": [
+      532.5,
+      243.9
+    ],
+    "lixi_centre": [
+      581.9,
+      290.5
+    ],
+    "lixi_top_of_string": [
+      582.8,
+      231.1
+    ]
+  },
+  "lixi_world": [
+    0.052,
+    -0.453,
+    1.461
+  ],
+  "lion_height_frac": 0.34,
+  "stage_scale_px_per_m_at_origin": 101.3,
+  "instrument_rects_px": {
+    "drum": [
+      63.0,
+      455.4,
+      245.1,
+      662.2
+    ],
+    "gong": [
+      797.1,
+      476.8,
+      964.9,
+      664.1
+    ],
+    "cymbals": [
+      413.3,
+      570.2,
+      586.1,
+      664.4
+    ],
+    "lion": [
+      309.3,
+      252.6,
+      597.6,
+      510.0
+    ]
+  }
+}

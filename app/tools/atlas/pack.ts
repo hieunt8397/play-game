@@ -62,8 +62,11 @@ import {
   validateTrain,
   rocketLimits,
   validateRocket,
+  lionDanceLimits,
+  validateLionDance,
   type AtlasJsonLike,
 } from '../layout/rules.ts';
+import { INSTRUMENT_IDS as LION_INSTRUMENTS, LANTERN_IDS as LION_LANTERNS, LION_DANCE_SCREEN, LION_HIT, PEACH_HIT } from '../../src/content/games/lion-dance.ts';
 import { TOUCH_TALK_SCENES, TOUCH_TALK_SCREEN } from '../../src/content/games/touch-talk.ts';
 import { ANIMAL_IDS, ANIMAL_PENS_SCREEN, DOOR_FRAMES, DOOR_IDS, peekFrame } from '../../src/content/games/animal-pens.ts';
 import { BAND_SCREEN, INSTRUMENT_IDS } from '../../src/content/games/band.ts';
@@ -125,6 +128,8 @@ export const ATLAS_RULES: Readonly<Partial<Record<ScreenId, (layout: ScreenLayou
   train: (layout, atlas) => validateTrain(layout, trainLimits(), atlas),
   // Tên lửa lên Mặt Trăng (2026-11-12): the tap areas, space never black, the bubble, the built rocket and Shiba's sizes, every frame.
   rocket: (layout, atlas) => validateRocket(layout, rocketLimits(), atlas),
+  // Múa lân (spec-mua-lan): every frame, the instruments' sizes, every tap area.
+  'lion-dance': (layout, atlas) => validateLionDance(layout, lionDanceLimits(LION_DANCE_SCREEN, LION_INSTRUMENTS, LION_LANTERNS, LION_HIT, PEACH_HIT), atlas),
 };
 
 /** PNG zlib level of the shipped background. */

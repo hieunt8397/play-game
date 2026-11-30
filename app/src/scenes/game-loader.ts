@@ -38,6 +38,8 @@ export function releaseAssets(scene: Scene, assets: GameAssets | undefined): voi
   for (const r of releasePlan(assets)) {
     if (r.kind === 'texture') {
       if (scene.textures.exists(r.key)) scene.textures.remove(r.key);
+    } else if (r.kind === 'binary') {
+      scene.cache.binary.remove(r.key);
     } else {
       scene.cache.audio.remove(r.key);
     }
@@ -50,13 +52,16 @@ export function queueLoad(scene: Scene, tracker: AssetTracker, id: string, asset
     tracker.track(id, []);
     return;
   }
-  const calls = loadPlan(assets, (kind, key) => (kind === 'texture' ? scene.textures.exists(key) : scene.cache.audio.exists(key)));
+  const calls = loadPlan(assets, (kind, key) =>
+    kind === 'texture' ? scene.textures.exists(key) : kind === 'binary' ? scene.cache.binary.exists(key) : scene.cache.audio.exists(key),
+  );
   tracker.track(id, calls.map((c) => c.key));
   if (calls.length === 0) return;
   for (const c of calls) {
     if (c.kind === 'atlas') scene.load.atlas(c.key, c.png, c.json);
     else if (c.kind === 'multiatlas') scene.load.multiatlas(c.key, c.json, c.path);
     else if (c.kind === 'image') scene.load.image(c.key, c.url);
+    else if (c.kind === 'binary') scene.load.binary(c.key, c.url);
     else scene.load.audio(c.key, c.url);
   }
   scene.load.start();

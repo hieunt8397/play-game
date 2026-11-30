@@ -61,8 +61,11 @@ import {
   validateTrain,
   rocketLimits,
   validateRocket,
+  lionDanceLimits,
+  validateLionDance,
   type AtlasJsonLike,
 } from '../layout/rules.ts';
+import { INSTRUMENT_IDS as LION_INSTRUMENTS, LANTERN_IDS as LION_LANTERNS, LION_DANCE_SCREEN, LION_HIT, PEACH_HIT } from '../../src/content/games/lion-dance.ts';
 import { TOUCH_TALK_SCENES, TOUCH_TALK_SCREEN } from '../../src/content/games/touch-talk.ts';
 import { ANIMAL_IDS, ANIMAL_PENS_SCREEN, DOOR_FRAMES, DOOR_IDS, peekFrame } from '../../src/content/games/animal-pens.ts';
 import { BAND_SCREEN, INSTRUMENT_IDS } from '../../src/content/games/band.ts';
@@ -133,10 +136,13 @@ export const SCREEN_RULES: Readonly<Record<string, (layout: ScreenLayout, frames
   train: (layout, frames) => validateTrain(layout, trainLimits(), frames),
   // Tên lửa lên Mặt Trăng (2026-11-12): the choices, the rocket, the Earth and the craters; space never black.
   rocket: (layout, frames) => validateRocket(layout, rocketLimits(), frames),
+  // Múa lân (spec-mua-lan): the instruments (≥ 150 px, tap areas ≥ 120 px, 2 × targetGap apart), the lanterns, the peach
+  // tree and the standing lion's area, all inside the rect and off the Hud zones.
+  'lion-dance': (layout, frames) => validateLionDance(layout, lionDanceLimits(LION_DANCE_SCREEN, LION_INSTRUMENTS, LION_LANTERNS, LION_HIT, PEACH_HIT), frames),
 };
 
 /** Story 3.3: screens whose render-time rules get the rendered frames' trims. */
-export const FRAME_RULE_SCREENS: ReadonlySet<string> = new Set(['dino-puzzle', 'shadow-match', 'race', 'fishing', 'touch-talk', 'home', 'animal-pens', 'band', 'bedtime', 'pet-clinic', 'dress-up', 'garden', 'car-wash', 'plane', 'train', 'rocket']);
+export const FRAME_RULE_SCREENS: ReadonlySet<string> = new Set(['dino-puzzle', 'shadow-match', 'race', 'fishing', 'touch-talk', 'home', 'animal-pens', 'band', 'bedtime', 'pet-clinic', 'dress-up', 'garden', 'car-wash', 'plane', 'train', 'rocket', 'lion-dance']);
 
 /** Per-screen toLayout options: hit ids kept `stationGap` apart (map), unpadded drop areas (ice-cream, the dino lawn). */
 export const SCREEN_SEPARATE: Readonly<Record<string, Pick<ToLayoutOptions, 'separate' | 'unpadded'>>> = {
@@ -156,6 +162,8 @@ export const SCREEN_SEPARATE: Readonly<Record<string, Pick<ToLayoutOptions, 'sep
   // Tàu hỏa chở bạn: the engine's and each car's tap areas are their raw hulls (they stand close in a row, ≥ targetGap apart).
   train: { unpadded: [TRAIN_ENGINE_HIT, ...TRAIN_CARS.map((_, n) => trainCarHit(n))] },
   // Tên lửa: the two bubbles, the Moon rocket, the craters (they stand close; ≥ targetGap apart) and the two Earths (already cut to the interactive rect) are their raw shapes.
+  // Múa lân: the standing lion's tap area is its raw hull (it dances well beyond it; the instruments keep targetGap from it).
+  'lion-dance': { unpadded: [LION_HIT] },
   rocket: { unpadded: [...Array.from({ length: ROCKET_CHOICES }, (_, n) => rocketChoiceHit(n)), ROCKET_MOON_HIT, ROCKET_EARTH_HIT, ROCKET_EARTH_MOON_HIT, ...Array.from({ length: ROCKET_CRATERS }, (_, n) => rocketCraterHit(n))] },
 };
 
@@ -378,7 +386,8 @@ export async function render(screenArg: string | undefined, deps: RenderDeps): P
         runBlender(deps.run, bin, blenderArgs(blend, join(BLENDER_SCRIPTS, 'render_screen.py'), ['--out', sub, '--screen', screen, '--scene', plate], plate));
       }
       ({ raw, objectsOf } = mergePlates(tmp, screen, plates));
-      await addSceneThumbs(tmp, raw, plates, raw.render.width / Tokens.design.width);
+      // Story 4.6: only the Chạm là nói plates are scene bubbles (the Múa lân plates are parallax layers).
+      if (screen === 'touch-talk') await addSceneThumbs(tmp, raw, plates, raw.render.width / Tokens.design.width);
       for (const plate of plates) rmSync(join(tmp, `plate-${plate}`), { recursive: true, force: true });
       writeFileSync(join(tmp, 'raw.json'), `${JSON.stringify(raw, null, 1)}\n`);
     } else {

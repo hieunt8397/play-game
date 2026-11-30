@@ -9,7 +9,7 @@
 // `[{id, model, creature}]` (`--icons <file>`), checked the same way.
 // Story 3.4: the dino-puzzle builder also gets the content cuts (`--cuts 3:head-neck,body-legs,tail;4:…;6:…`).
 // Story 3.5: the shadow-match builder gets the content catalogue ids (`--items dog,cow,…`).
-import { existsSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DECORATIONS } from '../../src/content/decorations.ts';
@@ -26,7 +26,7 @@ import { GAME_IDS, ISLAND_GAME_IDS } from '../../src/content/types.ts';
 import { Tokens } from '../../src/core/tokens.ts';
 import { RENDER_SCALE, layoutLimits } from '../layout/rules.ts';
 import { resolveBlender, type Env } from '../shared/binaries.ts';
-import { ART_DIR, BLENDER_SCRIPTS, PROJECT_DIR, blendPath, blenderArgs, runBlender, runProcess, screenSpec, type Runner } from './blender.ts';
+import { ART_DIR, BLENDER_SCRIPTS, LAYOUT_DIR, PROJECT_DIR, blendPath, blenderArgs, runBlender, runProcess, screenSpec, type Runner } from './blender.ts';
 
 /** Values the builder needs from Tokens (it never hard-codes design values). */
 export interface BuildParams {
@@ -281,6 +281,18 @@ export function itemsArg(ids: readonly string[] = ITEM_IDS): string {
   return ids.join(',');
 }
 
+/**
+ * spec-mua-lan: the lion-dance builder's inputs. The fallback lion sprite is posed from W1's GLB (its clips) unless
+ * LION_DANCE_LION names another source (a .glb with the same clips, or the approved dance_scene.blend posed by its timeline); the court's
+ * CC-BY models are archived under assets/_dl (not in git). The builder writes the camera.json three.js matches, which
+ * is published to src/content/generated/lion-dance.camera.json once Blender exits 0.
+ */
+export const LION_DANCE_INPUTS = {
+  lion: join(PROJECT_DIR, 'art', 'lion.blend'),
+  court: join(PROJECT_DIR, 'assets', '_dl', 'sketchfab-2026-11-30', 'court'),
+  camera: join(LAYOUT_DIR, 'lion-dance.camera.json'),
+} as const;
+
 /** Screens whose builder imports the decoration models. */
 const DECORATED_SCREENS = new Set(['map']);
 
@@ -335,12 +347,25 @@ export function build(screenArg: string | undefined, deps: BuildDeps): string {
     }
     if (screen.id === 'dino-puzzle') extra.push('--cuts', cutsArg());
     if (screen.id === 'shadow-match') extra.push('--items', itemsArg());
+    const lionCamera = join(tmp, 'camera.json');
+    if (screen.id === 'lion-dance') {
+      const lion = deps.env.LION_DANCE_LION ?? LION_DANCE_INPUTS.lion;
+      const exists = deps.exists ?? existsSync;
+      for (const [what, path] of [['lion', lion], ['gate model', join(LION_DANCE_INPUTS.court, 'gate.glb')], ['peach model', join(LION_DANCE_INPUTS.court, 'cherry.glb')]] as const) {
+        if (!exists(path)) throw new Error(`lion-dance ${what} missing: ${path}`);
+      }
+      extra.push('--camera', lionCamera, '--lion', lion, '--court', LION_DANCE_INPUTS.court);
+    }
     deps.log(`art:build: building art/${screen.id}.blend with Blender (${bin})…`);
     const result = runBlender(deps.run, bin, blenderArgs(source, join(BLENDER_SCRIPTS, screen.builder), ['--out', out, '--params', params, ...extra]));
     // The builder's own report (Story 2.2: decoration sizes, slot warnings, estimated rule breaches).
     for (const line of result.stdout.split(/\r?\n/)) if (/^build_[a-z_]+: /.test(line)) deps.log(line);
     if (!existsSync(out)) throw new Error(`the builder did not write ${screen.id}.blend`);
     renameSync(out, blendPath(screen.id));
+    if (screen.id === 'lion-dance') {
+      if (!existsSync(lionCamera)) throw new Error('the lion-dance builder did not write camera.json');
+      copyFileSync(lionCamera, LION_DANCE_INPUTS.camera);
+    }
     return blendPath(screen.id);
   } finally {
     rmSync(tmp, { recursive: true, force: true });

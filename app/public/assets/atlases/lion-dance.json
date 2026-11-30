@@ -1,0 +1,344 @@
+{
+  "textures": [
+    {
+      "image": "lion-dance-0.png",
+      "format": "RGBA8888",
+      "size": {
+        "w": 2020,
+        "h": 1798
+      },
+      "scale": 1,
+      "frames": [
+        {
+          "filename": "cymbals/idle/00",
+          "frame": {
+            "x": 2,
+            "y": 871,
+            "w": 347,
+            "h": 126
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 826,
+            "y": 1203,
+            "w": 347,
+            "h": 126
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "cymbals/struck/00",
+          "frame": {
+            "x": 582,
+            "y": 846,
+            "w": 347,
+            "h": 189
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 826,
+            "y": 1140,
+            "w": 347,
+            "h": 189
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "drum/idle/00",
+          "frame": {
+            "x": 2,
+            "y": 1381,
+            "w": 335,
+            "h": 415
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 156,
+            "y": 910,
+            "w": 335,
+            "h": 415
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "drum/struck/00",
+          "frame": {
+            "x": 582,
+            "y": 427,
+            "w": 365,
+            "h": 415
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 126,
+            "y": 910,
+            "w": 365,
+            "h": 415
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "gong/idle/00",
+          "frame": {
+            "x": 341,
+            "y": 1381,
+            "w": 291,
+            "h": 376
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1594,
+            "y": 953,
+            "w": 291,
+            "h": 376
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "gong/struck/00",
+          "frame": {
+            "x": 2,
+            "y": 1001,
+            "w": 336,
+            "h": 376
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1594,
+            "y": 953,
+            "w": 336,
+            "h": 376
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "lantern/off/00",
+          "frame": {
+            "x": 1768,
+            "y": 427,
+            "w": 123,
+            "h": 234
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 774,
+            "y": 269,
+            "w": 123,
+            "h": 234
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "lantern/on/00",
+          "frame": {
+            "x": 1895,
+            "y": 427,
+            "w": 123,
+            "h": 234
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 774,
+            "y": 269,
+            "w": 123,
+            "h": 234
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "lion/bow/00",
+          "frame": {
+            "x": 600,
+            "y": 2,
+            "w": 588,
+            "h": 421
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 631,
+            "y": 628,
+            "w": 588,
+            "h": 421
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "lion/hop/00",
+          "frame": {
+            "x": 1192,
+            "y": 2,
+            "w": 572,
+            "h": 567
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 629,
+            "y": 417,
+            "w": 572,
+            "h": 567
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "lion/sleep/00",
+          "frame": {
+            "x": 2,
+            "y": 2,
+            "w": 594,
+            "h": 345
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 632,
+            "y": 713,
+            "w": 594,
+            "h": 345
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "lion/stand/00",
+          "frame": {
+            "x": 2,
+            "y": 351,
+            "w": 576,
+            "h": 516
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 619,
+            "y": 505,
+            "w": 576,
+            "h": 516
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "lixi/idle/00",
+          "frame": {
+            "x": 1768,
+            "y": 2,
+            "w": 101,
+            "h": 192
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1114,
+            "y": 461,
+            "w": 101,
+            "h": 192
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "app": "be-hoc-choi tools/atlas",
+    "version": "1"
+  }
+}

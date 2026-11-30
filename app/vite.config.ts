@@ -6,7 +6,7 @@ import { designTokens } from './src/core/tokens.generated.ts';
 import { postProcessDist } from './tools/pwa/post-process.ts';
 
 /** Every file type the app fetches at runtime: all of it is precached (AR33). */
-const RUNTIME_GLOB = '**/*.{js,css,html,png,webp,json,m4a,woff2,svg,ico,webmanifest}';
+const RUNTIME_GLOB = '**/*.{js,css,html,png,webp,json,m4a,woff2,svg,ico,webmanifest,glb}';
 /** Per-file cap (NFR / AR34): 8 MiB. tools/lint/check-precache.ts enforces the same cap on dist/. */
 const MAX_PRECACHE_FILE_BYTES = 8388608;
 

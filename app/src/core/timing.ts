@@ -566,6 +566,43 @@ export const Timing = {
   rocketTapMs: 600,
   /** Tên lửa: one controller tick covers at most this long. */
   rocketMaxTickMs: 250,
+  /** Múa lân (2026-11-30, spec-mua-lan): the wake (a yawn and stretch) before the dance; a tap's clip cross-fade (≤ 120 ms: the reaction starts at once). */
+  lionWakeMs: 2400,
+  lionFadeMs: 100,
+  /** Múa lân: drum taps closer than this are fast (a wild dance); gaps over lionSlowGapMs (up to lionRestGapMs) are slow (a calm sway). */
+  lionFastGapMs: 350,
+  lionSlowGapMs: 900,
+  lionRestGapMs: 2500,
+  /** Múa lân: "Nhanh quá!" / "Chậm thôi…" at most once in this long; a name (an instrument, a Tết word) at most once in lionNameGapMs. */
+  lionTempoLineGapMs: 8000,
+  lionNameGapMs: 12000,
+  /** Múa lân: the idle lion blinks every lionBlinkMinMs…lionBlinkMaxMs and fidgets (looks, scratches, creeps) every lionFidgetMinMs…lionFidgetMaxMs. */
+  lionBlinkMinMs: 2500,
+  lionBlinkMaxMs: 5000,
+  lionFidgetMinMs: 5000,
+  lionFidgetMaxMs: 9000,
+  /** Múa lân: after this long without a tap the drum bounces and "Xoài ơi, gõ trống nào!" plays (≤ ui.lionHintMax per quiet stretch). */
+  lionIdleHintMs: 9000,
+  /** Múa lân: a struck instrument's bounce; a tapped lantern's swing and glow. */
+  lionStrikeMs: 260,
+  lionLanternMs: 1400,
+  /** Múa lân: the finale — the rear-up starts; the lì xì is in the mouth at lionCatchAtMs; then the chew, the happy nod, the sunset with the fireworks; never cut short before lionFinaleMs. */
+  lionCatchAtMs: 1000, // W1 rear_catch: jaw shuts at frame 30 (1.0 s); the clip is 2.67 s
+  lionChewAtMs: 2550,
+  lionHappyAtMs: 3650,
+  lionSunsetAtMs: 3800,
+  lionFinaleMs: 10000,
+  /** Múa lân: the finale's auto fireworks, this far apart; the sky's warm-up to the sunset (slow: no flash). */
+  lionAutoFireworkGapMs: 650,
+  lionSunsetFadeMs: 3000,
+  /** Múa lân: the reset — the bow, then the lion lies down at lionLieAtMs; the new show starts at lionResetMs. */
+  lionLieAtMs: 1400,
+  lionResetMs: 3600,
+  /** Múa lân: a firework's life; the island loop fades out as the stage opens and back in when it closes. */
+  lionFireworkMs: 1300,
+  lionMusicFadeMs: 600,
+  /** Múa lân: one model tick covers at most this long. */
+  lionMaxTickMs: 250,
 } as const;
 
 export type TimingTable = typeof Timing;

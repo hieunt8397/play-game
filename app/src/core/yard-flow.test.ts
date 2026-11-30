@@ -258,6 +258,21 @@ describe('Story 7.1: a yard game mid-round, continuous play', () => {
     expect(session.resumeIds()).toEqual([]);
   });
 
+  it('2026-11-30 (Múa lân, a ride): Home while the lion dances keeps { energy, phase }; reopening resumes it with the lanterns lit; a sleeping lion keeps nothing', () => {
+    const session = new SessionStore();
+    const run: RunningGame = { id: 'lion-dance', level: 0, origin: 'island' };
+    const partial = { energy: 12, phase: 'dance' };
+    const snapshot: Snapshot = { v: 1, level: 0, seed: 9, questionIndex: 0, partial };
+    expect(onRoundLeave(run, { gameId: 'lion-dance', snapshot }, false, session)).toEqual({ action: 'chain', start: { kind: 'complete', gameId: 'lion-dance' } });
+    expect(session.resumeIds()).toEqual(['lion-dance']);
+    const data = startData(session)('lion-dance');
+    expect(data).toEqual({ level: 0, seed: 9, resume: snapshot });
+    // (games/lion-dance/model.test.ts checks that resumeShow accepts this kept partial: core may not import games/.)
+    expect(data.resume?.partial).toEqual(partial);
+    expect(onRoundLeave(run, { gameId: 'lion-dance' }, false, session)).toEqual({ action: 'chain', start: { kind: 'complete', gameId: 'lion-dance' } });
+    expect(session.resumeIds()).toEqual([]);
+  });
+
   it('round complete → round:next: the restarted record keeps origin yard, so a later leave or abandon still wakes the yard', () => {
     const session = new SessionStore();
     const saved: Array<[GameId, number]> = [];

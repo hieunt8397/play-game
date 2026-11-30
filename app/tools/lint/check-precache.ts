@@ -14,7 +14,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** File types the app fetches at runtime — must match `RUNTIME_GLOB` in vite.config.ts. */
-export const RUNTIME_EXTENSIONS = ['js', 'css', 'html', 'png', 'webp', 'json', 'm4a', 'woff2', 'svg', 'ico', 'webmanifest'] as const;
+export const RUNTIME_EXTENSIONS = ['js', 'css', 'html', 'png', 'webp', 'json', 'm4a', 'woff2', 'svg', 'ico', 'webmanifest', 'glb'] as const;
 /** Metadata shipped next to assets but never fetched (voice `.hash`, licence `.txt`). */
 export const METADATA_EXTENSIONS = ['hash', 'txt'] as const;
 /** AR34: every shipped file ≤ 8 MiB (also the Workbox `maximumFileSizeToCacheInBytes`). */

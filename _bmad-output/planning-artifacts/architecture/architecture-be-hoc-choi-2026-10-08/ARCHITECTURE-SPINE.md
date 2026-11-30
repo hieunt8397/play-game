@@ -158,6 +158,8 @@ sequenceDiagram
   - Portrait: the stage parent is rotated 90° by CSS (no rotate screen; `RotateOverlay` does not exist). Phaser's pointer mapping is corrected only in `core/input/space.ts` (device spike in the shell story).
   - Art is pre-rendered from Blender (one fixed camera per screen); no runtime 3D. Motion = tweens plus Phaser frame animations from pre-rendered frames (AD-10).
 
+> **Amendment 2026-11-30 (parent decision, spec-mua-lan — runtime 3D for the lion only):** `lion-dance` is the one exception to "no runtime 3D" here and in AD-10. Its lion is a skinned GLB (`public/assets/lion-dance/lion.glb`, ≤ 8 MiB, meshopt or uncompressed, decoded locally — no CDN) drawn by three.js at the display frame rate, and only through `core/three-stage.ts` (`createThreeStage`): an offscreen WebGL canvas whose camera and sun come from the screen's Blender `camera.json`, uploaded every frame into a Phaser canvas texture shown as a full-stage Image. Depth order (backdrop, instruments, fireworks) therefore stays in Phaser, and taps stay in `core/input`. `three` is a dynamic import, so no other screen loads it. The stage pauses while its scene sleeps or the page is hidden, frees its GPU resources and WebGL context on shutdown, and resolves `null` on a WebGL or parse failure (the game then plays a pre-rendered fallback sprite). The GLB loads like any game asset: `GameAssets.binaries` → `load.binary` → `cache.binary` (a `binary` kind in `core/game-assets`), released on shutdown; `glb` joins the AD-9 precache glob and `RUNTIME_EXTENSIONS`. Everything else (backdrop, instruments, island sprites, every other game) stays pre-rendered.
+
 ### AD-8 — Design tokens and timings have one source
 
 - **Binds:** DESIGN.md YAML tokens, EXPERIENCE behaviour timings
@@ -171,7 +173,7 @@ sequenceDiagram
 - **Binds:** NFR7, NFR8, EXPERIENCE "Đang tải", "Offline"
 - **Prevents:** assets silently missing offline, a service-worker update reloading in front of the child, hidden network use
 - **Rule:**
-  - `vite-plugin-pwa` `generateSW` with `workbox.globPatterns: ['**/*.{js,css,html,png,webp,json,m4a,woff2,svg,ico,webmanifest}']` and explicit `maximumFileSizeToCacheInBytes: 8388608`. A build check fails unless every file under `public/assets/` is in the generated precache manifest.
+  - `vite-plugin-pwa` `generateSW` with `workbox.globPatterns: ['**/*.{js,css,html,png,webp,json,m4a,woff2,svg,ico,webmanifest,glb}']` (`glb` added 2026-11-30 for the lion, AD-7 amendment) and explicit `maximumFileSizeToCacheInBytes: 8388608`. A build check fails unless every file under `public/assets/` is in the generated precache manifest.
   - Update policy: `registerType: 'prompt'` with no prompt UI, `skipWaiting: false`, `clientsClaim: true`. A new SW waits and applies on the next cold launch; the app never calls `updateSW()` and never reloads a running session.
   - `Boot` shows `button-play` only after `navigator.serviceWorker.ready` and precache completion (skipped in dev without SW) and `document.fonts.load` of the self-hosted font.
   - No network after install: no analytics, no CDN fonts, no remote TTS. Vite `base: './'`; manifest `start_url`/`scope` relative.

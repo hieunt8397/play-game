@@ -139,3 +139,6 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-sua-tau-va-ten-lua-tren-dao.md`
   summary: map-rides-view has no test harness (per-piece heading memory, parkAll reset, parked plane rotation untested).
   evidence: no *.test.ts imports createMapRides; only the pure headingPose/smoothDirAt are covered in map-rides.test.ts.
+- source_spec: `_bmad-output/implementation-artifacts/spec-mua-lan.md`
+  summary: Test the `binary` LoadCall dispatch in scenes/Map.ts and scenes/game-loader.ts (load.binary, cache.binary check, release), ideally after routing Map through game-loader's queueLoad/releaseAssets.
+  evidence: Dropping the binary branch makes the GLB never load; the lion-dance fallback sprite hides it and no test fails (verification-gap review of the Múa lân build).

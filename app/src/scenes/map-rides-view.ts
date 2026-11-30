@@ -11,8 +11,11 @@
 // Taps: Ga tàu's hull, the parked plane's and the rocket's hulls (layout hits), and moving boxes round the train's
 // pieces and the flying plane (hitPad padded; a tap also hits where they were a moment ago). Rides register with
 // z 1: a tap on a ride and a station at once goes to the ride.
+// 2026-11-30 (spec-mua-lan): the flying lion (Múa lân) drifts and bobs in the sky round `anchors['lion-dance']`
+// (core/map-rides › MapLion), drawn above everything but the labels; its tap area is `hits['lion-dance']` moved with
+// it (and where it was a moment ago).
 import type { GameObjects, Scene } from 'phaser';
-import { headingFrameName, MAP_RIDES, stateFrameName } from '../content/assets';
+import { headingFrameName, lionFrameName, MAP_RIDES, stateFrameName } from '../content/assets';
 import type { Point, ScreenLayout } from '../content/layout-types';
 import { PLANE_LOOP_PATH, RAIL_PATH } from '../content/stations';
 import type { RideGameId } from '../content/types';
@@ -22,6 +25,7 @@ import {
   createLoop,
   headingFrame,
   headingPose,
+  MapLion,
   MapPlane,
   MapTrain,
   markedAt,
@@ -80,7 +84,7 @@ export interface MapRidesView {
   open(id: RideGameId): void;
   /** Map woke after a ride's game (or any game): the train at Ga tàu, the plane parked. */
   parkAll(): void;
-  /** The train goes on after a cancelled open. */
+  /** The train goes on after a cancelled open (the lion drifts on by itself once Map is no longer busy). */
   release(): void;
   destroy(): void;
 }
@@ -307,12 +311,45 @@ export function createMapRides(scene: Scene, opts: MapRidesOptions): MapRidesVie
   }
 
 
+  // --- the flying lion (2026-11-30, spec-mua-lan) -------------------------------------------------------------
+  const lionId = MAP_RIDES.lion.sprite;
+  const lionAt = A[lionId];
+  const lionHit = layout.hits[lionId];
+  const lion = lionAt && hasFrame(lionFrameName('r', 0)) ? new MapLion(lionAt.x, MAP_RIDES.lion.frames, reduced) : undefined;
+  const lionImage =
+    lion && lionAt
+      ? scene.add.image(lionAt.x, lionAt.y, atlasKey, lionFrameName('r', 0)).setOrigin(lionAt.x / W, lionAt.y / H).setScale(1 / rs).setDepth(Tokens.ui.mapPlaneFlightDepth)
+      : undefined;
+  if (lionImage) images.push(lionImage);
+  const lionHistory: { t: number; dx: number; dy: number }[] = [];
+  let lionOffset = { dx: 0, dy: 0 };
+  const drawLion = (): void => {
+    if (!lion || !lionImage || !lionAt) return;
+    const pose = lion.pose();
+    lionOffset = { dx: pose.dx, dy: pose.dy };
+    const frame = lionFrameName(pose.facing, pose.frame);
+    if (lionImage.frame.name !== frame && hasFrame(frame)) lionImage.setFrame(frame);
+    lionImage
+      .setOrigin(lionAt.x / W, lionAt.y / H)
+      .setPosition(lionAt.x + pose.dx, lionAt.y + pose.dy)
+      .setRotation(pose.rotation)
+      .setScale(pulseOf('lion-dance') / rs);
+  };
+  const onLion = (p: Point): boolean =>
+    lionHit !== undefined &&
+    (pointInPolygon({ x: p.x - lionOffset.dx, y: p.y - lionOffset.dy }, lionHit) ||
+      lionHistory.some((e) => pointInPolygon({ x: p.x - e.dx, y: p.y - e.dy }, lionHit)));
+  if (lionHit) {
+    removers.push(router.add({ z: 1, contains: onLion, isEnabled: () => lionImage !== undefined, onPress: () => opts.onTap('lion-dance') }));
+  }
+
   const handleTrain = (events: readonly TrainEvent[]): void => {
     for (const e of events) if (e.kind === 'barriers') setBarriers(e.down);
   };
 
   drawTrain();
   drawPlane();
+  drawLion();
 
   return {
     tick(deltaMs, ctx) {
@@ -328,6 +365,12 @@ export function createMapRides(scene: Scene, opts: MapRidesOptions): MapRidesVie
         if (planeBox) planeHistory.push({ t: clock, box: planeBox });
         while (planeHistory.length > 0 && clock - planeHistory[0]!.t > TAP_LAG_MS) planeHistory.shift();
       }
+      if (lion) {
+        lion.tick(deltaMs, ctx.busy);
+        drawLion();
+        lionHistory.push({ t: clock, ...lionOffset });
+        while (lionHistory.length > 0 && clock - lionHistory[0]!.t > TAP_LAG_MS) lionHistory.shift();
+      }
       if (rocket && A.rocket) {
         const k = rocketPuffFrame(clock, Tokens.Timing.mapRocketPuffEveryMs, MAP_RIDES.rocket.puff.length, Tokens.Timing.mapRocketPuffFrameMs, reduced);
         const frame = k === undefined ? MAP_RIDES.rocket.idle : MAP_RIDES.rocket.puff[k]!;
@@ -340,6 +383,7 @@ export function createMapRides(scene: Scene, opts: MapRidesOptions): MapRidesVie
         return { x: p.x, y: p.y - Tokens.ui.mapTrainPieceBox.lift };
       }
       if (id === 'plane') return planeImage ? { x: planeImage.x, y: planeImage.y } : planeAt;
+      if (id === 'lion-dance') return lionAt ? { x: lionAt.x + lionOffset.dx, y: lionAt.y + lionOffset.dy } : undefined;
       return A.rocket;
     },
     open(id) {
@@ -351,6 +395,7 @@ export function createMapRides(scene: Scene, opts: MapRidesOptions): MapRidesVie
       this.pulse(id);
     },
     inviteHit(id) {
+      if (id === 'lion-dance') return lionHit?.map((p) => ({ x: p.x + lionOffset.dx, y: p.y + lionOffset.dy }));
       return id === 'train' ? gaHit : layout.hits[id];
     },
     pulse(id) {
@@ -367,6 +412,9 @@ export function createMapRides(scene: Scene, opts: MapRidesOptions): MapRidesVie
       drawTrain();
       plane?.park();
       drawPlane();
+      lion?.park();
+      lionHistory.length = 0;
+      drawLion();
     },
     release() {
       train.release();

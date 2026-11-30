@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_RIDES } from '../content/assets';
-import { createLoop, distanceFlown, headingFrame, headingPose, HEADING_HYSTERESIS, HEADINGS, MapPlane, MapTrain, markedAt, planeConfig, rocketPuffFrame, scaleAt, smoothDirAt, trainConfig, type TrainConfig, type TrainEvent } from './map-rides';
+import { createLoop, distanceFlown, headingFrame, headingPose, HEADING_HYSTERESIS, HEADINGS, LION_FLIGHT, lionReachY, MapLion, MapPlane, MapTrain, markedAt, planeConfig, rocketPuffFrame, scaleAt, smoothDirAt, trainConfig, type TrainConfig, type TrainEvent } from './map-rides';
 
 // A 400 × 200 rectangle, counter-clockwise on screen as the rail is laid (y down): length 1200.
 const RECT = [
@@ -409,5 +409,100 @@ describe('rocketPuffFrame', () => {
     expect(rocketPuffFrame(500, 6000, 3, 150, false)).toBeUndefined();
     expect(rocketPuffFrame(6000, 6000, 3, 150, false)).toBe(0);
     expect(rocketPuffFrame(0, 6000, 3, 150, true)).toBeUndefined();
+  });
+});
+
+describe('MapLion (2026-11-30, spec-mua-lan)', () => {
+  const CFG = { xMin: 200, xMax: 800, lapMs: 40000, swoopPx: 10, bobPx: 6, bobMs: 2000, tiltRad: 0.05, frameMs: 150, easeMs: 1000 };
+  const fly = (lion: MapLion, ms: number, hold = false): void => {
+    for (let t = 0; t < ms; t += 20) lion.tick(20, hold);
+  };
+
+  it('starts at its anchor facing right', () => {
+    const lion = new MapLion(560, 4, false, CFG);
+    const p = lion.pose();
+    expect(p.dx).toBeCloseTo(0, 6);
+    expect(Math.abs(p.dy)).toBeLessThanOrEqual(CFG.bobPx);
+    expect(p.facing).toBe('r');
+    expect(p.frame).toBe(0);
+  });
+
+  it('drifts over its whole range, turning round at each end, and never past it', () => {
+    const lion = new MapLion(560, 4, false, CFG);
+    let min = Infinity;
+    let max = -Infinity;
+    const facings = new Set<string>();
+    for (let t = 0; t < CFG.lapMs; t += 20) {
+      lion.tick(20, false);
+      const p = lion.pose();
+      min = Math.min(min, 560 + p.dx);
+      max = Math.max(max, 560 + p.dx);
+      facings.add(p.facing);
+      expect(Math.abs(p.dy)).toBeLessThanOrEqual(lionReachY(CFG) + 1e-9);
+    }
+    expect(min).toBeGreaterThanOrEqual(CFG.xMin - 1e-6);
+    expect(max).toBeLessThanOrEqual(CFG.xMax + 1e-6);
+    expect(min).toBeLessThan(CFG.xMin + 5);
+    expect(max).toBeGreaterThan(CFG.xMax - 5);
+    expect([...facings].sort()).toEqual(['l', 'r']);
+  });
+
+  it('moves smoothly: no jump between frames, even when held mid-drift', () => {
+    const lion = new MapLion(560, 4, false, CFG);
+    let prev = lion.pose();
+    for (let t = 0; t < 8000; t += 16) {
+      lion.tick(16, t > 3000 && t < 6000);
+      const p = lion.pose();
+      expect(Math.hypot(p.dx - prev.dx, p.dy - prev.dy)).toBeLessThan(2);
+      prev = p;
+    }
+  });
+
+  it('a hold eases the drift to a stop (the bob goes on); a release eases it back', () => {
+    const lion = new MapLion(560, 4, false, CFG);
+    fly(lion, 2000);
+    fly(lion, CFG.easeMs + 40, true);
+    expect(lion.drifting).toBe(false);
+    const x0 = lion.pose().dx;
+    fly(lion, 3000, true);
+    expect(lion.pose().dx).toBeCloseTo(x0, 6);
+    fly(lion, 2000);
+    expect(lion.drifting).toBe(true);
+    expect(lion.pose().dx).not.toBeCloseTo(x0, 1);
+  });
+
+  it('paddles through its frames on its own clock', () => {
+    const lion = new MapLion(560, 4, false, CFG);
+    const seen = new Set<number>();
+    for (let t = 0; t < 4 * CFG.frameMs; t += 10) {
+      lion.tick(10, false);
+      seen.add(lion.pose().frame);
+    }
+    expect([...seen].sort()).toEqual([0, 1, 2, 3]);
+  });
+
+  it('reduced motion: it never drifts and bobs at half height', () => {
+    const lion = new MapLion(560, 4, true, CFG);
+    for (let t = 0; t < 10000; t += 20) {
+      lion.tick(20, false);
+      const p = lion.pose();
+      expect(p.dx).toBe(0);
+      expect(Math.abs(p.dy)).toBeLessThanOrEqual(CFG.bobPx / 2 + 1e-9);
+    }
+  });
+
+  it('park brings it back to its anchor facing right', () => {
+    const lion = new MapLion(560, 4, false, CFG);
+    fly(lion, 25000);
+    lion.park();
+    expect(lion.pose().dx).toBeCloseTo(0, 6);
+    expect(lion.facing).toBe('r');
+  });
+
+  it('the map flight keeps a range wider than the lion and a tilt far under a wobble', () => {
+    expect(LION_FLIGHT.xMax - LION_FLIGHT.xMin).toBeGreaterThan(200);
+    expect(LION_FLIGHT.tiltRad).toBeLessThan(0.1);
+    // the paddling is under the 3 Hz motion limit
+    expect(1000 / (LION_FLIGHT.frameMs * MAP_RIDES.lion.frames)).toBeLessThan(3);
   });
 });

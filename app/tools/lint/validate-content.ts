@@ -73,6 +73,8 @@ import {
   validateTrain,
   rocketLimits,
   validateRocket,
+  lionDanceLimits,
+  validateLionDance,
   validateShadowMatch,
   type AtlasJsonLike,
 } from '../layout/rules.ts';
@@ -98,6 +100,7 @@ import { CAR_WASH_SCREEN } from '../../src/content/games/car-wash.ts';
 import { PLANE_SCREEN } from '../../src/content/games/plane.ts';
 import { TRAIN_SCREEN } from '../../src/content/games/train.ts';
 import { ROCKET_SCREEN } from '../../src/content/games/rocket.ts';
+import { INSTRUMENT_IDS as LION_INSTRUMENTS, LANTERN_IDS as LION_LANTERNS, LION_DANCE_SCREEN, LION_HIT, PEACH_HIT } from '../../src/content/games/lion-dance.ts';
 import { sceneBubbleKeepOutRect } from '../layout/hud-keep-out.ts';
 import { ALL_FISH, FISHING_SCREEN, POND_HIT } from '../../src/content/games/fishing.ts';
 import { CONE_ANCHORS, FLAG_ANCHORS, RACE_SCREEN, ladder as raceLadder } from '../../src/content/games/race.ts';
@@ -143,6 +146,8 @@ export const REQUIRED_FRAMES: Readonly<Record<string, readonly string[]>> = {
   train: TRAIN_SCREEN.frames,
   // Tên lửa lên Mặt Trăng (2026-11-12): the parts in every colour, the pilot, Shiba, the flame, the smoke, the pad world, space, the Moon.
   rocket: ROCKET_SCREEN.frames,
+  // Múa lân (spec-mua-lan): the instruments (idle, struck), the lantern (off, on), the fallback lion's poses.
+  'lion-dance': LION_DANCE_SCREEN.frames,
 };
 
 function listFiles(dir: string): string[] {
@@ -226,6 +231,8 @@ export function layoutProblems(layoutDir: string, publicDir?: string): string[] 
       for (const p of validatePlane(layout, planeLimits(), readAtlas(publicDir, screen))) problems.push(`layout "${screen}": ${p}`);
     } else if (screen === 'train') {
       for (const p of validateTrain(layout, trainLimits(), readAtlas(publicDir, screen))) problems.push(`layout "${screen}": ${p}`);
+    } else if (screen === 'lion-dance') {
+      for (const p of validateLionDance(layout, lionDanceLimits(LION_DANCE_SCREEN, LION_INSTRUMENTS, LION_LANTERNS, LION_HIT, PEACH_HIT), readAtlas(publicDir, screen))) problems.push(`layout "${screen}": ${p}`);
     } else if (screen === 'rocket') {
       for (const p of validateRocket(layout, rocketLimits(), readAtlas(publicDir, screen))) problems.push(`layout "${screen}": ${p}`);
     } else if (screen === 'pet-clinic') {

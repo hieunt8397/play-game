@@ -559,6 +559,14 @@ const ui = {
   /** Tên lửa: the idle hint at most this many times per step; its bounce (scale). */
   rocketHintMax: 3,
   rocketHintBounce: 1.1,
+  /** Múa lân (2026-11-30, spec-mua-lan): each instrument is drawn at least this big, its tap area at least this wide; the areas at least this far apart (2 × spacing.targetGap). */
+  lionInstrumentMinPx: 150,
+  lionHitMinPx: 120,
+  lionHitGapPx: 48,
+  /** Múa lân: the fingers the stage takes at once (multi-touch: the drum and the gong together). */
+  lionPointers: 4,
+  /** Múa lân: the idle hint at most this many times per quiet stretch. */
+  lionHintMax: 3,
   /** Story 5.6: a new station landmark (the ice-cream cone, the pizza chimney) is at least this tall (design px; build_map.py). */
   mapLandmarkMinPx: 60,
   /** Story 5.6: the map clouds drift right at this speed (design px per ms; × reducedMotionAmplitude when reduced). */

@@ -99,6 +99,8 @@ export const RIDES: readonly Ride[] = [
   { id: 'train', label: 'Tàu hỏa' },
   { id: 'plane', label: 'Máy bay' },
   { id: 'rocket', label: 'Tên lửa' },
+  // 2026-11-30 (spec-mua-lan): the lion flying in the sky over the island.
+  { id: 'lion-dance', label: 'Múa lân' },
 ];
 
 /** The rail loop round the island (`path.rail`, closed: its last point joins its first). */
