@@ -92,14 +92,6 @@ const ui = {
    * art pipeline's `icon/<id>/00` frames still use it (deferred art cleanup).
    */
   playAgainIconPx: 112,
-  /** Story 2.5 resume mark: outer radius (design px) of the static ring on a station holding a resume point. */
-  resumeMarkRadiusPx: 20,
-  /** Story 2.5 resume mark: width (design px) of the Home-yellow annulus. */
-  resumeMarkStrokePx: 8,
-  /** Story 2.5 resume mark: radius (design px) of the white centre dot. */
-  resumeMarkDotPx: 6,
-  /** Story 2.5 resume mark: depth, above every map sprite (stations, decorations, kart, ring). */
-  resumeMarkDepth: 10000,
   /** Story 3.1 Tiệm pizza: the fox breathes scaleY 1 ↔ this around its ground pivot. */
   foxBreathScale: 1.02,
   /** Story 3.1: an oven tap before the base is full nudges it 1 → this → 1 (no bake, not wrong). */

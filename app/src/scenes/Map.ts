@@ -27,9 +27,8 @@
 // ignored. The Story 2.4 overlay that asked to play again was removed; the chain end always returns Map
 // to idle.
 // Story 2.5: on `round:abandon` from the running game Map keeps its snapshot (SessionStore.setResume,
-// synchronously, before the return path above). A station holding one shows a static resume mark
-// (core/resume-marks + core/ui/resume-mark), synced on create, on every wake and at each start. The next
-// entry starts with `{ level: snapshot.level, seed: snapshot.seed, resume }`, and
+// synchronously, before the return path above); nothing on the island marks it (the resume mark was removed
+// by parent decision 2026-11-30: it cluttered the map). The next entry starts with `{ level: snapshot.level, seed: snapshot.seed, resume }`, and
 // every start clears that game's resume point (a resumed start consumes it).
 // Story 5.2: the guide Shiba (core/map-guide) stands beside the ice-cream truck as its own sprite and
 // hotspot (registered after the stations, before the kart, so it wins an overlap with the truck). On
@@ -62,7 +61,7 @@
 // Timing, routing and geometry are pure core code; this
 // scene only wires Phaser. The kart moves only in `update` (no timers or tweens), so a pause freezes it.
 import { Scene, type GameObjects, type Time } from 'phaser';
-import { ATLASES, BACKGROUNDS, MAP_AMBIENT, MAP_GUIDE, MAP_KART, MAP_RIDES } from '../content/assets';
+import { ATLASES, BACKGROUNDS, MAP_AMBIENT, MAP_GUIDE, MAP_KART } from '../content/assets';
 import type { Point } from '../content/layout-types';
 import { isIslandGameId, isRideGameId, type GameId, type GameStartData, type RideGameId } from '../content/types';
 import { LAYOUTS } from '../content/layouts';
@@ -112,14 +111,12 @@ import { ProgressStore } from '../core/progress-store';
 import { amplitude, prefersReducedMotion } from '../core/reduced-motion';
 import { ReleaseArming } from '../core/release-arming';
 import { navEnterYard, navLeaveYard, navRestart, navReturn, navYardClosed, navYardOpen, type NavStep, type ShellNav } from '../core/shell-nav';
-import { resumeMarkPlan } from '../core/resume-marks';
 import { createRoad } from '../core/road';
 import { session, takeStartData } from '../core/session-store';
 import type { Skip } from '../core/skip';
 import { createSceneSkip } from '../core/skip-scene';
 import { Tokens } from '../core/tokens';
 import { attachOutfit, type LayerImage, type OutfitLayers } from '../core/outfit-layers';
-import { drawResumeMark } from '../core/ui/resume-mark';
 import { bob, bounce, isMoving, stopMotion } from '../core/ui/scale-motion';
 import { addStationLabel } from '../core/ui/station-label';
 import { attachTapReactions } from '../core/ui/tap-reactions';
@@ -198,7 +195,6 @@ export class MapScene extends Scene {
   /** Seamless play: which game SHUTDOWN releases its assets (an in-place restart keeps them; core/release-arming). */
   private releases = new ReleaseArming();
   /** Story 2.5: the static resume marks drawn, by station id. */
-  private resumeMarks = new Map<GameId, GameObjects.Graphics>();
   /** Story 5.2: the guide Shiba (undefined when the layout has no `hit.shiba`). */
   private guide: GuideView | undefined;
   private guideModel: MapGuide | undefined;
@@ -234,7 +230,6 @@ export class MapScene extends Scene {
     this.yardOpen = false;
     this.releases = new ReleaseArming();
     this.loadedGames = new Set();
-    this.resumeMarks = new Map();
 
     const layout = LAYOUTS.map;
     const atlasKey = ATLASES.map.key;
@@ -349,7 +344,6 @@ export class MapScene extends Scene {
       },
     });
     this.kart = this.addKart(plan.kart, router, atlasKey, road.pointAt(startS));
-    this.syncResumeMarks();
 
     this.idle = createMapIdle({
       stations: plan.stations.map((s) => s.id),
@@ -453,7 +447,6 @@ export class MapScene extends Scene {
       this.trip = undefined;
       this.kart = undefined;
       this.chain = undefined;
-      this.resumeMarks = new Map();
       this.guide?.wave?.remove(false);
       this.guide = undefined;
       // Story 5.6: the dressing's images go with the scene's display list; its spout timer is removed.
@@ -485,25 +478,6 @@ export class MapScene extends Scene {
     for (const id of this.tracker.drainSettled()) {
       if (id === this.pendingRide && isRideGameId(id)) void this.enterRide(id);
       else this.applyAll(this.trip.assetsSettled(id));
-    }
-  }
-
-  // --- resume marks (Story 2.5) ---------------------------------------------------------------------
-
-  /** Destroys the marks of stations no longer holding a resume point and draws the missing ones (static). */
-  private syncResumeMarks(): void {
-    const held = new Set<GameId>(session.resumeIds());
-    for (const [id, mark] of [...this.resumeMarks]) {
-      if (held.has(id)) continue;
-      mark.destroy();
-      this.resumeMarks.delete(id);
-    }
-    const missing = [...held].filter((id) => !this.resumeMarks.has(id));
-    if (missing.length === 0) return;
-    // 2026-11-13: a ride's mark sits on its tap area (the train's on Ga tàu: it is never anywhere else for long).
-    const hits = { ...LAYOUTS.map.hits, ...(LAYOUTS.map.hits[MAP_RIDES.gaTau] ? { train: LAYOUTS.map.hits[MAP_RIDES.gaTau] } : {}) };
-    for (const at of resumeMarkPlan(missing, hits)) {
-      this.resumeMarks.set(at.id as GameId, drawResumeMark(this, at));
     }
   }
 
@@ -872,7 +846,6 @@ export class MapScene extends Scene {
     // Story 2.5: a held snapshot resumes the game (its own level and seed). Every start clears the
     // resume point: a start without resume drops it, a resumed start consumes it.
     const data = takeStartData(id, ladderLength(entry));
-    this.syncResumeMarks();
     // At most one MiniGame: stop any other one still around.
     for (const other of Object.keys(GAMES)) {
       if (this.scene.isActive(other) || this.scene.isPaused(other) || this.scene.isSleeping(other)) this.scene.stop(other);
@@ -934,7 +907,6 @@ export class MapScene extends Scene {
           setHomeTarget(e.target);
           break;
         case 'startGame':
-          this.syncResumeMarks();
           for (const other of Object.keys(GAMES)) {
             if (this.scene.isActive(other) || this.scene.isPaused(other) || this.scene.isSleeping(other)) this.scene.stop(other);
           }
@@ -944,7 +916,6 @@ export class MapScene extends Scene {
           this.scene.manager.start(e.gameId, e.data);
           break;
         case 'restartGame':
-          this.syncResumeMarks();
           this.releases.markRestart(e.gameId);
           this.scene.get(e.gameId).scene.restart(e.data);
           break;
@@ -1065,7 +1036,6 @@ export class MapScene extends Scene {
     this.rides?.parkAll();
     if (chaining) this.enterChainIdle();
     else if (this.idle) this.handle(this.idleReset(this.idle));
-    this.syncResumeMarks();
     const last = session.lastStation;
     const s = last !== undefined ? this.stops[last] : undefined;
     if (this.trip && s !== undefined) this.applyAll(this.trip.parkAt(s));

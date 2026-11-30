@@ -2,10 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { LAYOUTS } from '../content/layouts';
 import type { Snapshot } from '../content/types';
 import { ProgressStoreService, type StorageLike } from './progress-store';
-import { resumeMarkPlan } from './resume-marks';
 import { resumeStartData, SessionStore, takeStartData } from './session-store';
 
 function memoryStorage(): StorageLike {
@@ -84,7 +82,7 @@ describe('SessionStore resume points (Story 2.5)', () => {
     expect(s.getResume('pizza')).toBeUndefined();
   });
 
-  it('two games: set ice-cream then pizza, clear ice-cream → pizza kept; resumeIds in GAME_IDS order; one mark', () => {
+  it('two games: set ice-cream then pizza, clear ice-cream → pizza kept; resumeIds in GAME_IDS order', () => {
     const s = new SessionStore();
     s.setResume('pizza', { ...SNAP, partial: { placed: [1], baked: false } });
     s.setResume('ice-cream', SNAP);
@@ -92,14 +90,12 @@ describe('SessionStore resume points (Story 2.5)', () => {
     s.clearResume('ice-cream');
     expect(s.getResume('pizza')).toMatchObject({ partial: { placed: [1], baked: false } });
     expect(s.resumeIds()).toEqual(['pizza']);
-    expect(resumeMarkPlan(s.resumeIds(), LAYOUTS.map.hits)).toHaveLength(1);
   });
 
   it('reload: a fresh store holds nothing; resumeStartData null, so the start uses getDifficulty', () => {
     const s = new SessionStore();
     expect(s.resume).toEqual({});
     expect(s.resumeIds()).toEqual([]);
-    expect(resumeMarkPlan(s.resumeIds(), LAYOUTS.map.hits)).toEqual([]);
     expect(resumeStartData('ice-cream', 4, s)).toBeNull();
     const progress = { getDifficulty: () => 2 };
     expect(s.startData('ice-cream', 4, () => 0, progress)).toEqual({ level: 2, seed: 0 });

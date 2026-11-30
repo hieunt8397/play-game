@@ -25,10 +25,7 @@ import { HotspotPolygon } from '../core/input/hotspot-polygon';
 import { createTapRouter } from '../core/input/tap-router';
 import { enterStation, revealScene } from '../core/motion';
 import { amplitude, prefersReducedMotion } from '../core/reduced-motion';
-import { resumeMarkPlan } from '../core/resume-marks';
-import { session } from '../core/session-store';
 import { Tokens } from '../core/tokens';
-import { drawResumeMark } from '../core/ui/resume-mark';
 import { bounce } from '../core/ui/scale-motion';
 import { addStationLabel } from '../core/ui/station-label';
 import { attachTapReactions } from '../core/ui/tap-reactions';
@@ -51,7 +48,6 @@ export class HomeYard extends Scene {
   private tracker = new AssetTracker();
   /** The corner whose game opened last (its name is the Speaker prompt when the yard comes back). */
   private lastCorner: CornerId | undefined;
-  private resumeMarks: GameObjects.Graphics[] = [];
   /** A `yard:open` that Map did not take (the yard is still awake after it): back to idle. */
   private openGuard: Time.TimerEvent | undefined;
 
@@ -65,7 +61,6 @@ export class HomeYard extends Scene {
     this.views = new Map();
     this.tracker = new AssetTracker();
     this.lastCorner = undefined;
-    this.resumeMarks = [];
 
     const layout = LAYOUTS.home;
     const atlasKey = ATLASES.home.key;
@@ -99,7 +94,6 @@ export class HomeYard extends Scene {
       new HotspotPolygon(router, c.hit, () => this.applyAll(this.controller?.tapCorner(c.id) ?? []));
       addStationLabel(this, c.label).setPosition(c.labelPos.x, c.labelPos.y).setDepth(plan.labelDepth);
     }
-    this.syncResumeMarks();
 
     const unwire = wireLoader(this, this.tracker, 'yard');
     // Scoped: alive while the yard sleeps under its game; ends on shutdown.
@@ -207,16 +201,6 @@ export class HomeYard extends Scene {
     setHudMode('yard');
     audio.setPrompt(this.lastCorner ? cornerNameLine(this.lastCorner) : YARD_INVITE_LINE);
     this.applyAll(this.controller?.woke() ?? []);
-    this.syncResumeMarks();
   }
 
-  /** A static resume mark on every corner whose game holds a snapshot (Story 2.5, as on the island). */
-  private syncResumeMarks(): void {
-    for (const m of this.resumeMarks) m.destroy();
-    this.resumeMarks = [];
-    const held = new Set<string>(session.resumeIds());
-    const hits: Record<string, readonly Point[]> = {};
-    for (const v of this.views.values()) if (held.has(v.plan.gameId)) hits[v.plan.gameId] = v.plan.hit;
-    for (const at of resumeMarkPlan(Object.keys(hits), hits)) this.resumeMarks.push(drawResumeMark(this, at));
-  }
 }

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { RESUME_MARK_OUTLINE_PX } from './resume-marks';
 import { TOPPINGS } from '../content/games/pizza';
 import { MAP_AMBIENT } from '../content/assets';
 import { Tokens } from './tokens';
@@ -152,17 +151,8 @@ describe('Tokens.art (Story 1.8)', () => {
   });
 });
 
-describe('resume mark (Story 2.5)', () => {
-  it('the new values', () => {
-    expect(Tokens.ui.resumeMarkRadiusPx).toBe(20);
-    expect(Tokens.ui.resumeMarkStrokePx).toBe(8);
-    expect(Tokens.ui.resumeMarkDotPx).toBe(6);
-    expect(Tokens.ui.resumeMarkDepth).toBe(10000);
-  });
-
-  it('the centre dot clears the annulus hole and its inner outline, and the colours exist', () => {
-    // The inner ink outline sits inside the hole: the dot must clear it too.
-    expect(Tokens.ui.resumeMarkDotPx).toBeLessThan(Tokens.ui.resumeMarkRadiusPx - Tokens.ui.resumeMarkStrokePx - RESUME_MARK_OUTLINE_PX);
+describe('shared colours', () => {
+  it('the Home, ink and counter colours exist', () => {
     expect(Tokens.colors.buttonHome.css).toMatch(/^#[0-9A-F]{6}$/i);
     expect(Tokens.colors.iconInk.css).toMatch(/^#[0-9A-F]{6}$/i);
     expect(Tokens.colors.counterTop.css).toMatch(/^#[0-9A-F]{6}$/i);
