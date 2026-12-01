@@ -117,6 +117,8 @@ export class LionDance extends MiniGameBase<'lion-dance'> {
   private lixiHome: Point = { x: 0, y: 0 };
   private lixiMode: 'hang' | 'fly' | 'held' = 'hang';
   private lixiFly = { t: 0, from: { x: 0, y: 0 } as Point };
+  /** In the mouth, the sprite's pivot sits this far (design px) above the jaw (MOTION.lixiHeldRaiseShare of its drawn height). */
+  private lixiRaise = 0;
   private instruments = new Map<InstrumentId, { img: GameObjects.Image; home: Point; timer?: Time.TimerEvent | undefined }>();
   /** `glowing`: lit by a tap until its timer ends (the energy meter never switches it off meanwhile). */
   private lanterns: ({ img: GameObjects.Image; lit: boolean; glowing: boolean; timer?: Time.TimerEvent | undefined } | undefined)[] = [];
@@ -155,6 +157,7 @@ export class LionDance extends MiniGameBase<'lion-dance'> {
     this.lixi = this.placeAt(LIXI_FRAME, this.anchor(LIXI_ANCHOR), Depth.lixi, 'top');
     this.lixi?.setY(this.lixi.y - MOTION.lixiLiftPx);
     this.lixiHome = this.lixi ? { x: this.lixi.x, y: this.lixi.y } : { x: 0, y: 0 };
+    this.lixiRaise = (this.frameRect(LIXI_FRAME)?.height ?? 0) * MOTION.lixiHeldScale * MOTION.lixiHeldRaiseShare;
     this.lixiMode = 'hang';
 
     // The fallback lion shows at once; the 3D lion replaces it as soon as the GLB is up (or it stays, on a failure).
@@ -252,7 +255,7 @@ export class LionDance extends MiniGameBase<'lion-dance'> {
     if (!lixi || !this.lion || this.lixiMode === 'hang') return;
     // The sprite's pivot is the top of its string: raise it so the envelope itself sits between the lips.
     const at = this.lion.jaw();
-    const jaw = { x: at.x, y: at.y - MOTION.lixiHeldRaisePx };
+    const jaw = { x: at.x, y: at.y - this.lixiRaise };
     if (this.lixiMode === 'held') {
       lixi.setPosition(jaw.x, jaw.y);
       return;
@@ -709,11 +712,21 @@ class FallbackLion implements LionView {
     else this.sleep();
   }
 
-  head(): Point {
-    return { x: this.home.x, y: this.home.y - FB.headPx };
+  /** Where the sprite is now, relative to where it was rendered (its tweens move it). */
+  private offset(): Point {
+    return this.img ? { x: this.img.x - this.home.x, y: this.img.y - this.home.y } : { x: 0, y: 0 };
   }
 
+  head(): Point {
+    const top = (cameraJson as { screen_px?: { lion_head_top_standing?: readonly number[] } }).screen_px?.lion_head_top_standing;
+    const o = this.offset();
+    return top && top.length >= 2 ? { x: top[0]! + o.x, y: top[1]! + o.y } : { x: this.home.x + o.x, y: this.home.y - FB.headPx + o.y };
+  }
+
+  /** The standing jaw Blender measured (camera.json), moved with the sprite. */
   jaw(): Point {
-    return this.head();
+    const jaw = (cameraJson as { screen_px?: { lion_jaw_standing?: readonly number[] } }).screen_px?.lion_jaw_standing;
+    const o = this.offset();
+    return jaw && jaw.length >= 2 ? { x: jaw[0]! + o.x, y: jaw[1]! + o.y } : this.head();
   }
 }

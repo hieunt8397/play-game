@@ -282,8 +282,8 @@ export function itemsArg(ids: readonly string[] = ITEM_IDS): string {
 }
 
 /**
- * spec-mua-lan: the lion-dance builder's inputs. The fallback lion sprite is posed from W1's GLB (its clips) unless
- * LION_DANCE_LION names another source (a .glb with the same clips, or the approved dance_scene.blend posed by its timeline); the court's
+ * spec-mua-lan: the lion-dance builder's inputs. The lion (measured for the camera fit, posed for the fallback sprite) is W1's art/lion.blend unless
+ * LION_DANCE_LION names another source (a .glb or .blend with the same clips; every pose is taken from a clip); the court's
  * CC-BY models are archived under assets/_dl (not in git). The builder writes the camera.json three.js matches, which
  * is published to src/content/generated/lion-dance.camera.json once Blender exits 0.
  */

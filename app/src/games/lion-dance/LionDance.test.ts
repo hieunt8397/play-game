@@ -133,7 +133,11 @@ const fake = vi.hoisted(() => ({
 vi.mock('../../core/audio-director', async (orig) => ({ ...(await orig<object>()), audio: fake.audio }));
 vi.mock('../../core/three-stage', () => ({ createThreeStage: fake.create }));
 vi.mock('../../core/ui/firework', () => ({ firework: fake.firework }));
-vi.mock('../../content/generated/lion-dance.camera.json', () => ({ default: { stage: [1024, 768], camera: { location: [0, -5, 1], rotation_euler_xyz: [1.4, 0, 0], lens_mm: 26, sensor_width_mm: 36 } } }));
+// screen_px: where Blender measured the standing lion's head top and jaw (the fallback lion's lì xì goes to the jaw).
+const CAM_JAW = vi.hoisted(() => ({ x: 570, y: 415 }));
+vi.mock('../../content/generated/lion-dance.camera.json', () => ({
+  default: { stage: [1024, 768], camera: { location: [0, -5, 1], rotation_euler_xyz: [1.4, 0, 0], lens_mm: 26, sensor_width_mm: 36 }, screen_px: { lion_head_top_standing: [600, 227], lion_jaw_standing: [CAM_JAW.x, CAM_JAW.y] } },
+}));
 // The atlas ref as build_lion_dance.py's assets entry gives it (kept if the real one is there).
 vi.mock('../../content/assets', async (orig) => {
   const real = await orig<{ ATLASES: Record<string, unknown> }>();
@@ -206,7 +210,8 @@ const DRUM = { x: 250, y: 650 };
 /** Where the fake actor puts every bone on screen. */
 const JAW = { x: 500, y: 400 };
 /** Where the held lì xì sprite sits: its pivot (the string top) raised above the jaw so the envelope is in the mouth. */
-const HELD = (): { x: number; y: number } => ({ x: JAW.x, y: JAW.y - MOTION.lixiHeldRaisePx });
+// The test frames are 200 render px = 100 design px tall.
+const HELD = (): { x: number; y: number } => ({ x: JAW.x, y: JAW.y - 100 * MOTION.lixiHeldScale * MOTION.lixiHeldRaiseShare });
 type Img = { x: number; y: number; originX: number; originY: number; visible: boolean };
 /** The image the scene added with `frame` (the latest one). */
 const imageOf = (scene: Stub, frame: string): Img => {
@@ -459,7 +464,22 @@ describe('LionDance scene (Múa lân)', () => {
     fake.actor.current.mockImplementation(() => 'idle');
   });
 
-  it('the lì xì hangs lifted clear of the head, flies to the jaw on the rear-up, rides there (smaller) until the lion lies down, then hangs again', async () => {
+  it('the fallback lion (no 3D): after the catch the lì xì rides at the measured jaw, moved with the sprite, raised by its share', async () => {
+    fake.create.mockResolvedValue(null);
+    const { scene, off } = await open();
+    const lixi = imageOf(scene, LIXI_FRAME);
+    toFinale(scene);
+    run(scene, T.catchAtMs + 100);
+    // The fallback sprite (rendered with its floor pivot at 100,150: the test frame's bottom-centre) moved by a tween.
+    const lion = imageOf(scene, 'lion/sleep/00') as Img & { setPosition(x: number, y: number): unknown };
+    lion.setPosition(100 + 12, 150 - 30);
+    run(scene, 50);
+    expect({ x: lixi.x, y: lixi.y }).toEqual({ x: CAM_JAW.x + 12, y: CAM_JAW.y - 30 - 100 * MOTION.lixiHeldScale * MOTION.lixiHeldRaiseShare });
+    scene.emit('shutdown');
+    off();
+  });
+
+  it('the lì xì hangs where it was rendered (clear of the head), flies to the jaw on the rear-up, rides there (smaller) until the lion lies down, then hangs again', async () => {
     fake.create.mockResolvedValue({ ...fake.stage, actor: fake.actor });
     const { scene, off } = await open();
     const lixi = imageOf(scene, LIXI_FRAME);

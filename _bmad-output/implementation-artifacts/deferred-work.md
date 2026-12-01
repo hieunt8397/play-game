@@ -142,3 +142,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-mua-lan.md`
   summary: Test the `binary` LoadCall dispatch in scenes/Map.ts and scenes/game-loader.ts (load.binary, cache.binary check, release), ideally after routing Map through game-loader's queueLoad/releaseAssets.
   evidence: Dropping the binary branch makes the GLB never load; the lion-dance fallback sprite hides it and no test fails (verification-gap review of the Múa lân build).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-mua-lan-dep.md`
+  summary: Add a vitest that parses `public/assets/lion-dance/lion.glb` JSON and checks every `LION_SPRINGS` bone/src is a node and each `CLIP_MS` (except wake) equals its animation length.
+  evidence: The Python rig/clips and the TS runtime can drift silently (a missing spring bone is skipped, busy windows mis-time); today they match (verified by parsing the GLB during review).

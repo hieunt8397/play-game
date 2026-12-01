@@ -42,6 +42,16 @@ describe('validateLionDance (spec-mua-lan)', () => {
     expect(validateLionDance({ ...l, hits: { ...l.hits, [PEACH_HIT]: box(c.x - 75, c.y - 60, 150, 120) } }, limits()).some((m) => m.startsWith(`hits "${PEACH_HIT}" and "${LION_HIT}"`))).toBe(true);
   });
 
+  it('a lantern near the standing lion or on an instrument fails (spec-mua-lan-dep)', () => {
+    const l = real();
+    const lion = l.hits[LION_HIT]!;
+    const top = lion.reduce((m, p) => (p.y < m.y ? p : m));
+    const near = LANTERN_IDS[4]!;
+    expect(validateLionDance({ ...l, hits: { ...l.hits, [near]: box(top.x - 50, top.y - 110, 100, 100) } }, limits()).some((m) => m.startsWith(`hits "${near}" and "${LION_HIT}"`))).toBe(true);
+    const drum = l.hits.drum!;
+    expect(validateLionDance({ ...l, hits: { ...l.hits, [near]: drum } }, limits()).some((m) => m.startsWith(`hits "${near}" and "drum"`))).toBe(true);
+  });
+
   it('a missing frame or a small instrument fails naming the frame', () => {
     const l = real();
     const atlas = realAtlas() as Required<AtlasJsonLike>;

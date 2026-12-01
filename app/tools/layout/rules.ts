@@ -2051,6 +2051,8 @@ export function lionDanceLimits(ids: ScreenIds, instruments: readonly string[], 
  *     Home/Speaker zones; lanterns and the peach are ≥ targetMin wide;
  *   - instruments: each hull ≥ instrumentHitMin wide, ≥ instrumentGap from each other, ≥ gap from the lion's raw hull;
  *     the peach ≥ gap from the lion and from every instrument;
+ *   - lanterns (spec-mua-lan-dep: the half-screen lion stands right under the meter string): each ≥ gap from the lion's
+ *     raw hull, and none touches an instrument or the peach (lanterns may touch each other: one string);
  *   - sizes (atlas): each instrument's idle frame has its longest side ≥ instrumentMin (design px).
  */
 export function validateLionDance(layout: ScreenLayout, input: LionDanceRuleInput, atlas?: AtlasJsonLike): string[] {
@@ -2074,7 +2076,10 @@ export function validateLionDance(layout: ScreenLayout, input: LionDanceRuleInpu
     const poly = hull(id, input.instrumentHitMin);
     return poly ? [{ id, poly }] : [];
   });
-  for (const id of input.lanterns) hull(id, input.targetMin);
+  const lanterns = input.lanterns.flatMap((id) => {
+    const poly = hull(id, input.targetMin);
+    return poly ? [{ id, poly }] : [];
+  });
   if (!layout.hits[input.peach]) problems.push(`hit "${input.peach}": missing (the peach tree names "Hoa đào!")`);
   const peach = hull(input.peach, input.targetMin);
   const lion = hull(input.lion, 0);
@@ -2086,6 +2091,10 @@ export function validateLionDance(layout: ScreenLayout, input: LionDanceRuleInpu
   const others = [...instruments, ...(peach ? [{ id: input.peach, poly: peach }] : [])];
   if (lion) for (const o of others) apart(o, { id: input.lion, poly: lion }, input.gap);
   if (peach) for (const o of instruments) apart(o, { id: input.peach, poly: peach }, input.gap);
+  for (const l of lanterns) {
+    if (lion) apart(l, { id: input.lion, poly: lion }, input.gap);
+    for (const o of others) apart(l, o, Number.MIN_VALUE);
+  }
   if (!atlas) return problems;
   for (const f of input.ids.frames) if (!trimmedSize(atlas, f)) problems.push(`atlas "lion-dance": frame "${f}" is missing`);
   for (const id of input.instruments) {

@@ -72,17 +72,18 @@ export const JAW_BONE = 'jaw';
  * clips themselves keep their own length; a later tap cross-fades into the next clip at any time.
  */
 export const CLIP_MS: Readonly<Record<string, number>> = {
-  [CLIPS.wake]: 2400,
-  [CLIPS.look]: 1800,
-  [CLIPS.scratch]: 2000,
-  [CLIPS.creep]: 2600,
-  [CLIPS.hop]: 700,
-  [CLIPS.hopWild]: 600,
-  [CLIPS.sway]: 1400,
-  [CLIPS.bow]: 1300,
-  [CLIPS.shake]: 900,
-  [CLIPS.nuzzle]: 1300,
-  [CLIPS.happy]: 1400,
+  [CLIPS.wake]: 2400, // = Timing.lionWakeMs
+  // the clip lengths in lion.glb (tools/render/blender/lion_clips.py, frames / 30 fps)
+  [CLIPS.look]: 3000, // 90
+  [CLIPS.scratch]: 2333, // 70
+  [CLIPS.creep]: 4000, // 120
+  [CLIPS.hop]: 800, // 24
+  [CLIPS.hopWild]: 1133, // 34
+  [CLIPS.sway]: 1800, // 54
+  [CLIPS.bow]: 1533, // 46
+  [CLIPS.shake]: 1000, // 30
+  [CLIPS.nuzzle]: 1667, // 50
+  [CLIPS.happy]: 2200, // 66
 };
 
 /** Sounds: our own recipes (tools/audio/make-lion-dance.ts). */
@@ -224,11 +225,18 @@ export const MOTION = {
     [0.3, 0.25],
     [0, 0.25],
   ] as readonly (readonly [number, number])[],
-  /** The hanging lì xì sits this far (design px) above its anchor, clear of the standing lion's head and pompom; in the mouth it is drawn at this scale. */
-  lixiLiftPx: 70,
-  lixiHeldScale: 0.8,
-  /** In the mouth, the sprite's pivot (the top of its string) sits this far above the jaw point, so the envelope is between the lips (browser check). */
-  lixiHeldRaisePx: 50,
+  /**
+   * The hanging lì xì sits this far (design px) above its anchor. 0 since spec-mua-lan-dep: the builder hangs it clear of
+   * the idle lion's head (build_lion_dance.py › place_lixi), so the sprite meets its bamboo arm. In the mouth it is drawn
+   * at this scale.
+   */
+  lixiLiftPx: 0,
+  lixiHeldScale: 0.6,
+  /**
+   * In the mouth, the sprite's pivot (the top of its string) sits this share of its drawn height above the jaw point, so
+   * the envelope is between the lips (browser check: 50 px on the 96 px frame, before spec-mua-lan-dep).
+   */
+  lixiHeldRaiseShare: 0.52,
   /** Unknown plates draw between the mid and the floor, this far apart in depth. */
   plateDepthStep: 0.01,
   /** The fallback sprite's tweens (ms, px, degrees, scales). */

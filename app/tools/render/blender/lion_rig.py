@@ -25,7 +25,7 @@ import lion_head
 
 EMPTY_BONE = {'HEAD': 'head_ctrl', 'JAW': 'jaw', 'LID_L': 'lid_L', 'LID_R': 'lid_R', 'EAR_L': 'ear_L', 'EAR_R': 'ear_R'}
 HEAD_SCALE = 1.2
-SHELLS = {'hem': (6, 0.030), 'cuff': (5, 0.022), 'pompom': (6, None)}  # layers, thickness (pompom: 0.8 r)
+SHELLS = {'hem': (6, 0.030), 'cuff': (5, 0.022), 'knee': (4, 0.02), 'pompom': (6, None)}  # layers, thickness (pompom: 0.8 r)
 
 
 def srgb(h):
@@ -373,7 +373,7 @@ def unify(body, head, outdir):
         with bpy.context.temp_override(object=o, active_object=o, selected_objects=[o]):
             bpy.ops.object.modifier_apply(modifier=m.name)
 
-    DECIMATE = {'body_cloth': 0.3, 'Object_11': 0.4, 'Object_14': 0.4, 'Object_17': 0.4, 'Object_20': 0.4,
+    DECIMATE = {'body_cloth': 0.26, 'Object_11': 0.4, 'Object_14': 0.4, 'Object_17': 0.4, 'Object_20': 0.4,
                 'Object_68': 0.45, 'Object_148': 0.5}
     # the head's other dense trims (rims, horn rings, lip roll): 1100+ triangles each
     for i in (168, 167, 164, 163, 145, 142, 139, 80, 5, 160, 157, 154, 151):
@@ -479,7 +479,7 @@ def unify(body, head, outdir):
         for i in range(16):
             a = 2 * math.pi * (i + random.uniform(-0.3, 0.3)) / 16
             outv = Vector((math.cos(a), math.sin(a), 0))
-            p0 = Vector((cx.x, cx.y, 0.118)) + outv * 0.09
+            p0 = Vector((cx.x, cx.y, cx.z - 0.004)) + outv * 0.09  # (dep) the ankle cuff follows the shin
             dirn = (outv * 0.6 + Vector((0, 0, -1))).normalized()
             L = random.uniform(0.035, 0.05)
             card('__skin__', card_material(*WHITE), [p0, p0 + dirn * L], L * 0.9, outv, {'shin_' + k: 1.0})

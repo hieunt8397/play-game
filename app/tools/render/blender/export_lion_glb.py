@@ -12,7 +12,7 @@
 #   meshopt_decoder.module.js — no CDN), COLOR_0 = the `AO` attribute; then the GLB's JSON is patched: hair
 #   cards are double-sided MASK, shell layers single-sided MASK with cutoffs rising outward, and sheen = tint x weight.
 #
-# Runtime contract (W3/W4): bones root, front_hips, rear_hips, neck, spine1-5, tail, thigh_/shin_{FL,FR,RL,RR},
+# Runtime contract (W3/W4): bones root, front_hips, rear_hips, neck, spine1-7, tail, thigh_/shin_{FL,FR,RL,RR},
 # head_ctrl, jaw, lid_L, lid_R, ear_L, ear_R, horn_pom. Mesh node `lixi` (child of the jaw bone) is the envelope in
 # the mouth — visible in the file; the runtime hides it until rear_catch's CATCH_FRAME. Materials named rt_fur_* /
 # rt_shell_* are alpha-tested hair (alphaToCoverage recommended). Every clip keys every bone at every frame: do not
@@ -212,13 +212,13 @@ def stills(rig, outdir):
     scene.render.resolution_x, scene.render.resolution_y = 1000, 700
     scene.view_settings.view_transform = 'Standard'
     scene.view_settings.exposure = -0.35
-    target = Vector((0, 0.7, 0.85))
-    shots = [('rest', 'idle', 0, (-0.62, -0.75, 0.2), 5.4), ('side', 'idle', 0, (-1.0, -0.05, 0.08), 5.3),
-             ('low', 'idle', 0, (-0.3, -1.0, -0.05), 4.0),
-             ('catch', 'rear_catch', lion_clips.CATCH_FRAME + 2, (-0.62, -0.75, 0.2), 5.6),
-             ('crouch', 'hop', 5, (-0.62, -0.75, 0.2), 5.4), ('air', 'hop_wild', 13, (-0.62, -0.75, 0.2), 5.4),
-             ('sleep', 'sleep', 0, (-0.62, -0.75, 0.2), 5.4), ('happy', 'happy', 8, (-0.62, -0.75, 0.2), 5.4),
-             ('shake', 'shake', 7, (-0.62, -0.75, 0.2), 5.4),
+    target = Vector((0, 1.0, 1.0))  # (dep) taller, longer lion
+    shots = [('rest', 'idle', 0, (-0.62, -0.75, 0.2), 6.4), ('side', 'idle', 0, (-1.0, -0.05, 0.08), 6.4),
+             ('low', 'idle', 0, (-0.3, -1.0, -0.05), 4.8),
+             ('catch', 'rear_catch', lion_clips.CATCH_FRAME + 2, (-0.62, -0.75, 0.2), 6.6),
+             ('crouch', 'hop', 5, (-0.62, -0.75, 0.2), 6.4), ('air', 'hop_wild', 13, (-0.62, -0.75, 0.2), 6.4),
+             ('sleep', 'sleep', 0, (-0.62, -0.75, 0.2), 6.4), ('happy', 'happy', 8, (-0.62, -0.75, 0.2), 6.4),
+             ('shake', 'shake', 7, (-0.62, -0.75, 0.2), 6.4),
              ('catch_close', 'rear_catch', lion_clips.CATCH_FRAME + 3, (-0.55, -0.8, 0.1), 2.2, 'lixi'),
              ('chin_close', 'idle', 0, (-0.35, -0.9, -0.25), 2.4, 'lixi'),
              ('ears_up', 'hop', 13, (-0.2, -1.0, 0.15), 3.0, 'head'),

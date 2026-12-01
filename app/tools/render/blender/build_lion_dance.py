@@ -25,13 +25,17 @@
 #   - drum, gong, cymbals: states idle and struck;
 #   - lantern-1 … lantern-8 (the energy meter along the high string, left to right): states off and on;
 #   - lixi: the hanging red envelope with its short string (hidden at runtime when the lion snaps it);
-#   - lion: the fallback lion (when WebGL or the GLB fails), states sleep, stand, hop and bow, from `--lion`.
+#   - lion: the fallback lion (when WebGL or the GLB fails), states sleep, stand, hop and bow, posed from the clips of
+#     `--lion` (W1's art/lion.blend, or a lion.glb with the same clips; LION_CLIP_POSES names the clip and the moment).
 # Layout (`layout.floor`): hit.drum/gong/cymbals (hulls of each instrument), hit.lion (the standing lion),
 # hit.lantern-N; anchor.lion (the floor origin under the lion), anchor.lixi (the envelope's centre),
 # anchor.drum/gong/cymbals (each one's ground pivot), anchor.lantern-N (each lantern's hanging point: its swing pivot).
-# The camera is fitted so the standing lion is LION_HEIGHT_FRAC of the screen height with its floor origin at
-# LION_FLOOR_PX; `--camera` receives the camera.json three.js matches (Blender Z-up; see its `note`).
-# Every constant is in Blender world units (metres) unless its name says otherwise.
+# The lion keeps its own frame (origin on the floor, facing -Y) in the GLB and in art/lion.blend; LION_LOCATION,
+# LION_YAW_DEG and LION_SCALE place it on the court (camera.json › lion, which three.js applies too: spec-mua-lan-dep).
+# The camera is fitted so the standing lion (measured from the source) is LION_HEIGHT_FRAC of the screen height with
+# its floor origin at LION_FLOOR_PX; the lì xì is hung where its sprite clears the idle lion's head (place_lixi), and
+# the meter lanterns keep off the lion (lantern_params). `--camera` receives the camera.json three.js matches (Blender
+# Z-up; see its `note`). Every constant is in Blender world units (metres) unless its name says otherwise.
 import json
 import math
 import os
@@ -54,53 +58,76 @@ SEED = 7
 SAMPLES = 96  # Cycles samples (adaptive, denoised)
 SPRITE_SAMPLES = 64
 
+# --- the lion on the court: a runtime transform (camera.json › lion), never baked into the GLB --------------------
+# In its own frame the lion faces -Y with its floor origin at (0,0,0) (the body runs back along +Y). Turned by
+# LION_YAW_DEG about Blender Z its face looks about 20° off the camera axis (a 3/4 view: both eyes and the mouth face
+# the child). three.js applies the same numbers to the live lion, so the plates and the 3D lion cannot drift.
+LION_LOCATION = (0.0, 0.0, 0.0)
+LION_YAW_DEG = -28.0
+LION_SCALE = 1.0
+M_LION = Matrix.Translation(LION_LOCATION) @ Matrix.Rotation(math.radians(LION_YAW_DEG), 4, 'Z') @ Matrix.Scale(LION_SCALE, 4)
+
+
+def lion_world(p):
+    """A point of the lion's own frame → Blender world."""
+    return M_LION @ Vector(p)
+
+
 # --- the camera: 3/4 front of the lion, slightly elevated ------------------------------------------------------
-# The lion faces -Y; its body runs from y≈-0.45 (muzzle) to y≈1.9 (tail); origin (0,0,0) on the floor.
 CAM_DIR = (-0.72, -0.62, 0.15)  # from the target toward the camera
 LENS = 26.0
 SENSOR = 36.0
 TARGET0 = (0.1, 0.5, 1.38)
 CAM_DIST0 = 5.1
-LION_TOP = (0.0, -0.1, 1.75)  # the standing lion's head top (W1's art/lion.blend, measured: horn pompom)
-LION_HEIGHT_FRAC = 0.34  # spec: the standing lion is about 34 % of the screen height
-LION_FLOOR_PX = (520.0, 505.0)  # design px of the lion's floor origin
+LION_HEIGHT_FRAC = 0.5  # spec-mua-lan-dep: the standing lion (its projected rect) is about half the screen height
+LION_HEIGHT_MIN_FRAC = 0.45  # spec-mua-lan-dep acceptance: the build fails below this
+LION_FLOOR_PX = (556.0, 610.0)  # design px of the lion's floor origin (near the middle bottom)
 FIT_PASSES = 60
+FIT_SAMPLES = 9  # idle-clip moments sampled for the lì xì and lantern clearances
 
-# --- the lì xì: hanging high in front of the lion's muzzle (the reared-up lion reaches it) ------------------------
-CATCH = (0.052, -0.453, 1.531)  # the lì xì in the lion's mouth at the catch (W1's rear_catch, Blender Z-up)
-LIXI_C = (CATCH[0], CATCH[1], CATCH[2] - 0.07)  # the envelope's centre: the sprite's visible centre (string included) ≈ CATCH
-LIXI_SIZE = (0.3, 0.03, 0.44)
-LIXI_STRING = 0.14  # from the envelope top up to the bamboo arm (short: the arm stays in frame)
+# --- the lì xì: hanging high above the standing lion's head (the scene's sprite flies to the jaw at the rear-up) -----
+LIXI_SIZE = (0.225, 0.025, 0.33)  # stylised (big for a lì xì): the closer camera draws it about as big as before
+LIXI_STRING = 0.11  # from the envelope top up to the bamboo arm (short: the arm stays in frame)
+LIXI_FWD = 0.1  # the envelope hangs this far ahead of the head top (toward the muzzle, lion frame)
+LIXI_HEAD_CLEAR_PX = 16.0  # its sprite keeps this far (design px) above the idle lion's head, ears and pompom
+LIXI_TOP_MIN_PX = 6.0  # the arm tip stays at least this far inside the top edge
+LIXI_C = (0.0, 0.0, 0.0)  # the envelope's centre (Blender world): set by place_lixi before the court is built
 POLE_GROUND = (0.9, 1.9)  # (fwd, right) of the bamboo pole's foot (see ground())
-POLE_H = 2.4
+POLE_H_MIN = 2.4
 
 # --- the lantern meter: 8 lanterns on a high string between the two red posts (design px) ----------------------------
 LANTERNS = 8
-POST_TOP_PX = ((150.0, 74.0), (888.0, 74.0))  # the string ends (the post tops); clear of the Home/Speaker zones
+POST_TOP_PX = ((150.0, 80.0), (888.0, 80.0))  # the string ends (the post tops); clear of the Home/Speaker zones; the end lanterns' padded hulls stay under the rect top
 POST_DEPTH = 6.4  # their distance from the camera along its view axis
-STRING_SAG = 0.55
-LANTERN_R = 0.27
-LANTERN_DROP = 0.22  # the cord between the string and the lantern's cap
+STRING_SAG = 0.2
+LANTERN_R = 0.23
+LANTERN_DROP = 0.08  # the cord between the string and the lantern's cap
 LANTERN_END_PX = 26.0  # the first and last lantern keep this far (design px) from the post tops
 LIXI_CLEAR_PX = 62.0  # no lantern within this far (design px) of the lì xì's centre
+# A lantern (tassel included) keeps this far (design px) above and beside the standing lion's hull: its tap area is
+# padded by hitPad (24) and must stay targetGap (24) from the lion's raw hull (render.ts keeps hit.lion unpadded).
+LANTERN_LION_CLEAR_PX = 50.0
+LANTERN_IDLE_CLEAR_PX = 6.0  # and this far from the idle lion's head as it sweeps (the lit lanterns stay in sight)
 
 # --- the instruments: design-px boxes (x0, y0, x1, y1), y1 = the ground line; each is fitted into its box -----------
 # Padded by hitPad (24) each hull stays inside the interactive rect (x 24…1000, y 66…694) and off the Home/Speaker
 # zones; two padded hulls are ≥ 2 × targetGap (48) apart (the raw boxes ≥ 96), and each padded hull is ≥ targetGap from
-# the standing lion's raw hull (render.ts keeps hit.lion unpadded).
+# the standing lion's raw hull (render.ts keeps hit.lion unpadded). The half-screen lion fills the middle, so the drum
+# stands left of it and the gong (back) and the cymbals (front) right of it: nothing hides behind the lion.
 BOXES = {
-    'drum': (48.0, 400.0, 252.0, 668.0),
-    'cymbals': (372.0, 566.0, 628.0, 668.0),
-    'gong': (792.0, 300.0, 974.0, 668.0),
+    'drum': (40.0, 440.0, 250.0, 668.0),
+    'cymbals': (740.0, 576.0, 990.0, 668.0),
+    'gong': (772.0, 280.0, 976.0, 474.0),
 }
 PLACE_PASSES = 6
-YAW = {'drum': -18.0, 'cymbals': 10.0, 'gong': 22.0}  # degrees, turned toward the lion
+YAW = {'drum': -18.0, 'cymbals': 18.0, 'gong': 22.0}  # degrees, turned toward the lion
 
-# --- the fallback lion: timeline frames of the source choreography for each state --------------------------------
-# A .blend source (the approved dance_scene.blend) is posed by its timeline; a .glb (W1's lion.glb) by its clips.
-LION_BLEND_FRAMES = {'sleep': 30, 'stand': 150, 'hop': 241, 'bow': 104}
-LION_GLB_CLIPS = {'sleep': ('sleep', 0.5), 'stand': ('idle', 0.0), 'hop': ('hop', 0.45), 'bow': ('bow', 0.5)}
+# --- the fallback lion: each state is a moment of a clip (its name, the share of its length) ---------------------
+# Both sources (art/lion.blend: actions on the rig; lion.glb: its animations) are posed by clip, never by frame number.
+LION_CLIP_POSES = {'sleep': ('sleep', 0.5), 'stand': ('idle', 0.0), 'hop': ('hop', 0.45), 'bow': ('bow', 0.5)}
 LION_STAND_STATE = 'stand'
+LION_IDLE_CLIP = 'idle'
+LION_JAW_BONE = 'jaw'
 
 # --- Vietnamese words in place of the gate's Hán characters (no Hán characters anywhere) ------------------------
 GATE_SIGN = 'CHÚC MỪNG NĂM MỚI'
@@ -109,6 +136,7 @@ BANNERS = (('AN', 'KHANG', 'THỊNH', 'VƯỢNG'), ('VẠN', 'SỰ', 'NHƯ', 'Ý
 FONT = 'C:/Windows/Fonts/timesbd.ttf'  # a bold serif with Vietnamese diacritics; Blender's own font otherwise
 
 COLL = {}
+LION = {}  # the loaded lion (load_lion): objs, root, states, stand points, idle points, jaw, head top
 
 
 def fail(msg):
@@ -316,30 +344,37 @@ class Cam:
         v = world_to_camera_view(self.scene, self.obj, Vector(p))
         return Vector((v.x * DESIGN[0], (1 - v.y) * DESIGN[1]))
 
-    def fit(self):
-        """Distance and target so the standing lion is LION_HEIGHT_FRAC tall with its floor origin at LION_FLOOR_PX."""
+    def fit(self, stand_pts):
+        """Distance and target so the standing lion (its projected rect, from `stand_pts`) is LION_HEIGHT_FRAC tall
+        with its floor origin at LION_FLOOR_PX."""
         want_h = LION_HEIGHT_FRAC * DESIGN[1]
-        focal_px = LENS / SENSOR * DESIGN[0]
+        origin = lion_world((0, 0, 0))
         for _ in range(FIT_PASSES):
-            o, t = self.project((0, 0, 0)), self.project(LION_TOP)
-            h = o.y - t.y
-            self.dist *= h / want_h
+            o, r = self.project(origin), self.rect(stand_pts)
+            self.dist *= (r[3] - r[1]) / want_h
             m = self.obj.matrix_world.to_3x3()
             right, up = m.col[0].normalized(), m.col[1].normalized()
-            depth = (Vector((0, 0, 0)) - self.obj.location).dot(-m.col[2].normalized())
-            ppm = focal_px / depth
+            ppm = self.ppm(origin)
             self.target += right * (o.x - LION_FLOOR_PX[0]) / ppm - up * (o.y - LION_FLOOR_PX[1]) / ppm
             self.place()
-        o, t = self.project((0, 0, 0)), self.project(LION_TOP)
-        log(f'camera fitted: lion floor {o.x:.1f},{o.y:.1f}, standing height {o.y - t.y:.1f} px ({(o.y - t.y) / DESIGN[1] * 100:.1f} %), distance {self.dist:.3f}')
+        o, r = self.project(origin), self.rect(stand_pts)
+        log(f'camera fitted: lion floor {o.x:.1f},{o.y:.1f}, standing rect ({r[0]:.0f},{r[1]:.0f})-({r[2]:.0f},{r[3]:.0f}), '
+            f'{r[3] - r[1]:.1f} px ({(r[3] - r[1]) / DESIGN[1] * 100:.1f} %), distance {self.dist:.3f}')
         flat = Vector((self.dir.x, self.dir.y, 0)).normalized()
         self.view = -flat  # the ground direction the camera looks along
         self.side = Vector((self.view.y, -self.view.x, 0))  # screen-right on the ground
         self.face_rot = math.atan2(-self.view.x, self.view.y)  # turns a -Y-facing prop toward the camera
 
+    def ppm(self, p):
+        """Design px per metre at world point `p` (its depth along the view axis)."""
+        m = self.obj.matrix_world.to_3x3()
+        depth = (Vector(p) - self.obj.location).dot(-m.col[2].normalized())
+        return LENS / SENSOR * DESIGN[0] / depth
+
     def ground(self, fwd, right, z=0.0):
         """A ground point `fwd` m along the view axis (from the lion's middle) and `right` m to screen-right."""
-        return Vector((0, 0.6, 0)) + self.view * fwd + self.side * right + Vector((0, 0, z))
+        mid = lion_world((0, 0.6, 0))
+        return Vector((mid.x, mid.y, 0)) + self.view * fwd + self.side * right + Vector((0, 0, z))
 
     def ray(self, px, py):
         """The camera ray (origin, unit direction) through design px (px, py)."""
@@ -485,8 +520,11 @@ def build_floor(cam):
     nt.links.new(fbump.outputs['Normal'], fb.inputs['Normal'])
     floor.data.materials.append(fm)
 
+    to_lion = M_LION.inverted()
+
     def lion_zone(p):  # the lion's footprint mostly clear of petals (a few under it look natural)
-        return abs(p.x) < 0.8 and -1.0 < p.y < 2.3 and random.random() < 0.85
+        q = to_lion @ Vector((p.x, p.y, 0))
+        return abs(q.x) < 0.8 and -1.0 < q.y < 2.7 and random.random() < 0.85
 
     scatter_petals(cam, coll, 2600, cam.ground(2.0, 0.0), 8.0, 6.0, lion_zone, 'petals_floor')
 
@@ -770,9 +808,13 @@ def build_mid(cam, court_dir, font, sprites, layout):
 
 def lantern_params(cam, a, b):
     """Where the meter lanterns hang along the string (its parameter t, left to right): evenly over the string's screen
-    width but leaving LIXI_CLEAR_PX either side of the lì xì free, so the envelope never hangs among the lanterns."""
+    width, leaving LIXI_CLEAR_PX either side of the lì xì free (the envelope never hangs among the lanterns) and every
+    place where the lantern would come within LANTERN_LION_CLEAR_PX of the lion (its standing and idle hull)."""
+    def at(t):
+        return a.lerp(b, t) - Vector((0, 0, STRING_SAG * 4 * t * (1 - t)))
+
     def sx(t):
-        return cam.project(a.lerp(b, t) - Vector((0, 0, STRING_SAG * 4 * t * (1 - t)))).x
+        return cam.project(at(t)).x
 
     def t_at(x):
         lo, hi = 0.0, 1.0
@@ -784,18 +826,104 @@ def lantern_params(cam, a, b):
                 hi = mid
         return (lo + hi) / 2
 
+    def free(x):
+        if abs(x - lx) < LIXI_CLEAR_PX:
+            return False
+        p = at(t_at(x))
+        centre = p - Vector((0, 0, LANTERN_DROP + LANTERN_R * 0.82 + 0.02))
+        c = cam.project(centre)
+        top, bottom = cam.project(p).y, cam.project(centre - Vector((0, 0, 2.0 * LANTERN_R))).y  # string … tassel tip
+        half = LANTERN_R * cam.ppm(centre)
+        box = [(c.x - half, top), (c.x + half, top), (c.x + half, bottom), (c.x - half, bottom)]
+        return poly_distance(box, LION['stand_px']) >= LANTERN_LION_CLEAR_PX and poly_distance(box, LION['idle_px']) >= LANTERN_IDLE_CLEAR_PX
+
     x0, x1 = sx(0.0) + LANTERN_END_PX, sx(1.0) - LANTERN_END_PX
     lx = cam.project(LIXI_C).x
-    spans = [(x0, lx - LIXI_CLEAR_PX), (lx + LIXI_CLEAR_PX, x1)]
-    spans = [(u, v) for u, v in spans if v > u]
+    spans, start, step = [], None, 2.0
+    n = int((x1 - x0) / step)
+    for i in range(n + 1):
+        x = x0 + i * step
+        if free(x):
+            start = x if start is None else start
+        elif start is not None:
+            spans.append((start, x - step))
+            start = None
+    if start is not None:
+        spans.append((start, x1))
     total = sum(v - u for u, v in spans)
-    counts = [round(LANTERNS * (v - u) / total) for u, v in spans]
-    counts[-1] = LANTERNS - sum(counts[:-1])
+    if total <= 0:
+        fail('no room on the meter string for the lanterns (the lion or the lì xì covers it): lower LION_FLOOR_PX or POST_TOP_PX')
+    # Evenly spaced along the free spans laid end to end: lanterns in one span are `total / LANTERNS` apart.
     xs = []
-    for (u, v), k in zip(spans, counts):
-        xs += [u + (v - u) * (j + 0.5) / k for j in range(k)]
-    log('meter lanterns at x ' + ', '.join(f'{x:.0f}' for x in xs) + f' (lì xì at {lx:.0f})')
+    for j in range(LANTERNS):
+        d = total * (j + 0.5) / LANTERNS
+        for u, v in spans:
+            if d <= v - u:
+                xs.append(u + d)
+                break
+            d -= v - u
+    log('meter lanterns at x ' + ', '.join(f'{x:.0f}' for x in xs) + f' (lì xì at {lx:.0f}; free spans '
+        + ', '.join(f'{u:.0f}–{v:.0f}' for u, v in spans) + ')')
     return [t_at(x) for x in xs]
+
+
+def hull2d(pts):
+    """The convex hull (counter-clockwise) of 2D points (x, y)."""
+    p = sorted(set((round(q[0], 2), round(q[1], 2)) for q in pts))
+    if len(p) < 3:
+        return p
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower, upper = [], []
+    for q in p:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], q) <= 0:
+            lower.pop()
+        lower.append(q)
+    for q in reversed(p):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], q) <= 0:
+            upper.pop()
+        upper.append(q)
+    return lower[:-1] + upper[:-1]
+
+
+def poly_distance(a, b):
+    """The distance between two convex polygons (0 when they overlap)."""
+    def inside(p, poly):
+        sign = 0
+        for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+            c = (bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)
+            if c != 0:
+                if sign and (c > 0) != (sign > 0):
+                    return False
+                sign = c
+        return True
+
+    def seg(p, a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = dx * dx + dy * dy
+        t = 0.0 if L == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L))
+        return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+    def cross(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    def edges(poly):
+        return list(zip(poly, poly[1:] + poly[:1]))
+
+    if any(inside(p, b) for p in a) or any(inside(p, a) for p in b):
+        return 0.0
+    for p0, p1 in edges(a):
+        for q0, q1 in edges(b):
+            if cross(p0, p1, q0) * cross(p0, p1, q1) < 0 and cross(q0, q1, p0) * cross(q0, q1, p1) < 0:
+                return 0.0
+    d = math.inf
+    for P, Q in ((a, b), (b, a)):
+        for p in P:
+            for e0, e1 in zip(Q, Q[1:] + Q[:1]):
+                d = min(d, seg(p, e0, e1))
+    return d
 
 
 def meter_lanterns(cam, a, b, sprites, layout):
@@ -958,21 +1086,56 @@ def instance_on_sphere(coll, src, count, centre, radius, scale, name, jitter, fa
     return mesh_obj(name, bm, coll, me.materials[0] if me.materials else None, smooth=True)
 
 
+def lixi_rect(cam, c):
+    """The design-px rect of the hanging lì xì centred at `c` (the envelope and its string up to the arm's tip)."""
+    hx, hz = LIXI_SIZE[0] / 2, LIXI_SIZE[2] / 2
+    pts = [c + cam.side * sx * hx + Vector((0, 0, sz * hz)) for sx in (-1, 1) for sz in (-1, 1)]
+    pts.append(c + Vector((0, 0, hz + LIXI_STRING)))
+    return cam.rect(pts)
+
+
+def place_lixi(cam):
+    """Sets LIXI_C: above the standing lion's head top (a little toward the muzzle), raised until its sprite keeps
+    LIXI_HEAD_CLEAR_PX above every idle pose of the lion under it (head sweeps, ears, pompom)."""
+    global LIXI_C
+    top = LION['top']
+    fwd = (M_LION.to_3x3() @ Vector((0, -1, 0))).normalized()
+    base = Vector((top.x, top.y, 0)) + fwd * LIXI_FWD * LION_SCALE
+    idle = [cam.project(p) for p in LION['idle_pts']]
+    z = top.z + LIXI_SIZE[2] / 2
+    for _ in range(30):
+        c = base + Vector((0, 0, z))
+        r = lixi_rect(cam, c)
+        under = [p.y for p in idle if r[0] - LIXI_HEAD_CLEAR_PX <= p.x <= r[2] + LIXI_HEAD_CLEAR_PX]
+        over = r[3] + LIXI_HEAD_CLEAR_PX - min(under, default=math.inf)
+        if over <= 0.25:
+            break
+        z += over / cam.ppm(c) + 0.002
+    else:
+        fail('the lì xì did not settle above the lion\'s head')
+    LIXI_C = tuple(base + Vector((0, 0, z)))
+    r = lixi_rect(cam, Vector(LIXI_C))
+    log(f'lì xì at {LIXI_C[0]:.3f},{LIXI_C[1]:.3f},{LIXI_C[2]:.3f}: sprite ({r[0]:.0f},{r[1]:.0f})-({r[2]:.0f},{r[3]:.0f}), '
+        f'{min(under, default=math.inf) - r[3]:.0f} px above the idle head')
+    if r[1] < LIXI_TOP_MIN_PX:
+        fail(f'the lì xì\'s string top is at y {r[1]:.0f}: off the top edge (lower LION_FLOOR_PX)')
+
+
 def lixi_pole(cam, coll, sprites, layout):
     """The lì xì pole: a segmented bamboo pole beside the lion whose arm bends out over the lion's muzzle; the envelope
     hangs from the arm's tip on a short gold string (sprite `lixi`; anchor.lixi is its centre)."""
     m_bamboo = mat('bamboo', '#C9A55A', rough=0.5, coat=0.3)
     m_node = mat('bamboonode', '#A8873F', rough=0.5)
     foot = cam.ground(*POLE_GROUND)
+    lixi_c = Vector(LIXI_C)
+    tip = lixi_c + Vector((0, 0, LIXI_SIZE[2] / 2 + LIXI_STRING))
     seg = 0.72
-    n = int(POLE_H / seg)
+    n = max(int(POLE_H_MIN / seg), math.ceil((tip.z - 0.1) / seg))  # the pole top a little under the arm's tip
     for k in range(n):
         z0 = k * seg
         prim('cylinder', coll, m_bamboo, radius=0.055, depth=seg - 0.01, vertices=20, location=foot + Vector((0, 0, z0 + seg / 2)))
         prim('torus', coll, m_node, major_radius=0.058, minor_radius=0.012, location=foot + Vector((0, 0, z0 + seg)))
     top = foot + Vector((0, 0, n * seg))
-    lixi_c = Vector(LIXI_C)
-    tip = lixi_c + Vector((0, 0, LIXI_SIZE[2] / 2 + LIXI_STRING))
     # the arm: a bamboo rod lashed to the pole top, rising a little then bowing down to the tip (a gentle catenary)
     arm = catenary(top + Vector((0, 0, -0.15)), tip + Vector((0, 0, 0.03)), -0.22, 20)
     rope(arm, 0.035, m_bamboo, coll, 'arm')
@@ -986,16 +1149,17 @@ def lixi_pole(cam, coll, sprites, layout):
     m_gold = mat('lixigold', '#F4C542', rough=0.3, metal=0.6)
     env = box('lixi_env', lixi_c, LIXI_SIZE, cam.face_rot, m_red, sp, bevel=0.008)
     front = -cam.view
-    box('lixi_band', lixi_c + front * 0.016 + Vector((0, 0, LIXI_SIZE[2] * 0.3)), (LIXI_SIZE[0] * 1.002, 0.004, 0.035), cam.face_rot, m_gold, sp)
+    ks = LIXI_SIZE[0] / 0.3  # the trim was drawn for a 0.3 m wide envelope
+    box('lixi_band', lixi_c + front * 0.016 + Vector((0, 0, LIXI_SIZE[2] * 0.3)), (LIXI_SIZE[0] * 1.002, 0.004, 0.035 * ks), cam.face_rot, m_gold, sp)
     for k in range(8):  # the medallion: a gold flower of 8 petals around a disc
         a = 2 * math.pi * k / 8
-        off = (cam.side * math.cos(a) + Vector((0, 0, math.sin(a)))) * 0.045
-        petal = prim('uv_sphere', sp, m_gold, radius=0.03, segments=12, ring_count=8, location=lixi_c + front * 0.017 + off - Vector((0, 0, 0.03)))
+        off = (cam.side * math.cos(a) + Vector((0, 0, math.sin(a)))) * 0.045 * ks
+        petal = prim('uv_sphere', sp, m_gold, radius=0.03 * ks, segments=12, ring_count=8, location=lixi_c + front * 0.017 + off - Vector((0, 0, 0.03 * ks)))
         petal.scale = (1.0, 0.25, 1.0)
         petal.rotation_euler = (0, 0, cam.face_rot)
-    disc = prim('cylinder', sp, m_gold, radius=0.035, depth=0.006, vertices=24, location=lixi_c + front * 0.019 - Vector((0, 0, 0.03)))
+    disc = prim('cylinder', sp, m_gold, radius=0.035 * ks, depth=0.006, vertices=24, location=lixi_c + front * 0.019 - Vector((0, 0, 0.03 * ks)))
     disc.rotation_euler = (math.pi / 2, 0, cam.face_rot)
-    prim('torus', sp, M_GOLD, major_radius=0.05, minor_radius=0.006, location=lixi_c + Vector((0, 0, LIXI_SIZE[2] / 2 + 0.02)))
+    prim('torus', sp, M_GOLD, major_radius=0.05 * ks, minor_radius=0.006, location=lixi_c + Vector((0, 0, LIXI_SIZE[2] / 2 + 0.02)))
     # anchor.lixi: the sprite's visible centre (string included); the runtime draws the frame centred on it
     objs = meshes_of([o for o in sp.all_objects if o.type in ('MESH', 'CURVE')])
     bpy.context.view_layer.update()
@@ -1285,48 +1449,102 @@ def meshes_of(objs):
     return out
 
 
-# ================================================================== the fallback lion
+# ================================================================== the lion (measured for the fit; the fallback sprite)
 
-def build_lion(cam, sprites, layout, source):
-    """The fallback lion (sprite `lion`, movable: no shadow in the plate): the approved lion posed for each state.
-    hit.lion is the hull of the standing pose; anchor.lion the floor origin."""
-    states = {}
+SKIP_LION = ('Plane', 'sun', 'fill', 'cam', 'lixi', 'floor', 'lantern')
+IDLE_PTS_PER_POSE = 20000  # the idle poses' upper points kept for the clearances (a stride sample)
+
+
+def load_lion(source):
+    """Loads the lion from `source` (W1's art/lion.blend, or a lion.glb with the same clips) under `lion-root` (the
+    court transform M_LION), bakes the fallback states (LION_CLIP_POSES) and measures it: the standing points (their
+    3D hull, for the camera fit), the idle clip's upper points (for the lì xì and the lanterns), the standing head top
+    and the jaw. Fills LION."""
     if source.lower().endswith('.blend'):
         objs = append_blend_lion(source)
-        rig = next((o for o in objs if o.type == 'ARMATURE'), None)
-        if rig is not None and all(clip in bpy.data.actions for clip, _ in LION_GLB_CLIPS.values()):
-            states = pose_from_clips(rig)  # art/lion.blend (W1): the clips are actions on the rig
-        else:
-            states = {k: [v] for k, v in LION_BLEND_FRAMES.items()}  # the approved dance_scene.blend: its timeline
     elif source.lower().endswith('.glb'):
-        objs, states = import_glb_lion(source)
+        objs = import_glb(source, bpy.context.scene.collection)
+        for o in objs:
+            if 'lixi' in o.name.lower():  # the in-mouth envelope: the scene's own sprite is used instead
+                o.hide_render = True
+                o.hide_viewport = True
     else:
         fail(f'--lion must be a .glb or a .blend: {source}')
-    sp = sprite(sprites, 'lion', movable=1, states=json.dumps(states, separators=(',', ':')))
-    for o in objs:
-        put(o, sp)
-    scene = bpy.context.scene
-    scene.frame_set(states[LION_STAND_STATE][0])
+    rig = next((o for o in objs if o.type == 'ARMATURE'), None)
+    if rig is None:
+        fail(f'the lion source has no armature: {source}')
+    root = bpy.data.objects.new('lion-root', None)
+    bpy.context.scene.collection.objects.link(root)
+    root.matrix_world = M_LION
     bpy.context.view_layer.update()
-    pts = eval_world_verts([o for o in objs if o.type == 'MESH'], bpy.context.evaluated_depsgraph_get())
-    if not pts:
+    for o in objs:
+        if o.parent is None:
+            o.parent = root
+            o.matrix_parent_inverse = Matrix.Identity(4)
+    meshes = [o for o in objs if o.type == 'MESH']
+    actions = clip_actions()
+    dg = bpy.context.evaluated_depsgraph_get
+    idle = []
+    for k in range(FIT_SAMPLES):
+        set_clip(rig, actions, LION_IDLE_CLIP, k / (FIT_SAMPLES - 1))
+        pts = eval_world_verts(meshes, dg())
+        zmax = max(p.z for p in pts)
+        upper = [p for p in pts if p.z > zmax * 0.5]
+        idle += upper[::max(1, len(upper) // IDLE_PTS_PER_POSE)]
+    states = pose_from_clips(rig, actions)
+    bpy.context.scene.frame_set(states[LION_STAND_STATE][0])
+    bpy.context.view_layer.update()
+    stand = eval_world_verts(meshes, dg())
+    if not stand:
         fail('the lion source has no visible mesh')
-    hull_object('hit.lion', pts, layout)
-    add_empty('anchor.lion', Vector((0, 0, 0)), layout)
-    r = cam.rect(pts)
+    jaw = rig.pose.bones.get(LION_JAW_BONE)
+    LION.update(objs=objs, root=root, rig=rig, states=states, stand=stand, stand_hull=hull_points(stand), idle_pts=idle,
+                top=max(stand, key=lambda p: p.z),
+                jaw=(rig.matrix_world @ jaw.head) if jaw else None)
+    log(f'lion: {len(meshes)} meshes, {len(stand)} vertices, head top {LION["top"].z:.3f} m, '
+        f'{len(LION["stand_hull"])} hull points, {len(idle)} idle points')
+    bpy.context.scene.frame_set(1)
+
+
+def hull_points(pts):
+    """The vertices of the 3D convex hull of `pts` (their projection's extremes are the projected hull's)."""
+    bm = bmesh.new()
+    verts = [bm.verts.new(p) for p in pts]
+    res = bmesh.ops.convex_hull(bm, input=verts)
+    out = [g.co.copy() for g in res['geom'] if isinstance(g, bmesh.types.BMVert)]
+    bm.free()
+    return out
+
+
+def measure_lion_on_screen(cam):
+    """The lion's screen hulls the lanterns keep off: the standing pose (its tap area) and the idle poses' upper points."""
+    LION['stand_px'] = hull2d([tuple(cam.project(p)) for p in LION['stand_hull']])
+    LION['idle_px'] = hull2d([tuple(cam.project(p)) for p in LION['idle_pts']])
+    log('lion screen hull (standing): ' + ' '.join(f'{x:.0f},{y:.0f}' for x, y in LION['stand_px'][::max(1, len(LION['stand_px']) // 24)]))
+
+
+def build_lion(cam, sprites, layout):
+    """The fallback lion (sprite `lion`, movable: no shadow in the plate): the loaded lion (placed by M_LION) posed for
+    each state. hit.lion is the hull of the standing pose; anchor.lion the floor origin."""
+    states = LION['states']
+    sp = sprite(sprites, 'lion', movable=1, states=json.dumps(states, separators=(',', ':')))
+    for o in LION['objs'] + [LION['root']]:
+        put(o, sp)
+    hull_object('hit.lion', LION['stand_hull'], layout)
+    add_empty('anchor.lion', lion_world((0, 0, 0)), layout)
+    r = cam.rect(LION['stand_hull'])
     log(f'lion standing ({r[0]:.0f},{r[1]:.0f})-({r[2]:.0f},{r[3]:.0f}) {r[2] - r[0]:.0f}×{r[3] - r[1]:.0f} ({(r[3] - r[1]) / DESIGN[1] * 100:.1f} % of the height)')
-    scene.frame_set(1)
     return r
 
 
-SKIP_LION = ('Plane', 'sun', 'fill', 'cam', 'lixi', 'floor', 'lantern')
-
-
 def append_blend_lion(path):
+    """art/lion.blend's lion (its rig, meshes and every action: the clips) linked into the scene; cameras, lights, the
+    floor, props and the in-mouth `lixi` are dropped."""
     if not os.path.isfile(path):
         fail(f'lion source missing: {path}')
     with bpy.data.libraries.load(path) as (src, dst):
         dst.objects = list(src.objects)
+        dst.actions = list(src.actions)
     keep = []
     for o in dst.objects:
         if o is None:
@@ -1344,42 +1562,39 @@ def append_blend_lion(path):
     return keep
 
 
-def import_glb_lion(path):
-    """W1's lion.glb: its clips are sampled onto one action (frame 10, 20, … per state) so the sprite's `states` prop
-    can pose it by timeline frame. The in-mouth `lixi` node is hidden."""
-    objs = import_glb(path, bpy.context.scene.collection)
-    rig = next((o for o in objs if o.type == 'ARMATURE'), None)
-    if rig is None:
-        fail('lion.glb has no armature')
-    for o in objs:
-        if 'lixi' in o.name.lower():
-            o.hide_render = True
-            o.hide_viewport = True
-    return objs, pose_from_clips(rig)
+def clip_actions():
+    """The source's clips by name (`Armature|hop.001` → `hop`)."""
+    return {a.name.split('|')[-1].split('.')[0]: a for a in bpy.data.actions}
 
 
-def pose_from_clips(rig):
-    """Samples each state's clip (LION_GLB_CLIPS: the clip and the share of its length) onto one new action, the
-    states at frames 10, 20, … (the sprite's `states` prop poses the lion by timeline frame). NLA tracks are dropped."""
-    actions = {a.name.split('|')[-1].split('.')[0]: a for a in bpy.data.actions}
-    poses = {}
+def set_clip(rig, actions, clip, frac):
+    """Poses `rig` at `frac` of `clip`'s length (its NLA tracks dropped, so only that action drives it)."""
+    act = actions.get(clip) or next((a for n, a in actions.items() if n.endswith(clip)), None)
+    if act is None:
+        fail(f'the lion has no clip "{clip}"; clips: {", ".join(sorted(actions))}')
     if rig.animation_data is None:
         rig.animation_data_create()
     for t in list(rig.animation_data.nla_tracks):
         rig.animation_data.nla_tracks.remove(t)
-    for st, (clip, frac) in LION_GLB_CLIPS.items():
-        act = next((a for n, a in actions.items() if n == clip or n.endswith(clip)), None)
-        if act is None:
-            fail(f'lion.glb has no clip "{clip}" (for the {st} pose); clips: {", ".join(sorted(actions))}')
-        rig.animation_data.action = act
-        if getattr(act, 'slots', None) and len(act.slots) > 0:
-            rig.animation_data.action_slot = act.slots[0]
-        f0, f1 = act.frame_range
-        bpy.context.scene.frame_set(int(round(f0 + (f1 - f0) * frac)))
-        bpy.context.view_layer.update()
+    rig.animation_data.action = act
+    if getattr(act, 'slots', None) and len(act.slots) > 0:
+        rig.animation_data.action_slot = act.slots[0]
+    f0, f1 = act.frame_range
+    bpy.context.scene.frame_set(int(round(f0 + (f1 - f0) * frac)))
+    bpy.context.view_layer.update()
+
+
+def pose_from_clips(rig, actions):
+    """Samples each state's clip moment (LION_CLIP_POSES) onto one new action, the states at frames 10, 20, … (the
+    sprite's `states` prop poses the lion by timeline frame)."""
+    poses = {}
+    for st, (clip, frac) in LION_CLIP_POSES.items():
+        set_clip(rig, actions, clip, frac)
         poses[st] = {pb.name: pb.matrix_basis.copy() for pb in rig.pose.bones}
     baked = bpy.data.actions.new('fallback_poses')
     rig.animation_data.action = baked
+    if getattr(baked, 'slots', None) is not None and len(baked.slots) > 0:
+        rig.animation_data.action_slot = baked.slots[0]
     states = {}
     for i, (st, pose) in enumerate(poses.items()):
         f = 10 * (i + 1)
@@ -1447,6 +1662,8 @@ def make_plates(master, cam, sun, worlds, sprites, layouts):
 
 def write_camera_json(path, cam, sun, rects):
     p = cam.project
+    to_lion = M_LION.inverted()
+    tail_y = max((to_lion @ v).y for v in LION['stand_hull'])  # the tail tip, back along the lion's own +Y
     info = {
         'stage': list(DESIGN),
         'render': list(RENDER),
@@ -1463,22 +1680,30 @@ def write_camera_json(path, cam, sun, rects):
         'sun': {'rotation_euler_xyz': [round(v, 6) for v in sun.rotation_euler],
                 'direction_to_sun': [round(v, 4) for v in (sun.matrix_world.to_3x3() @ Vector((0, 0, 1)))],
                 'color_srgb': SUN_COLOR, 'energy': SUN_ENERGY},
-        'floor': 'z = 0; lion origin at world (0,0,0), facing -Y',
+        'lion': {
+            'location': [round(v, 4) for v in LION_LOCATION],
+            'yaw_deg': LION_YAW_DEG,
+            'scale': LION_SCALE,
+            'note': 'Placement of the GLB lion (its own frame: floor origin, facing -Y), Blender world: '
+                    'translate(location) · rotateZ(yaw_deg) · scale. three.js: position (x, z, -y), rotation.y = yaw.',
+        },
+        'floor': 'z = 0; the lion stands on it where `lion` puts it',
         'plates': ['sky-day|sky-sunset', 'floor', 'far', 'mid', '<three.js lion>', 'front'],
         'screen_px': {
-            'lion_origin': rnd(p((0, 0, 0))),
-            'lion_muzzle_floor': rnd(p((0, -0.45, 0))),
-            'lion_tail_floor': rnd(p((0, 1.9, 0))),
-            'lion_head_top_standing': rnd(p(LION_TOP)),
+            'lion_origin': rnd(p(lion_world((0, 0, 0)))),
+            'lion_muzzle_floor': rnd(p(lion_world((0, -0.45, 0)))),
+            'lion_tail_floor': rnd(p(lion_world((0, tail_y, 0)))),
+            'lion_head_top_standing': rnd(p(LION['top'])),
+            'lion_jaw_standing': rnd(p(LION['jaw'] if LION['jaw'] is not None else LION['top'])),
             'lixi_centre': rnd(p(LIXI_C)),
             'lixi_top_of_string': rnd(p(Vector(LIXI_C) + Vector((0, 0, LIXI_SIZE[2] / 2 + LIXI_STRING)))),
         },
         'lixi_world': [round(v, 3) for v in LIXI_C],
-        'lion_height_frac': LION_HEIGHT_FRAC,
+        'lion_height_frac': round((rects['lion'][3] - rects['lion'][1]) / DESIGN[1], 4),
         'stage_scale_px_per_m_at_origin': None,
         'instrument_rects_px': {k: [round(v, 1) for v in r] for k, r in rects.items()},
     }
-    a, b = p((-0.5, 0, 0)), p((0.5, 0, 0))
+    a, b = p(lion_world((-0.5, 0, 0))), p(lion_world((0.5, 0, 0)))
     info['stage_scale_px_per_m_at_origin'] = round(math.hypot(a.x - b.x, a.y - b.y), 1)
     with open(path, 'w', encoding='utf8') as f:
         json.dump(info, f, indent=2)
@@ -1532,8 +1757,14 @@ def main():
     worlds = {'sky-day': day_world(), 'sky-sunset': sunset_world()}
     master.world = worlds['sky-day']
     sun = make_sun(master)
+    load_lion(args['lion'])
     cam = Cam(master)
-    cam.fit()
+    cam.fit(LION['stand_hull'])
+    r = cam.rect(LION['stand_hull'])
+    if (r[3] - r[1]) / DESIGN[1] < LION_HEIGHT_MIN_FRAC:
+        fail(f'the standing lion is {(r[3] - r[1]) / DESIGN[1] * 100:.1f} % of the screen height (min {LION_HEIGHT_MIN_FRAC * 100:.0f} %)')
+    measure_lion_on_screen(cam)
+    place_lixi(cam)
     M_GOLD = mat('gold', '#E4AE3A', rough=0.35, metal=0.7)
     font = load_font()
     layout = layouts['floor']
@@ -1549,7 +1780,7 @@ def main():
         'gong': build_gong(cam, sprites, layout),
         'cymbals': build_cymbals(cam, sprites, layout),
     }
-    rects['lion'] = build_lion(cam, sprites, layout, args['lion'])
+    rects['lion'] = build_lion(cam, sprites, layout)
     for name, r in rects.items():  # the gaps the TypeScript rules check (raw boxes; the hulls are padded by hitPad)
         for other, q in rects.items():
             if name < other:

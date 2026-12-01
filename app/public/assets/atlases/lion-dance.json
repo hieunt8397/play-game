@@ -4,26 +4,26 @@
       "image": "lion-dance-0.png",
       "format": "RGBA8888",
       "size": {
-        "w": 2020,
-        "h": 1798
+        "w": 1911,
+        "h": 2028
       },
       "scale": 1,
       "frames": [
         {
           "filename": "cymbals/idle/00",
           "frame": {
-            "x": 2,
-            "y": 871,
-            "w": 347,
-            "h": 126
+            "x": 652,
+            "y": 1906,
+            "w": 313,
+            "h": 120
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 826,
-            "y": 1203,
-            "w": 347,
-            "h": 126
+            "x": 1573,
+            "y": 1209,
+            "w": 313,
+            "h": 120
           },
           "sourceSize": {
             "w": 2048,
@@ -37,18 +37,18 @@
         {
           "filename": "cymbals/struck/00",
           "frame": {
-            "x": 582,
-            "y": 846,
-            "w": 347,
-            "h": 189
+            "x": 692,
+            "y": 558,
+            "w": 313,
+            "h": 170
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 826,
-            "y": 1140,
-            "w": 347,
-            "h": 189
+            "x": 1573,
+            "y": 1159,
+            "w": 313,
+            "h": 170
           },
           "sourceSize": {
             "w": 2048,
@@ -62,18 +62,18 @@
         {
           "filename": "drum/idle/00",
           "frame": {
-            "x": 2,
-            "y": 1381,
+            "x": 692,
+            "y": 2,
             "w": 335,
-            "h": 415
+            "h": 414
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 156,
-            "y": 910,
+            "x": 146,
+            "y": 911,
             "w": 335,
-            "h": 415
+            "h": 414
           },
           "sourceSize": {
             "w": 2048,
@@ -87,18 +87,18 @@
         {
           "filename": "drum/struck/00",
           "frame": {
-            "x": 582,
-            "y": 427,
-            "w": 365,
-            "h": 415
+            "x": 969,
+            "y": 1562,
+            "w": 366,
+            "h": 414
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 126,
-            "y": 910,
-            "w": 365,
-            "h": 415
+            "x": 115,
+            "y": 911,
+            "w": 366,
+            "h": 414
           },
           "sourceSize": {
             "w": 2048,
@@ -112,18 +112,18 @@
         {
           "filename": "gong/idle/00",
           "frame": {
-            "x": 341,
-            "y": 1381,
-            "w": 291,
-            "h": 376
+            "x": 350,
+            "y": 1641,
+            "w": 298,
+            "h": 359
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1594,
-            "y": 953,
-            "w": 291,
-            "h": 376
+            "x": 1572,
+            "y": 585,
+            "w": 298,
+            "h": 359
           },
           "sourceSize": {
             "w": 2048,
@@ -138,17 +138,17 @@
           "filename": "gong/struck/00",
           "frame": {
             "x": 2,
-            "y": 1001,
-            "w": 336,
-            "h": 376
+            "y": 1641,
+            "w": 344,
+            "h": 359
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1594,
-            "y": 953,
-            "w": 336,
-            "h": 376
+            "x": 1572,
+            "y": 585,
+            "w": 344,
+            "h": 359
           },
           "sourceSize": {
             "w": 2048,
@@ -162,18 +162,18 @@
         {
           "filename": "lantern/off/00",
           "frame": {
-            "x": 1768,
-            "y": 427,
-            "w": 123,
-            "h": 234
+            "x": 788,
+            "y": 1562,
+            "w": 107,
+            "h": 180
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 774,
-            "y": 269,
-            "w": 123,
-            "h": 234
+            "x": 746,
+            "y": 202,
+            "w": 107,
+            "h": 180
           },
           "sourceSize": {
             "w": 2048,
@@ -187,18 +187,18 @@
         {
           "filename": "lantern/on/00",
           "frame": {
-            "x": 1895,
-            "y": 427,
-            "w": 123,
-            "h": 234
+            "x": 1225,
+            "y": 2,
+            "w": 107,
+            "h": 180
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 774,
-            "y": 269,
-            "w": 123,
-            "h": 234
+            "x": 746,
+            "y": 202,
+            "w": 107,
+            "h": 180
           },
           "sourceSize": {
             "w": 2048,
@@ -212,18 +212,18 @@
         {
           "filename": "lion/bow/00",
           "frame": {
-            "x": 600,
-            "y": 2,
-            "w": 588,
-            "h": 421
+            "x": 656,
+            "y": 868,
+            "w": 565,
+            "h": 690
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 631,
-            "y": 628,
-            "w": 588,
-            "h": 421
+            "x": 720,
+            "y": 568,
+            "w": 565,
+            "h": 690
           },
           "sourceSize": {
             "w": 2048,
@@ -237,18 +237,18 @@
         {
           "filename": "lion/hop/00",
           "frame": {
-            "x": 1192,
+            "x": 2,
             "y": 2,
-            "w": 572,
-            "h": 567
+            "w": 686,
+            "h": 862
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 629,
-            "y": 417,
-            "w": 572,
-            "h": 567
+            "x": 711,
+            "y": 179,
+            "w": 686,
+            "h": 862
           },
           "sourceSize": {
             "w": 2048,
@@ -262,18 +262,18 @@
         {
           "filename": "lion/sleep/00",
           "frame": {
-            "x": 2,
+            "x": 1339,
             "y": 2,
-            "w": 594,
-            "h": 345
+            "w": 570,
+            "h": 552
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 632,
-            "y": 713,
-            "w": 594,
-            "h": 345
+            "x": 722,
+            "y": 725,
+            "w": 570,
+            "h": 552
           },
           "sourceSize": {
             "w": 2048,
@@ -288,17 +288,17 @@
           "filename": "lion/stand/00",
           "frame": {
             "x": 2,
-            "y": 351,
-            "w": 576,
-            "h": 516
+            "y": 868,
+            "w": 650,
+            "h": 769
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 619,
-            "y": 505,
-            "w": 576,
-            "h": 516
+            "x": 695,
+            "y": 454,
+            "w": 650,
+            "h": 769
           },
           "sourceSize": {
             "w": 2048,
@@ -312,18 +312,18 @@
         {
           "filename": "lixi/idle/00",
           "frame": {
-            "x": 1768,
-            "y": 2,
-            "w": 101,
-            "h": 192
+            "x": 652,
+            "y": 1641,
+            "w": 132,
+            "h": 261
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1114,
-            "y": 461,
-            "w": 101,
-            "h": 192
+            "x": 1165,
+            "y": 101,
+            "w": 132,
+            "h": 261
           },
           "sourceSize": {
             "w": 2048,

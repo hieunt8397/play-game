@@ -9,9 +9,9 @@
   ],
   "camera": {
     "location": [
-      -3.7165,
-      -3.1282,
-      1.603
+      -2.5322,
+      -1.9159,
+      1.5432
     ],
     "rotation_euler_xyz": [
       1.41422,
@@ -19,9 +19,9 @@
       -0.859887
     ],
     "target": [
-      0.1981,
-      0.2427,
-      0.7874
+      0.127,
+      0.374,
+      0.9891
     ],
     "lens_mm": 26.0,
     "sensor_width_mm": 36.0,
@@ -48,7 +48,17 @@
     "color_srgb": "#FFDDB2",
     "energy": 3.6
   },
-  "floor": "z = 0; lion origin at world (0,0,0), facing -Y",
+  "lion": {
+    "location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "yaw_deg": -28.0,
+    "scale": 1.0,
+    "note": "Placement of the GLB lion (its own frame: floor origin, facing -Y), Blender world: translate(location) \u00b7 rotateZ(yaw_deg) \u00b7 scale. three.js: position (x, z, -y), rotation.y = yaw."
+  },
+  "floor": "z = 0; the lion stands on it where `lion` puts it",
   "plates": [
     "sky-day|sky-sunset",
     "floor",
@@ -59,61 +69,65 @@
   ],
   "screen_px": {
     "lion_origin": [
-      520.0,
-      505.0
+      556.0,
+      610.0
     ],
     "lion_muzzle_floor": [
-      573.5,
-      519.5
+      603.0,
+      658.0
     ],
     "lion_tail_floor": [
-      348.7,
-      458.6
+      412.0,
+      462.8
     ],
     "lion_head_top_standing": [
-      532.5,
-      243.9
+      600.0,
+      227.2
+    ],
+    "lion_jaw_standing": [
+      570.8,
+      415.0
     ],
     "lixi_centre": [
-      581.9,
-      290.5
+      614.9,
+      132.9
     ],
     "lixi_top_of_string": [
-      582.8,
-      231.1
+      616.6,
+      51.3
     ]
   },
   "lixi_world": [
-    0.052,
-    -0.453,
-    1.461
+    -0.215,
+    -0.404,
+    2.016
   ],
-  "lion_height_frac": 0.34,
-  "stage_scale_px_per_m_at_origin": 101.3,
+  "lion_height_frac": 0.5,
+  "stage_scale_px_per_m_at_origin": 203.6,
   "instrument_rects_px": {
     "drum": [
-      63.0,
-      455.4,
-      245.1,
-      662.2
+      57.9,
+      455.8,
+      240.2,
+      662.3
     ],
     "gong": [
-      797.1,
-      476.8,
-      964.9,
-      664.1
+      786.3,
+      292.8,
+      957.6,
+      471.9
     ],
     "cymbals": [
-      413.3,
-      570.2,
-      586.1,
-      664.4
+      786.7,
+      579.7,
+      942.9,
+      664.1
     ],
     "lion": [
-      309.3,
-      252.6,
-      597.6,
-      510.0
+      346.5,
+      227.2,
+      672.8,
+      611.2
     ]
   }
 }

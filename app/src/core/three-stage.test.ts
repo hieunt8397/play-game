@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import type { Scene } from 'phaser';
-import { PerspectiveCamera, Skeleton, Vector3 } from 'three';
+import { PerspectiveCamera, Skeleton, Vector3, type DirectionalLight, type Object3D } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   LION_SPRINGS,
@@ -8,8 +8,11 @@ import {
   cameraPose,
   createThreeStage,
   kickSpring,
+  lionPlacement,
   loopsByDefault,
   ndcToDesign,
+  placeLionPoint,
+  SHADOW_TARGET,
   stepBlend,
   stepSpring,
   type CameraJson,
@@ -79,11 +82,48 @@ describe('cameraPose (Blender camera.json → three.js)', () => {
   });
 });
 
+describe('lion placement (camera.json › lion, spec-mua-lan-dep)', () => {
+  const blenderPlace = (loc: number[], yawDeg: number, scale: number, [x, y, z]: number[]): [number, number, number] => {
+    // Blender: translate(loc) · rotateZ(yaw) · scale, Z-up.
+    const a = (yawDeg * Math.PI) / 180;
+    const [c, s] = [Math.cos(a), Math.sin(a)];
+    return [loc[0]! + scale * (x! * c - y! * s), loc[1]! + scale * (x! * s + y! * c), loc[2]! + scale * z!];
+  };
+
+  it('is the identity without a lion block', () => {
+    const p = lionPlacement(CAM);
+    expect(p).toEqual({ position: [0, 0, -0], yaw: 0, scale: 1 });
+    expect(placeLionPoint(p, [0.3, 1.2, -0.7])).toEqual([0.3, 1.2, -0.7]);
+  });
+
+  it('places a lion point in three.js exactly where Blender puts it (yaw about Z = yaw about Y)', () => {
+    const lion = { location: [0.4, -0.3, 0.05], yaw_deg: -28, scale: 1.2 };
+    const p = lionPlacement({ ...CAM, lion });
+    for (const pt of [
+      [0, 0, 0],
+      [0, -0.45, 1.6],
+      [0.3, 2.4, 0.9],
+    ]) {
+      const want = blenderToThree(blenderPlace(lion.location, lion.yaw_deg, lion.scale, pt));
+      const got = placeLionPoint(p, blenderToThree(pt as [number, number, number]));
+      got.forEach((v, i) => expect(v).toBeCloseTo(want[i]!, 9));
+    }
+  });
+});
+
 describe('springs', () => {
   const ear = LION_SPRINGS.find((s) => s.bone === 'ear_L')!;
 
-  it('covers the ears, horn pompom, tail and spine', () => {
-    expect(LION_SPRINGS.map((s) => s.bone).sort()).toEqual(['ear_L', 'ear_R', 'horn_pom', 'spine5', 'tail']);
+  it('covers the ears, horn pompom, tail and the cloth from spine3 back', () => {
+    expect(LION_SPRINGS.map((s) => s.bone).sort()).toEqual(['ear_L', 'ear_R', 'horn_pom', 'spine3', 'spine4', 'spine5', 'spine6', 'spine7', 'tail']);
+  });
+
+  it('the cloth springs get softer and freer toward the tail', () => {
+    const cloth = ['spine3', 'spine4', 'spine5', 'spine6', 'spine7'].map((b) => LION_SPRINGS.find((s) => s.bone === b)!);
+    for (let i = 1; i < cloth.length; i++) {
+      expect(cloth[i]!.k).toBeLessThan(cloth[i - 1]!.k);
+      expect(cloth[i]!.gain).toBeGreaterThan(cloth[i - 1]!.gain);
+    }
   });
 
   it('an impulse swings and then settles back to rest', () => {
@@ -215,6 +255,7 @@ vi.mock('three/addons/loaders/GLTFLoader.js', async () => {
       root.name = 'root';
       const ear = new T.Bone();
       ear.name = 'ear_L';
+      ear.position.set(0.3, 1.5, -0.4); // away from the origin, so the lion's yaw and scale show on screen (test e)
       root.add(ear);
       const skin = new T.SkinnedMesh(new T.BufferGeometry(), new T.MeshStandardMaterial());
       skin.name = 'body';
@@ -319,6 +360,34 @@ describe('createThreeStage (runtime, faked WebGL)', () => {
       stage.update(16);
       expect(renders(), on).toBe(n + 1);
     }
+    stage.dispose();
+  });
+
+  it('(e) the lion stands, turns and scales where camera.json › lion puts it; the sun aims at its middle', async () => {
+    const lion = { location: [0.5, 0.2, 0], yaw_deg: -28, scale: 1.2 };
+    const stage = (await createThreeStage(stubScene().scene, new ArrayBuffer(8), { camera: { ...CAM, lion } }))!;
+    const cam = threeCamera(CAM);
+    const projected = (blender: [number, number, number]): { x: number; y: number } => {
+      const p = new Vector3(...blenderToThree(blender)).project(cam);
+      return ndcToDesign(p.x, p.y, 1024, 768);
+    };
+    // Blender: translate · rotateZ(yaw) · scale of a lion-frame point.
+    const placed = ([x, y, z]: [number, number, number]): [number, number, number] => {
+      const a = (lion.yaw_deg * Math.PI) / 180;
+      const k = lion.scale;
+      return [0.5 + k * (x * Math.cos(a) - y * Math.sin(a)), 0.2 + k * (x * Math.sin(a) + y * Math.cos(a)), k * z];
+    };
+    const expectAt = (got: { x: number; y: number }, want: { x: number; y: number }): void => {
+      expect(got.x).toBeCloseTo(want.x, 3);
+      expect(got.y).toBeCloseTo(want.y, 3);
+    };
+    expectAt(stage.actor.screenPoint('no-such-bone'), projected([0.5, 0.2, 0]));
+    // ear_L sits at three (0.3, 1.5, -0.4) in the lion's frame = Blender (0.3, 0.4, 1.5).
+    expectAt(stage.actor.screenPoint('ear_L'), projected(placed([0.3, 0.4, 1.5])));
+    const world = lastRenderer().render.mock.calls[0]![0] as Object3D;
+    const sun = world.children.find((o) => (o as DirectionalLight).isDirectionalLight && (o as DirectionalLight).castShadow) as DirectionalLight;
+    const want = placeLionPoint(lionPlacement({ ...CAM, lion }), SHADOW_TARGET);
+    sun.target.position.toArray().forEach((v, i) => expect(v).toBeCloseTo(want[i]!, 9));
     stage.dispose();
   });
 

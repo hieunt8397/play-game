@@ -6,6 +6,11 @@
 # - the hem fringe and the paw cuffs are fur *base* meshes (`fur_hem_l/r`, `fur_cuff_<k>`): lion_rig.py grows shell
 #   fur on them; the crest and the tail keep particle hair that lion_rig.py turns into alpha cards.
 #
+# Redesign (spec-mua-lan-dep, 2026-12-01): the legs are the dancers' legs in red satin trousers with white fur bands at
+# knee (`fur_knee_<k>`) and ankle and a slight knee bend at rest; the front hips and HEAD_PIVOT sit 0.28 m higher;
+# the cloth is ~25 % longer, fuller and flaring at the rump, gold on top shading to red on the lower sides; spine6 and
+# spine7 join the cloth chain; the tail is about twice as fluffy.
+#
 # World axes: the lion faces -Y, +X is its left, Z up, the floor is z = 0. Every length is in metres.
 import math
 
@@ -42,9 +47,67 @@ def spline(xs, ys, x):
 
 
 TU, ARC = 0.42, 1.9  # fabric texture: metres per U tile, metres across the full V range
-LEGS = {'FL': (0.17, 0.25), 'FR': (-0.17, 0.25), 'RL': (0.17, 1.35), 'RR': (-0.17, 1.35)}
-SPINE = ['spine1', 'spine2', 'spine3', 'spine4', 'spine5', 'tail']
-HEAD_PIVOT = (0, 0, 1.05)
+
+# ---------------------------------------------------------------------------------------------- rig contract
+# (spec-mua-lan-dep, A1) module constants and pure-math helpers that lion_clips.py (A2) imports (inside Blender).
+# The legs are the two dancers' legs: thigh_<k> runs hip joint -> knee, shin_<k> knee -> ankle (connected). At rest
+# the knees are already bent forward (-Y); the hip joint sits straight above the ankle. Pose-space signs (bone local
+# X): a NEGATIVE thigh rotation swings the knee forward, a POSITIVE shin rotation bends the knee further.
+THIGH_LEN = 0.46            # m, hip joint -> knee
+SHIN_LEN = 0.44             # m, knee -> ankle
+LEG_LEN = THIGH_LEN + SHIN_LEN
+ANKLE_Z = 0.06              # shin tail (ankle) height
+HIP_DROP = 0.21             # the hip joint (thigh head) sits this far below its *_hips bone head
+FRONT_HIP_Z = 1.13          # front_hips bone head (was 0.85): the front dancer stands tall, the head rides high
+REAR_HIP_Z = 1.03           # rear_hips bone head (was 0.85): the rear dancer bends more at the knee
+HEAD_PIVOT = (0, 0, 1.33)   # neck bone / HEAD_SOCKET (was 1.05)
+LEGS = {'FL': (0.17, 0.25), 'FR': (-0.17, 0.25), 'RL': (0.17, 1.65), 'RR': (-0.17, 1.65)}  # (x, y) of each foot
+ROOT_HEAD = (0, 0.95, 0.0)
+FRONT_HIPS_HEAD = (0, 0.30, FRONT_HIP_Z)
+REAR_HIPS_HEAD = (0, 1.60, REAR_HIP_Z)
+SPINE = ['spine1', 'spine2', 'spine3', 'spine4', 'spine5', 'spine6', 'spine7', 'tail']  # cloth chain, front -> back
+SPINE_FRONT = SPINE[:4]     # chained from front_hips (spine1 parent front_hips)
+SPINE_REAR = SPINE[4:]      # chained from rear_hips (spine5 parent rear_hips)
+LEG_BONES = ['thigh_FL', 'shin_FL', 'thigh_FR', 'shin_FR', 'thigh_RL', 'shin_RL', 'thigh_RR', 'shin_RR']
+BODY_BONES = ['root', 'front_hips', 'rear_hips', 'neck'] + SPINE + LEG_BONES
+HEAD_BONES = ['head_ctrl', 'jaw', 'lid_L', 'lid_R', 'ear_L', 'ear_R', 'horn_pom']  # added by lion_rig.unify()
+BONES = BODY_BONES + HEAD_BONES  # every bone in the exported rig
+
+
+def hip_joint_z(kind):
+    """Rest height of the hip joint (thigh head) for 'F' (front) or 'R' (rear) legs."""
+    return (FRONT_HIP_Z if kind == 'F' else REAR_HIP_Z) - HIP_DROP
+
+
+def leg_span(kind):
+    """Rest vertical distance hip joint -> ankle ('F' 0.86 m, 'R' 0.76 m)."""
+    return hip_joint_z(kind) - ANKLE_Z
+
+
+def leg_angles(span):
+    """Two-bone solve with the ankle straight below the hip joint at distance `span`. Returns (thigh, knee) in degrees:
+    thigh = forward tilt of the thigh from vertical, knee = total knee bend (thigh tilt + shin back-tilt)."""
+    s = min(max(span, 0.2 * LEG_LEN), 0.999 * LEG_LEN)
+    a, b = THIGH_LEN, SHIN_LEN
+    alpha = math.acos(max(-1.0, min(1.0, (a * a + s * s - b * b) / (2 * a * s))))
+    beta = math.acos(max(-1.0, min(1.0, (b * b + s * s - a * a) / (2 * b * s))))
+    return math.degrees(alpha), math.degrees(alpha + beta)
+
+
+def leg_rest(k):
+    """Rest (hip joint, knee, ankle) world positions of leg k in 'FL', 'FR', 'RL', 'RR' (knee bent forward, -Y)."""
+    lx, ly = LEGS[k]
+    hz = hip_joint_z(k[0])
+    alpha = math.radians(leg_angles(leg_span(k[0]))[0])
+    return ((lx, ly, hz), (lx, ly - THIGH_LEN * math.sin(alpha), hz - THIGH_LEN * math.cos(alpha)), (lx, ly, ANKLE_Z))
+
+# cloth tube profile along +Y: top height, half width, hem height
+CLOTH_KY = [0.00, 0.26, 0.60, 1.02, 1.45, 1.78, 2.05, 2.25, 2.40]
+CLOTH_KZT = [1.56, 1.47, 1.36, 1.24, 1.25, 1.30, 1.26, 1.17, 1.08]
+CLOTH_KHW = [0.30, 0.30, 0.29, 0.28, 0.31, 0.34, 0.31, 0.22, 0.06]
+CLOTH_KHEM = [0.86, 0.80, 0.76, 0.74, 0.73, 0.72, 0.78, 0.92, 1.04]
+SPINE_Y = [0.04, 0.38, 0.74, 1.08, 1.42, 1.74, 2.00, 2.22, 2.46]  # joints of spine1 .. tail (head of each, + tail end)
+SPINE_BELOW_TOP = 0.2       # spine bones run this far under the cloth's top line
 
 
 def build():
@@ -79,8 +142,10 @@ def build():
         L = lambda a, b, t: a + (b - a) * t[..., None]
         c = L(hexf('#FFE066'), hexf('#F7B81F'), smooth(q, 0.0, 0.6))
         c = L(c, hexf('#E08A0C'), smooth(q, 0.55, 0.86))
-        c = L(c, hexf('#E8641A'), smooth(dm, 0.45, 0.82) * 0.45)
-        c = L(c, hexf('#8E3E06'), smooth(q, 0.86, 0.94))
+        # (dep) gold on top, shifting through orange to red scales on the lower sides toward the hem
+        c = L(c, hexf('#F08A1C'), smooth(dm, 0.22, 0.48) * 0.55)
+        c = L(c, hexf('#D8261C'), smooth(dm, 0.42, 0.76) * 0.85)
+        c = L(c, hexf('#8E3E06') * (1 - 0.35 * smooth(dm, 0.42, 0.76))[..., None], smooth(q, 0.86, 0.94))
         c = L(c, hexf('#FFF4C0'), np.exp(-((ody / h - 0.45) ** 2 + (odx / h) ** 2) / 0.05) * 0.35)
         c = c * shadow[..., None]
         hgt = (1 - np.clip(q, 0, 1) ** 2) * 0.8 * shadow - 0.3 * smooth(q, 0.86, 0.95)
@@ -150,7 +215,8 @@ def build():
     M_SHOE, _ = principled('shoe-gold', '#F2AE1A', rough=0.38, sheen=0.3)
     M_SHOE_RED, _ = principled('shoe-red', '#C8141C', rough=0.45, sheen=0.3)
     M_CLAW, _ = principled('claw', '#FFF7EA', rough=0.25, spec=0.6)
-    M_PANT, _ = principled('pant-satin', '#F4B41E', rough=0.4, sheen=0.5)
+    M_PANT, bp = principled('pant-satin', '#C8141C', rough=0.36, sheen=0.55, spec=0.5)  # (dep) red satin trousers
+    bp.inputs['Sheen Tint'].default_value = srgb('#FFB0A0')
     M_FURBASE, _ = principled('fur-white', '#FFF9F0', rough=0.55, sheen=0.6)
 
     def mesh_obj(name, verts, faces, uvs=None):
@@ -176,13 +242,11 @@ def build():
         return f
 
     # -------------------------------------------------------------- cloth tube
-    KY = [0.00, 0.22, 0.48, 0.85, 1.28, 1.55, 1.75, 1.90]
-    KZT = [1.30, 1.18, 1.10, 0.98, 1.12, 1.10, 1.05, 1.00]
-    KHW = [0.30, 0.29, 0.27, 0.25, 0.28, 0.26, 0.19, 0.05]
-    KHEM = [0.62, 0.54, 0.50, 0.50, 0.50, 0.58, 0.74, 0.95]
-    NS, NM = 150, 91
-    ys = np.linspace(KY[0], KY[-1], NS)
-    ZT, HW, HEM = (spline(KY, k, ys) for k in (KZT, KHW, KHEM))
+    # (dep) ~25 % longer (1.90 -> 2.40 m), the front carried high behind the raised head, sloping to a full,
+    # flaring rump over the rear dancer, then a short drape to the tail
+    NS, NM = 160, 91
+    ys = np.linspace(CLOTH_KY[0], CLOTH_KY[-1], NS)
+    ZT, HW, HEM = (spline(CLOTH_KY, k, ys) for k in (CLOTH_KZT, CLOTH_KHW, CLOTH_KHEM))
     P = np.zeros((NS, NM, 3))
     VV = np.zeros((NS, NM))
     for j, y in enumerate(ys):
@@ -190,7 +254,7 @@ def build():
         rt = min(0.78 * hw, 0.6 * (zt - hem))
         zsh = zt - rt
         side_z = np.linspace(hem, zsh, 50)[:-1]
-        flare = 0.07 * (1 - smooth(y, 1.6, 1.9))
+        flare = 0.07 * (1 - smooth(y, 2.05, 2.38)) + 0.07 * np.exp(-((y - 1.75) / 0.32) ** 2)  # fuller at the rump
         side_x = hw + flare * (zsh - side_z) / max(zsh - hem, 1e-3)
         tht = np.linspace(-np.pi / 2, np.pi / 2, 81)
         arc = np.c_[hw * np.sin(tht), zsh + rt * np.cos(tht)]
@@ -234,7 +298,7 @@ def build():
     # hem fringe base: a soft roll hanging along each hem edge (shell fur grows on it in lion_rig.py)
     hem_lines = {}
     RING = 8
-    step = 3
+    step = 4
     for side, row in (('l', 0), ('r', NM - 1)):
         out = np.array([np.sign(P[NS // 2, row, 0]), 0, 0])
         line = P[::step, row, :]
@@ -262,7 +326,9 @@ def build():
     top = P[:, NM // 2, :] + UP * 0.004
     crest = ribbon('fur_crest', top + np.array([0.022, 0, 0]), top - np.array([0.022, 0, 0]))
     orient(crest, UP)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.05, segments=32, ring_count=16, location=(0, 1.9, 1.01))
+    tail_y = CLOTH_KY[-1]
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.08, segments=32, ring_count=16,
+                                         location=(0, tail_y, float(spline(CLOTH_KY, CLOTH_KZT, tail_y)) + 0.01))
     tail = bpy.context.object
     tail.name = 'fur_tail'
     bm = bmesh.new()
@@ -272,28 +338,50 @@ def build():
     bm.to_mesh(tail.data)
     bm.free()
 
-    # -------------------------------------------------------------- legs: gathered puffy trousers ("legs with shape")
-    def trouser(name, loc, rear):
-        # (z, radius): ankle gather, calf puff, knee pinch, thigh puff, waist
-        prof = [(0.11, 0.056), (0.15, 0.074), (0.21, 0.106), (0.27, 0.114), (0.335, 0.094), (0.40, 0.104),
-                (0.50, 0.122 if rear else 0.116), (0.62, 0.118), (0.74, 0.104), (0.86, 0.092)]
-        zs, rs = np.array([p[0] for p in prof]), np.array([p[1] for p in prof])
-        zz = np.linspace(zs[0], zs[-1], 44)
-        segs = 40
+    # -------------------------------------------------------------- legs: the dancers' red satin trousers (dep)
+    # Built along the bent hip -> knee -> ankle chain. `s` = distance up the leg from the ankle (knee at SHIN_LEN).
+    def trouser(name, k):
+        rear = k[0] == 'R'
+        hip, knee, ankle = (np.array(p) for p in leg_rest(k))
+        # (s, radius): ankle gather (under the cuff), shin puff, knee band, thigh puff, waist (hidden in the cloth)
+        prof = [(0.04, 0.048), (0.09, 0.070), (0.19, 0.098), (0.30, 0.100), (SHIN_LEN - 0.015, 0.074),
+                (SHIN_LEN + 0.07, 0.100), (SHIN_LEN + 0.22, 0.118 if rear else 0.112), (SHIN_LEN + 0.36, 0.112),
+                (LEG_LEN, 0.098), (LEG_LEN + 0.05, 0.092)]
+        ss_, rs = np.array([p[0] for p in prof]), np.array([p[1] for p in prof])
+        ss = np.linspace(ss_[0], ss_[-1], 56)
+        segs = 36
         a = np.linspace(0, 2 * np.pi, segs + 1)
-        rr = spline(zs, rs, zz)
-        # gathers: radial fabric folds, strongest at the ankle and knee bands, softer on the puffs
-        g = 0.55 * np.exp(-((zz - 0.13) / 0.04) ** 2) + 0.45 * np.exp(-((zz - 0.335) / 0.04) ** 2) + 0.18
-        R = rr[:, None] * (1 + 0.05 * g[:, None] * np.cos(8 * a[None] + 3.0 * zz[:, None]))
-        R += 0.004 * np.sin(zz * 60)[:, None] * (1 - g[:, None])
-        # calf / haunch bulge toward the back (+Y), shin a little forward
-        back = 0.012 * np.exp(-((zz - 0.24) / 0.06) ** 2) + (0.018 if rear else 0.006) * np.exp(-((zz - 0.55) / 0.1) ** 2)
-        V = np.zeros((len(zz), segs + 1, 3))
-        V[..., 0] = loc[0] + R * np.cos(a)[None]
-        V[..., 1] = loc[1] + R * np.sin(a)[None] * 1.1 + back[:, None] * (0.5 + 0.5 * np.sin(a)[None])
-        V[..., 2] = zz[:, None]
-        uvs = np.c_[(a[None] * rr[:, None]).ravel() / TU, (0.5 + (0.25 + (0.65 - np.repeat(zz, segs + 1))) / ARC)]
-        return mesh_obj(name, V.reshape(-1, 3), grid_faces(len(zz), segs + 1, flip=True), uvs)
+        rr = spline(ss_, rs, ss)
+        # gathers: radial satin folds, strongest at the ankle and knee bands, soft long folds on the puffs
+        g = 0.6 * np.exp(-((ss - 0.06) / 0.04) ** 2) + 0.5 * np.exp(-((ss - SHIN_LEN) / 0.045) ** 2) + 0.2
+        R = rr[:, None] * (1 + 0.085 * g[:, None] * np.cos(7 * a[None] + 2.4 * ss[:, None]))
+        R += 0.004 * np.sin(ss * 55)[:, None] * (1 - g[:, None])
+        # calf and seat bulge toward the back of the leg
+        back = 0.012 * np.exp(-((ss - 0.2) / 0.07) ** 2) + (0.02 if rear else 0.01) * np.exp(-((ss - 0.72) / 0.12) ** 2)
+        sd = (knee - ankle) / np.linalg.norm(knee - ankle)
+        td = (hip - knee) / np.linalg.norm(hip - knee)
+        th_s, th_t = math.atan2(-sd[1], sd[2]), math.atan2(-td[1], td[2])  # tilt from vertical (+ = leaning forward)
+        V = np.zeros((len(ss), segs + 1, 3))
+        for j, s in enumerate(ss):
+            c = ankle + sd * s if s <= SHIN_LEN else knee + td * (s - SHIN_LEN)
+            th = th_s + (th_t - th_s) * float(smooth(s, SHIN_LEN - 0.07, SHIN_LEN + 0.07))
+            nb = np.array([0, math.cos(th), math.sin(th)])  # "back" of the leg, perpendicular to the leg axis
+            ox = R[j] * np.cos(a)
+            ob = R[j] * np.sin(a) * 1.08 + back[j] * (0.5 + 0.5 * np.sin(a))
+            V[j] = c[None] + np.outer(ox, [1, 0, 0]) + np.outer(ob, nb)
+        uvs = np.c_[(a[None] * rr[:, None]).ravel() / TU, (np.repeat(ss, segs + 1) / LEG_LEN)]
+        o = mesh_obj(name, V.reshape(-1, 3), grid_faces(len(ss), segs + 1, flip=True), uvs)
+        return o
+
+    def fur_band(name, center, axis, major, minor, kind='cuff', segs=(20, 6)):
+        o = add_prim(bpy.ops.mesh.primitive_torus_add, major_radius=major, minor_radius=minor, major_segments=segs[0],
+                     minor_segments=segs[1], location=tuple(center), rotation=(math.atan2(-axis[1], axis[2]), 0, 0))
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+        o.name = name
+        o.data.materials.append(M_FURBASE)
+        bpy.ops.object.shade_smooth()
+        o['shell'] = kind
+        return o
 
     def add_prim(op, **kw):
         op(**kw)
@@ -311,7 +399,7 @@ def build():
 
     leg_objs = {}
     for k, (lx, ly) in LEGS.items():
-        pant = trouser('pant_' + k, (lx, ly), k[0] == 'R')
+        pant = trouser('pant_' + k, k)
         pant.data.materials.append(M_PANT)
         boot = add_prim(bpy.ops.mesh.primitive_uv_sphere_add, radius=1, segments=40, ring_count=20, location=(lx, ly - 0.035, 0.0))
         boot.scale = (0.085, 0.135, 0.11)
@@ -338,35 +426,37 @@ def build():
         claw = join(claws, 'claws_' + k)
         claw.data.materials.append(M_CLAW)
         bpy.ops.object.shade_smooth()
-        cuff = add_prim(bpy.ops.mesh.primitive_torus_add, major_radius=0.074, minor_radius=0.024, major_segments=20,
-                        minor_segments=6, location=(lx, ly, 0.122))
-        cuff.name = 'fur_cuff_' + k
-        cuff.data.materials.append(M_FURBASE)
-        bpy.ops.object.shade_smooth()
-        cuff['shell'] = 'cuff'
-        leg_objs[k] = [pant, shoe, sole, claw, cuff]
+        hip, knee, ankle = (np.array(p) for p in leg_rest(k))
+        sd = (knee - ankle) / np.linalg.norm(knee - ankle)
+        td = (hip - knee) / np.linalg.norm(hip - knee)
+        cuff = fur_band('fur_cuff_' + k, ankle + sd * 0.062, sd, 0.072, 0.026)
+        kb = (sd + td) / np.linalg.norm(sd + td)
+        kband = fur_band("fur_knee_" + k, knee, kb, 0.086, 0.026, kind="knee", segs=(18, 5))
+        leg_objs[k] = [pant, shoe, sole, claw, cuff, kband]
 
     # -------------------------------------------------------------- rig (BODY_RIG)
     arm = bpy.data.armatures.new('BODY_RIG')
     rig = link(bpy.data.objects.new('BODY_RIG', arm))
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode='EDIT')
+    zt = lambda y: float(spline(CLOTH_KY, CLOTH_KZT, y)) - SPINE_BELOW_TOP
+    hp = HEAD_PIVOT
     B = {
-        'root': ((0, 0.8, 0.0), (0, 0.8, 0.25), None, False),
-        'front_hips': ((0, 0.3, 0.85), (0, 0.3, 1.0), 'root', False),
-        'rear_hips': ((0, 1.3, 0.85), (0, 1.3, 1.0), 'root', False),
-        'neck': ((0, 0.35, 1.05), (0, 0.0, 1.05), 'front_hips', False),
-        'spine1': ((0, 0.05, 1.27), (0, 0.45, 1.11), 'front_hips', False),
-        'spine2': ((0, 0.45, 1.11), (0, 0.88, 0.99), 'spine1', True),
-        'spine3': ((0, 0.88, 0.99), (0, 1.12, 1.08), 'spine2', True),
-        'spine4': ((0, 1.12, 1.08), (0, 1.45, 1.12), 'rear_hips', False),
-        'spine5': ((0, 1.45, 1.12), (0, 1.72, 1.06), 'spine4', True),
-        'tail': ((0, 1.72, 1.06), (0, 1.98, 1.02), 'spine5', True),
+        'root': (ROOT_HEAD, (ROOT_HEAD[0], ROOT_HEAD[1], ROOT_HEAD[2] + 0.25), None, False),
+        'front_hips': (FRONT_HIPS_HEAD, (0, FRONT_HIPS_HEAD[1], FRONT_HIP_Z + 0.15), 'root', False),
+        'rear_hips': (REAR_HIPS_HEAD, (0, REAR_HIPS_HEAD[1], REAR_HIP_Z + 0.15), 'root', False),
+        'neck': ((hp[0], 0.35, hp[2]), tuple(hp), 'front_hips', False),
     }
-    for k, (lx, ly) in LEGS.items():
+    for i, s in enumerate(SPINE):
+        y0, y1 = SPINE_Y[i], SPINE_Y[i + 1]
+        parent = 'front_hips' if s == SPINE_FRONT[0] else 'rear_hips' if s == SPINE_REAR[0] else SPINE[i - 1]
+        B[s] = ((0, y0, zt(y0)), (0, y1, zt(min(y1, CLOTH_KY[-1])) - (0.03 if y1 > CLOTH_KY[-1] else 0)), parent,
+                parent == SPINE[i - 1] if i else False)
+    for k in LEGS:
         hips = 'front_hips' if k[0] == 'F' else 'rear_hips'
-        B['thigh_' + k] = ((lx, ly, 0.64), (lx, ly, 0.34), hips, False)
-        B['shin_' + k] = ((lx, ly, 0.34), (lx, ly, 0.06), 'thigh_' + k, True)
+        hip, knee, ankle = leg_rest(k)
+        B['thigh_' + k] = (hip, knee, hips, False)
+        B['shin_' + k] = (knee, ankle, 'thigh_' + k, True)
     for name, (h, t, parent, conn) in B.items():
         eb = arm.edit_bones.new(name)
         eb.head, eb.tail, eb.roll = Vector(h), Vector(t), 0.0
@@ -411,9 +501,18 @@ def build():
     for o in (cloth, bpy.data.objects['fur_hem_l'], bpy.data.objects['fur_hem_r'], crest, tail):
         bind(o, spine_weights(vco(o)[:, 1]))
     for k, objs in leg_objs.items():
+        hip, knee, ankle = (np.array(p) for p in leg_rest(k))
         for o in objs:
-            z = vco(o)[:, 2]
-            wt = smooth(z, 0.30, 0.38)
+            p = vco(o)
+
+            def proj(a, b_):
+                d = b_ - a
+                t = np.clip(((p - a) @ d) / (d @ d), 0, 1)
+                return t, np.linalg.norm(p - (a + t[:, None] * d[None]), axis=1)
+            ts, ds = proj(ankle, knee)
+            tt, dt = proj(knee, hip)
+            s = np.where(ds <= dt, ts * SHIN_LEN, SHIN_LEN + tt * THIGH_LEN)
+            wt = smooth(s, SHIN_LEN - 0.06, SHIN_LEN + 0.06)
             bind(o, {'thigh_' + k: wt, 'shin_' + k: 1 - wt})
 
     # -------------------------------------------------------------- particle hair (crest, tail): lion_rig.py makes cards
@@ -442,7 +541,7 @@ def build():
         return s
 
     add_fur(crest, 800, 0.085, clump=0.35, rough=0.008)
-    add_fur(tail, 700, 0.24, clump=0.6, rough=0.014)
+    add_fur(tail, 700, 0.34, clump=0.5, rough=0.02)  # (dep) about twice as fluffy
 
     sock = link(bpy.data.objects.new('HEAD_SOCKET', None))
     sock.parent = rig

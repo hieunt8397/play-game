@@ -5,7 +5,7 @@
 // pays for it.
 //
 // The camera, sun and floor come from the Blender `camera.json` of the screen (tools/render/blender/
-// build_lion_dance.py), so the lion stands exactly on the pre-rendered courtyard. Blender is Z-up; the GLB
+// build_lion_dance.py; `lion` places the GLB lion on the court), so the lion stands exactly on the pre-rendered courtyard. Blender is Z-up; the GLB
 // (glTF, Y-up) and three.js map (x, y, z)_blender → (x, z, −y)_three.
 //
 // Pure helpers (camera pose, springs, clip rules) are exported for the tests; `createThreeStage` is the
@@ -42,6 +42,18 @@ export interface CameraJson {
     readonly color_srgb?: string;
     /** Blender sun strength (W/m²). */
     readonly energy?: number;
+  };
+  /**
+   * spec-mua-lan-dep: where the lion stands on the court. The GLB keeps the lion in its own frame (floor origin,
+   * facing −Y in Blender); Blender places it by translate(location) · rotateZ(yaw_deg) · scale for the plates and
+   * the fallback sprite, and the stage applies the same numbers. Absent: identity.
+   */
+  readonly lion?: {
+    /** Blender world (Z-up). */
+    readonly location?: readonly number[];
+    /** Turn about Blender Z (= three.js Y), degrees. */
+    readonly yaw_deg?: number;
+    readonly scale?: number;
   };
 }
 
@@ -117,8 +129,8 @@ const SHADOW_OPACITY = 0.3;
 const SHADOW_MAP = 2048;
 const SHADOW_HALF = 2.6;
 const SHADOW_DIST = 8;
-/** three.js point the sun and its shadow camera aim at: over the lion's middle (body runs to z ≈ −1.9). */
-const SHADOW_TARGET: Vec3 = [0, 0.8, -0.7];
+/** The point (the lion's own frame, three.js axes) the sun and its shadow camera aim at: over the lion's middle (the body runs back to z ≈ −2.5). */
+export const SHADOW_TARGET: Vec3 = [0, 0.8, -1];
 const FLOOR_SIZE = 14;
 const FUR_ALPHA_TEST = 0.35;
 const FUR_GLOW = 0.32;
@@ -197,6 +209,27 @@ export const ndcToDesign = (x: number, y: number, width: number, height: number)
   y: ((1 - y) / 2) * height,
 });
 
+export interface LionPlacement {
+  /** three.js world. */
+  readonly position: Vec3;
+  /** Turn about three.js +Y (radians): the Blender Z yaw (the Z-up → Y-up swap is a proper rotation, so the angle carries over). */
+  readonly yaw: number;
+  readonly scale: number;
+}
+
+/** `camera.json › lion` as a three.js transform; identity when absent. */
+export function lionPlacement(cam: CameraJson): LionPlacement {
+  const l = cam.lion;
+  return { position: blenderToThree(vec3(l?.location)), yaw: ((l?.yaw_deg ?? 0) * Math.PI) / 180, scale: l?.scale ?? 1 };
+}
+
+/** A point of the lion's own frame (three.js axes) → three.js world, by `p`. */
+export function placeLionPoint(p: LionPlacement, [x, y, z]: Vec3): Vec3 {
+  const c = Math.cos(p.yaw);
+  const s = Math.sin(p.yaw);
+  return [p.position[0] + p.scale * (x * c + z * s), p.position[1] + p.scale * y, p.position[2] + p.scale * (z * c - x * s)];
+}
+
 export interface SpringSpec {
   readonly bone: string;
   readonly axis: 'x' | 'y' | 'z';
@@ -209,13 +242,21 @@ export interface SpringSpec {
   readonly src: string;
 }
 
-/** Secondary motion on the lion (bones as in W1's unified rig). */
+/**
+ * Secondary motion on the lion (bones as in the unified rig). Ears and pompom: soft and loosely damped, so they flop
+ * and bounce. Cloth: one pitch spring per spine bone from spine3 back, each softer and freer than the one before
+ * (the chain is parented, so the swing grows and lags toward the tail), driven by the hips it hangs from.
+ */
 export const LION_SPRINGS: readonly SpringSpec[] = [
-  { bone: 'ear_L', axis: 'z', k: 120, c: 9, gain: -0.9, src: 'head_ctrl' },
-  { bone: 'ear_R', axis: 'z', k: 120, c: 9, gain: 0.9, src: 'head_ctrl' },
-  { bone: 'horn_pom', axis: 'x', k: 160, c: 7, gain: 1.4, src: 'head_ctrl' },
-  { bone: 'tail', axis: 'x', k: 70, c: 6, gain: 1.2, src: 'root' },
-  { bone: 'spine5', axis: 'x', k: 90, c: 8, gain: 0.5, src: 'root' },
+  { bone: 'ear_L', axis: 'z', k: 85, c: 5.5, gain: -1.6, src: 'head_ctrl' },
+  { bone: 'ear_R', axis: 'z', k: 85, c: 5.5, gain: 1.6, src: 'head_ctrl' },
+  { bone: 'horn_pom', axis: 'x', k: 110, c: 4.5, gain: 2.4, src: 'head_ctrl' },
+  { bone: 'spine3', axis: 'x', k: 120, c: 10, gain: 0.18, src: 'front_hips' },
+  { bone: 'spine4', axis: 'x', k: 105, c: 9, gain: 0.22, src: 'front_hips' },
+  { bone: 'spine5', axis: 'x', k: 90, c: 8, gain: 0.28, src: 'rear_hips' },
+  { bone: 'spine6', axis: 'x', k: 75, c: 7, gain: 0.34, src: 'rear_hips' },
+  { bone: 'spine7', axis: 'x', k: 62, c: 6, gain: 0.4, src: 'rear_hips' },
+  { bone: 'tail', axis: 'x', k: 60, c: 5, gain: 1.3, src: 'rear_hips' },
 ];
 
 export interface SpringState {
@@ -422,15 +463,19 @@ function buildStage(
   camera.lookAt(pose.position[0] + pose.forward[0], pose.position[1] + pose.forward[1], pose.position[2] + pose.forward[2]);
   camera.updateMatrixWorld();
 
+  // Where the lion stands (camera.json › lion; the shadow camera follows it).
+  const place = lionPlacement(opts.camera);
+  const shadowHalf = SHADOW_HALF * place.scale;
+
   // Lights: the Blender sun (direction, colour, strength), a cool fill and a sky/ground hemisphere.
   const sunJson = opts.camera.sun;
   const sunDir = new THREE.Vector3(...blenderToThree(vec3(sunJson?.direction_to_sun, DEFAULT_SUN))).normalize();
   const sun = new THREE.DirectionalLight(new THREE.Color(sunJson?.color_srgb ?? DEFAULT_SUN_COLOR), (sunJson?.energy ?? DEFAULT_SUN_ENERGY) * SUN_ENERGY_TO_INTENSITY);
-  sun.target.position.set(...SHADOW_TARGET);
+  sun.target.position.set(...placeLionPoint(place, SHADOW_TARGET));
   sun.position.copy(sun.target.position).addScaledVector(sunDir, SHADOW_DIST);
   sun.castShadow = true;
   sun.shadow.mapSize.set(SHADOW_MAP, SHADOW_MAP);
-  Object.assign(sun.shadow.camera, { left: -SHADOW_HALF, right: SHADOW_HALF, top: SHADOW_HALF, bottom: -SHADOW_HALF, near: 1, far: SHADOW_DIST * 2 });
+  Object.assign(sun.shadow.camera, { left: -shadowHalf, right: shadowHalf, top: shadowHalf, bottom: -shadowHalf, near: 1, far: SHADOW_DIST * 2 });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.radius = 4;
   sun.shadow.bias = -0.0004;
@@ -447,7 +492,11 @@ function buildStage(
 
   const lion = gltf.scene;
   tuneMaterials(THREE, lion);
+  lion.position.set(...place.position);
+  lion.rotation.set(0, place.yaw, 0);
+  lion.scale.setScalar(place.scale);
   world.add(lion);
+  lion.updateMatrixWorld(true);
   const bones = new Map<string, THREE_NS.Object3D>();
   lion.traverse((o) => {
     if (!bones.has(o.name)) bones.set(o.name, o);
