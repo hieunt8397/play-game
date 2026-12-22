@@ -200,7 +200,7 @@ describe('art:build', () => {
     expect(p.train).toEqual({
       friends: ['cat', 'pig', 'sheep', 'cow', 'horse', 'rooster'],
       cars: ['red', 'yellow', 'blue'],
-      destinations: ['beach', 'playground', 'fair'],
+      destinations: ['beach', 'playground'],
       surprises: ['crossing', 'bridge', 'hot-air', 'rainbow'],
       carMinPx: 110,
       friendMinPx: 120,

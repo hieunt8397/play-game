@@ -104,7 +104,7 @@ function rig(opts: RigOptions = {}): Rig {
   };
   const ctl = createTripController({
     friends: fixedBag(opts.friends ?? ['cat', 'pig', 'cow', 'sheep', 'horse', 'rooster']),
-    destinations: fixedBag(opts.destinations ?? ['beach', 'fair', 'playground']),
+    destinations: fixedBag(opts.destinations ?? ['beach', 'playground']),
     surprises: fixedBag(opts.surprises ?? ['crossing', 'rainbow', 'bridge']),
     rng: opts.rng ?? (() => 0),
     geometry: GEO,
@@ -322,7 +322,7 @@ describe('trip: the destination, the drop-off and the next trip', () => {
     expect(r.ctl.aboard).toBe(0);
     expect(r.ctl.hasProgress).toBe(false);
     expect(r.ctl.friends).toEqual(['sheep', 'horse', 'rooster']);
-    expect(r.ctl.dest).toBe('fair');
+    expect(r.ctl.dest).toBe('playground');
     expect(r.ctl.tapDest()).toBe(false);
     expect(r.sfx).toContain('call.cat');
     expect(T.dropMs).toBeLessThanOrEqual(1500);
@@ -410,6 +410,10 @@ describe('trip: the bags and the resume', () => {
       expect(d).not.toBe(last);
       last = d;
     }
+    // Two destinations take turns, also after a resumed trip (its destination is noted, not drawn).
+    const resumed = createShuffleBag(DESTINATION_IDS, rng);
+    resumed.note('playground');
+    expect([resumed.draw(), resumed.draw(), resumed.draw()]).toEqual(['beach', 'playground', 'beach']);
     const surprises = createShuffleBag(SURPRISE_IDS, rng);
     surprises.note('bridge');
     expect(surprises.draw()).not.toBe('bridge');
@@ -431,6 +435,7 @@ describe('trip: the bags and the resume', () => {
     expect(bad({ aboard: 4 })).toBeNull();
     expect(bad({ aboard: 1.5 })).toBeNull();
     expect(bad({ dest: 'moon' })).toBeNull();
+    expect(bad({ dest: 'fair' })).toBeNull(); // a trip saved before the fair was removed (2026-12-22)
     expect(bad({ surprise: 'storm' })).toBeNull();
     expect(bad({ tunnelLeg: 3 })).toBeNull();
     expect(bad({}, 1)).toBeNull();
@@ -439,22 +444,22 @@ describe('trip: the bags and the resume', () => {
   });
 
   it('a resumed trip shows at once at the next station (its friends aboard) or at the destination', () => {
-    const resume: TripResume = { friends: ['cat', 'pig', 'cow'], aboard: 2, dest: 'fair', surprise: 'bridge', tunnelLeg: 2 };
+    const resume: TripResume = { friends: ['cat', 'pig', 'cow'], aboard: 2, dest: 'playground', surprise: 'bridge', tunnelLeg: 2 };
     const r = rig({ resume });
     r.ctl.start();
     expect(r.ctl.phase).toBe('wait');
     expect(r.ctl.leg).toBe(2);
-    expect(r.calls).toContain('restore [cat,pig,cow] 2 fair station');
+    expect(r.calls).toContain('restore [cat,pig,cow] 2 playground station');
     expect(r.said).toEqual(['station']);
     expect(r.ctl.hasProgress).toBe(true);
     boardAndRide(r);
     expect(r.ctl.phase).toBe('dest');
-    expect(r.ctl.dest).toBe('fair');
+    expect(r.ctl.dest).toBe('playground');
     const atDest = rig({ resume: { ...resume, aboard: 3 } });
     atDest.ctl.start();
     expect(atDest.ctl.phase).toBe('dest');
-    expect(atDest.calls).toContain('restore [cat,pig,cow] 3 fair dest');
-    expect(atDest.said).toEqual(['dest.fair']);
+    expect(atDest.calls).toContain('restore [cat,pig,cow] 3 playground dest');
+    expect(atDest.said).toEqual(['dest.playground']);
   });
 
   it('a trip is LEGS legs long and stop() ends everything', () => {

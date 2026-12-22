@@ -1084,7 +1084,7 @@ const art = {
    * the ground strip with the track (ballast, sleepers, rails), the toy steam engine (green, with its cab roof,
    * boiler bands, chimney, wheels and rods, the cowcatcher, the lamp), the three cars (red, yellow, blue: a colour and
    * its shade each), the conductor's cap, the smoke puff, the platform (boards, the little roof, the sign), the
-   * tunnel hill and its stone portals, the three destinations (the beach, a playground, a fair), the surprises (the
+   * tunnel hill and its stone portals, the two destinations (the beach; the Wolfoo playground: a castle and a wolf cub), the surprises (the
    * level crossing and its little car, the bridge and its river, the fish, the hot-air balloon, the rainbow) and the
    * bird. The friends use art.animalPens. Never red feedback.
    */
@@ -1148,11 +1148,15 @@ const art = {
     slide: colour('#FFC94D'),
     slideFrame: colour('#7FC8F8'),
     swing: colour('#F2616D'),
-    wheelFair: colour('#A98BEF'),
-    wheelFairDark: colour('#8A6BD6'),
-    gondola1: colour('#FF9FB5'),
-    gondola2: colour('#FFE680'),
-    gondola3: colour('#7FD3F0'),
+    parkMat: colour('#BFE8C8'),
+    castle: colour('#FFE39A'),
+    castleTower: colour('#C3B1F5'),
+    castleDoor: colour('#8A6BD6'),
+    wolfFur: colour('#B4BAC8'),
+    wolfFace: colour('#FFEBD2'),
+    wolfShirt: colour('#F2616D'),
+    wolfShorts: colour('#5BA8F0'),
+    wolfBoot: colour('#4A4458'),
     flag: colour('#FF9FB5'),
     road: colour('#C9C3BD'),
     crossingSign: colour('#FFFFFF'),

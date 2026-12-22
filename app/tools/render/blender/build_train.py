@@ -21,8 +21,8 @@
 #     whole wagon; front: its front wall alone, drawn over the friend sitting inside);
 #   - seat-<friend>: the friend sitting in car 0 (drawn between the car and its front wall: it sits inside);
 #   - friend-<friend> (idle [1], wave [10], happy [20]) on the platform's ground pivot anchor.friend;
-#   - platform (a wooden platform with a little blue roof and a round sign), dest-<id> (the beach, a playground, a
-#     fair), tunnel (states back: the hill behind the train; front: the mound over the track, drawn over the train),
+#   - platform (a wooden platform with a little blue roof and a round sign), dest-<id> (the beach, the Wolfoo
+#     playground), tunnel (states back: the hill behind the train; front: the mound over the track, drawn over the train),
 #     tunnel-portal (one stone portal on the track, drawn at both ends; back: its dark mouth behind the train; front: the
 #     arch and the grass wall over it, drawn over the train): drawn where they stop (the scene scrolls them);
 #   - ground (a strip as wide as the frame with the track on it; it tiles), hill (a, b), tree (a, b), fence: their
@@ -531,69 +531,96 @@ def dest_beach(c, coll, root):
     bp.gore_ball('beach-ball', [mat(c['umbrella'], 0.35), mat(c['slide'], 0.35)], 6, (0.18, 0.18, 0.18), coll, root, (0.1, -0.5, 0.2))
 
 
-def dest_playground(c, coll, root):
-    """A slide tower: four blue posts, a deck, a red pointed roof with a flag, a ladder on the left and a yellow chute
-    curling down to the right; a little swing beside it."""
-    blob('play-mat', mat(c['sand'], 0.8), coll, root, (0.0, 0.1, 0.0), (1.25, 0.8, 0.08), shape=bp.flat_bottom, seg=(48, 12))
-    frame, slide, red = mat(c['slideFrame'], 0.4), mat(c['slide'], 0.35), mat(c['swing'], 0.4)
-    tx, top = -0.3, 1.05
+def wolf_cub(c, coll, parent, at, scale):
+    """Wolfoo, standing and waving (about 1.45 tall at scale 1, facing local −y): light grey fur, a cream face, a red
+    shirt, blue shorts, black boots with red laces."""
+    root = empty('play-wolf', coll, parent, at)
+    root.scale = (scale, scale, scale)
+    fur, face = mat(c['wolfFur'], 0.6), mat(c['wolfFace'], 0.6)
+    shirt, shorts, boot = mat(c['wolfShirt'], 0.5), mat(c['wolfShorts'], 0.5), mat(c['wolfBoot'], 0.35)
+    ink, white, blush = mat(c['wolfBoot'], 0.2), mat(c['trim'], 0.2), mat(c['flag'], 0.6)
     for sx in (-1, 1):
-        for sy in (-1, 1):
-            rod(f'play-leg-{sx}-{sy}', (tx + 0.28 * sx, 0.28 * sy, 0.0), (tx + 0.28 * sx, 0.28 * sy, 1.95), 0.045, frame, coll, root, seg=12)
-    rbox('play-deck', (0.66, 0.66, 0.08), 0.03, mat(c['platform'], 0.5), coll, root, (tx, 0.0, top))
-    for sy in (-1, 1):
-        rod(f'play-rail-{sy}',(tx - 0.28, 0.28 * sy, top + 0.36), (tx + 0.28, 0.28 * sy, top + 0.36), 0.03, frame, coll, root, seg=10)
-    bp.prism('play-roof', [(-0.48, 0.0), (0.48, 0.0), (0.0, 0.5)], 0.78, red, coll, root, (tx, 0.0, 1.95), bevel=0.04)
-    rod('play-flag-pole', (tx, 0.0, 2.4), (tx, 0.0, 2.75), 0.018, mat(c['ink'], 0.5), coll, root, seg=6)
-    bp.prism('play-flag', [(0.0, 0.0), (0.0, 0.16), (0.22, 0.08)], 0.02, mat(c['slide'], 0.4), coll, root, (tx + 0.01, 0.0, 2.58), bevel=0.0)
-    for sy in (-1, 1):
-        rod(f'play-ladder-{sy}', (tx - 0.62, 0.18 * sy, 0.0), (tx - 0.3, 0.18 * sy, top), 0.028, mat(c['trim'], 0.4), coll, root, seg=8)
-    for k in range(4):
-        t = (k + 0.7) / 4.6
-        rod(f'play-rung-{k}', (tx - 0.62 + 0.32 * t, -0.18, top * t), (tx - 0.62 + 0.32 * t, 0.18, top * t), 0.022, mat(c['trim'], 0.4), coll, root, seg=8)
-    a, b = Vector((tx + 0.3, 0.0, top + 0.02)), Vector((tx + 1.25, 0.0, 0.12))
+        blob(f'play-wolf-boot-{sx}', boot, coll, root, (0.13 * sx, -0.04, 0.07), (0.11, 0.15, 0.09), seg=(20, 10))
+        rod(f'play-wolf-lace-{sx}', (0.13 * sx - 0.05, -0.16, 0.12), (0.13 * sx + 0.05, -0.16, 0.12), 0.016, shirt, coll, root, seg=8)
+        rod(f'play-wolf-leg-{sx}', (0.13 * sx, 0.0, 0.1), (0.13 * sx, 0.0, 0.3), 0.075, fur, coll, root, seg=14)
+        rod(f'play-wolf-short-{sx}', (0.13 * sx, 0.0, 0.2), (0.12 * sx, 0.0, 0.34), 0.115, shorts, coll, root, seg=18)
+    blob('play-wolf-hips', shorts, coll, root, (0.0, 0.0, 0.34), (0.25, 0.2, 0.13), seg=(28, 14))
+    blob('play-wolf-torso', shirt, coll, root, (0.0, 0.0, 0.52), (0.245, 0.2, 0.22), seg=(28, 14))
+    # The tail, out to the right behind him, with a cream tip.
+    blob('play-wolf-tail', fur, coll, root, (0.32, 0.16, 0.36), (0.2, 0.1, 0.1), rot=(0.0, -30.0, 0.0), seg=(20, 10))
+    blob('play-wolf-tail-tip', face, coll, root, (0.47, 0.16, 0.45), (0.1, 0.08, 0.08), rot=(0.0, -30.0, 0.0), seg=(16, 8))
+    # One arm up (hello!), the other on his hip.
+    for sx, hand in ((-1, (-0.36, -0.14, 0.4)), (1, (0.56, -0.12, 0.9))):
+        shoulder, hand = Vector((0.18 * sx, -0.03, 0.6)), Vector(hand)
+        elbow = shoulder.lerp(hand, 0.5)
+        rod(f'play-wolf-sleeve-{sx}', shoulder, elbow, 0.085, shirt, coll, root, seg=16)
+        rod(f'play-wolf-arm-{sx}', elbow, hand, 0.06, fur, coll, root, seg=14)
+        blob(f'play-wolf-hand-{sx}', face, coll, root, hand, (0.09, 0.08, 0.09), seg=(16, 10))
+    # The big head: grey, a cream face, pointed ears.
+    blob('play-wolf-skull', fur, coll, root, (0.0, 0.0, 1.0), (0.4, 0.34, 0.35), seg=(40, 20))
+    blob('play-wolf-face', face, coll, root, (0.0, -0.13, 0.94), (0.33, 0.255, 0.255), seg=(40, 20))
+    blob('play-wolf-snout', face, coll, root, (0.0, -0.37, 0.89), (0.15, 0.13, 0.1), seg=(24, 12))
+    blob('play-wolf-nose', ink, coll, root, (0.0, -0.49, 0.94), (0.055, 0.04, 0.04), seg=(16, 8))
+    torus('play-wolf-smile', 0.07, 0.013, ink, coll, root, (0.0, -0.485, 0.89), (90.0, 0.0, 0.0), arc=(200.0, 340.0))
+    ear = [(0.0, 0.0), (0.15, 0.0), (0.125, 0.12), (0.06, 0.27), (0.0, 0.31)]
+    for sx in (-1, 1):
+        lathe(f'play-wolf-ear-{sx}', ear, fur, coll, root, (0.22 * sx, 0.02, 1.17), (0.0, 16.0 * sx, 0.0), seg=24)
+        lathe(f'play-wolf-ear-in-{sx}', [(r * 0.6, z * 0.7) for r, z in ear], blush, coll, root, (0.225 * sx, -0.06, 1.2), (0.0, 16.0 * sx, 0.0), seg=20)
+        blob(f'play-wolf-eye-{sx}', ink, coll, root, (0.15 * sx, -0.365, 1.04), (0.055, 0.035, 0.07), seg=(20, 10))
+        blob(f'play-wolf-shine-{sx}', white, coll, root, (0.15 * sx - 0.015, -0.4, 1.07), (0.02, 0.012, 0.022), seg=(12, 6))
+        blob(f'play-wolf-cheek-{sx}', blush, coll, root, (0.25 * sx, -0.31, 0.91), (0.055, 0.03, 0.04), seg=(16, 8))
+
+
+def dest_playground(c, coll, root):
+    """The Wolfoo playground (2026-12-22): a toy castle with two round towers under a rainbow, a round sign with a W, a
+    ball pit on the left and a blue slide on the right; Wolfoo waves from its deck (above the friends who get off in
+    front of it)."""
+    blob('play-mat', mat(c['parkMat'], 0.8), coll, root, (0.0, 0.0, 0.0), (1.12, 0.95, 0.07), shape=bp.flat_bottom, seg=(48, 12))
+    wall, tower, trim = mat(c['castle'], 0.45), mat(c['castleTower'], 0.45), mat(c['trim'], 0.4)
+    top = 1.2
+    for k in range(6):
+        torus(f'play-rainbow-{k}', 0.88 - 0.06 * k, 0.031, mat(c[f'rainbow{k + 1}'], 0.4), coll, root, (-0.1, 0.62, 1.6), (90.0, 0.0, 0.0), arc=(0.0, 180.0))
+    rbox('play-castle', (1.24, 0.62, top), 0.06, wall, coll, root, (0.0, 0.22, top / 2))
+    rbox('play-deck', (1.3, 0.68, 0.07), 0.03, trim, coll, root, (0.0, 0.22, top))
+    for sx, roof in ((-1, 'umbrella'), (1, 'slideFrame')):
+        x = 0.74 * sx
+        lathe(f'play-tower-{sx}', rounded_profile(0.23, 0.0, 1.62, 0.12), tower, coll, root, (x, 0.24, 0.0), seg=32)
+        torus(f'play-tower-ring-{sx}', 0.235, 0.03, trim, coll, root, (x, 0.24, 1.56))
+        lathe(f'play-tower-roof-{sx}', [(0.0, 0.0), (0.31, 0.0), (0.32, 0.04), (0.17, 0.3), (0.03, 0.56), (0.0, 0.57)], mat(c[roof], 0.4), coll, root, (x, 0.24, 1.6), seg=32)
+        blob(f'play-tower-tip-{sx}', mat(c['slide'], 0.35), coll, root, (x, 0.24, 2.2), (0.06, 0.06, 0.06), seg=(16, 8))
+        blob(f'play-tower-window-{sx}', mat(c['castleDoor'], 0.4), coll, root, (x, 0.02, 1.2), (0.09, 0.03, 0.13), seg=(20, 10))
+    # The door and, over it, the round sign with its W.
+    door = mat(c['castleDoor'], 0.5)
+    arch = [(math.cos(math.pi * k / 16) * 0.2, 0.36 + math.sin(math.pi * k / 16) * 0.2) for k in range(17)]
+    bp.prism('play-door', [(-0.2, 0.0), (0.2, 0.0)] + arch, 0.06, door, coll, root, (0.0, -0.1, 0.02), bevel=0.0)
+    blob('play-sign', mat(c['wolfShorts'], 0.4), coll, root, (0.0, -0.13, 0.88), (0.24, 0.045, 0.24), seg=(36, 12))
+    torus('play-sign-rim', 0.24, 0.032, trim, coll, root, (0.0, -0.14, 0.88), (90.0, 0.0, 0.0))
+    w = [(-0.14, 0.1), (-0.075, -0.1), (0.0, 0.05), (0.075, -0.1), (0.14, 0.1)]
+    for k, (a, b) in enumerate(zip(w, w[1:])):
+        rod(f'play-sign-w-{k}', (a[0], -0.19, 0.88 + a[1]), (b[0], -0.19, 0.88 + b[1]), 0.026, trim, coll, root, seg=10)
+    # The slide, from the deck down to the front right.
+    a, b = Vector((0.46, -0.15, top + 0.07)), Vector((0.68, -0.62, 0.09))
     d = b - a
-    chute = empty('play-chute', coll, root, (a + b) / 2, (0.0, -math.degrees(math.atan2(d.z, d.x)), 0.0))
-    rbox('play-chute-bed', (d.length + 0.1, 0.44, 0.06), 0.03, slide, coll, chute, (0.0, 0.0, 0.0))
+    chute = empty('play-chute', coll, root, (a + b) / 2)
+    chute.rotation_mode = 'QUATERNION'
+    chute.rotation_quaternion = d.to_track_quat('X', 'Z')
+    slide = mat(c['slideFrame'], 0.35)
+    rbox('play-chute-bed', (d.length + 0.08, 0.36, 0.06), 0.03, slide, coll, chute)
     for sy in (-1, 1):
-        rbox(f'play-chute-side-{sy}', (d.length + 0.1, 0.06, 0.16), 0.03, slide, coll, chute, (0.0, 0.22 * sy, 0.07))
-    blob('play-ball', red, coll, root, (0.75, -0.45, 0.14), (0.14, 0.14, 0.14), seg=(20, 10))
+        rbox(f'play-chute-side-{sy}', (d.length + 0.08, 0.06, 0.17), 0.03, mat(c['swing'], 0.4), coll, chute, (0.0, 0.18 * sy, 0.06))
+    # The ball pit.
+    px, py, pr = -0.62, -0.42, 0.36
+    lathe('play-pit', rounded_profile(pr, 0.0, 0.2, 0.2), mat(c['umbrella'], 0.45), coll, root, (px, py, 0.03), seg=36)
+    torus('play-pit-rim', pr, 0.045, trim, coll, root, (px, py, 0.22))
+    balls = [mat(c[k], 0.35) for k in ('swing', 'slide', 'slideFrame', 'rainbow4', 'castleTower')]
+    for k in range(17):
+        q = 0.0 if k == 0 else (0.15 if k < 7 else 0.27)
+        t = 2 * math.pi * (k / 6 if k < 7 else (k - 7) / 10)
+        blob(f'play-pit-ball-{k}', balls[k * 3 % 5], coll, root, (px + math.cos(t) * q, py + math.sin(t) * q, 0.3 if k < 7 else 0.25), (0.078, 0.078, 0.078), seg=(16, 10))
+    wolf_cub(c, coll, root, (0.0, 0.12, top + 0.03), 0.86)
 
 
-def dest_fair(c, coll, root):
-    """A little Ferris wheel (a purple rim, coloured cars) on a stand, with a line of flags."""
-    frame, dark = mat(c['wheelFair'], 0.4), mat(c['wheelFairDark'], 0.4)
-    blob('fair-ground', mat(c['sand'], 0.8), coll, root, (0.0, 0.1, 0.0), (1.2, 0.7, 0.06), shape=bp.flat_bottom, seg=(48, 12))
-    hub = Vector((0.1, 0.25, 1.15))
-    r = 0.78
-    for sy in (-1, 1):
-        rod(f'fair-stand-a-{sy}', (hub.x - 0.5, hub.y + 0.2 * sy, 0.0), (hub.x, hub.y + 0.08 * sy, hub.z), 0.04, dark, coll, root, seg=10)
-        rod(f'fair-stand-b-{sy}', (hub.x + 0.5, hub.y + 0.2 * sy, 0.0), (hub.x, hub.y + 0.08 * sy, hub.z), 0.04, dark, coll, root, seg=10)
-    torus('fair-rim', r, 0.04, frame, coll, root, hub, (90.0, 0.0, 0.0))
-    torus('fair-rim-in', r * 0.45, 0.03, frame, coll, root, hub + Vector((0.0, -0.01, 0.0)), (90.0, 0.0, 0.0))
-    blob('fair-hub', mat(c['gondola2'], 0.3), coll, root, hub + Vector((0.0, -0.05, 0.0)), (0.09, 0.05, 0.09), seg=(16, 8))
-    cars = [mat(c['gondola1'], 0.4), mat(c['gondola2'], 0.4), mat(c['gondola3'], 0.4)]
-    for k in range(8):
-        a = 2 * math.pi * k / 8 + 0.2
-        p = hub + Vector((math.cos(a) * r, -0.02, math.sin(a) * r))
-        rod(f'fair-spoke-{k}', hub, p, 0.018, frame, coll, root, seg=8)
-        g = p + Vector((0.0, -0.06, -0.14))
-        lathe(f'fair-car-{k}', rounded_profile(0.1, 0.0, 0.16, 0.4), cars[k % 3], coll, root, g, seg=20)
-        rod(f'fair-hang-{k}', p, g + Vector((0.0, 0.0, 0.16)), 0.012, dark, coll, root, seg=6)
-    # A line of little flags from the wheel's top to a pole on the right.
-    pole = Vector((1.05, -0.05, 0.0))
-    rod('fair-pole', pole, pole + Vector((0.0, 0.0, 1.35)), 0.025, mat(c['trim'], 0.4), coll, root, seg=8)
-    top = hub + Vector((0.0, -0.08, r + 0.05))
-    end = pole + Vector((0.0, 0.0, 1.32))
-    flags = [mat(c['flag'], 0.4), mat(c['gondola2'], 0.4), mat(c['gondola3'], 0.4)]
-    rod('fair-flag-line', top, end, 0.008, mat(c['string'], 0.5), coll, root, seg=6)
-    for k in range(5):
-        t = (k + 0.6) / 5.6
-        p = top.lerp(end, t) - Vector((0.0, 0.0, 0.12 * math.sin(math.pi * t)))
-        bp.prism(f'fair-flag-{k}', [(-0.07, 0.0), (0.07, 0.0), (0.0, -0.14)], 0.02, flags[k % 3], coll, root, p, bevel=0.0)
-
-
-DESTINATIONS = {'beach': dest_beach, 'playground': dest_playground, 'fair': dest_fair}
+DESTINATIONS = {'beach': dest_beach, 'playground': dest_playground}
 
 
 def build_dest(did, params, c, sprites, layout):

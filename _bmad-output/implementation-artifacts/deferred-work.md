@@ -146,3 +146,9 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-mua-lan-dep.md`
   summary: Add a vitest that parses `public/assets/lion-dance/lion.glb` JSON and checks every `LION_SPRINGS` bone/src is a node and each `CLIP_MS` (except wake) equals its animation length.
   evidence: The Python rig/clips and the TS runtime can drift silently (a missing spring bone is skipped, busy windows mis-time); today they match (verified by parsing the GLB during review).
+- source_spec: `_bmad-output/implementation-artifacts/spec-tau-wolfoo.md`
+  summary: Let Wolfoo react (a wave or happy frame, or a bounce) when the friends hop off at the playground.
+  evidence: The destination sprite has one frame and `Train.dropoff` ignores its destination; an idea for later, not a defect.
+- source_spec: `_bmad-output/implementation-artifacts/spec-tau-wolfoo.md`
+  summary: Check how the voice says "Wolfoo" in `vo.train.dest.playground` and respell the TTS text if it is wrong.
+  evidence: medium, unverified; a parent listening to the line settles it.

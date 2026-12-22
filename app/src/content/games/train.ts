@@ -10,7 +10,7 @@
 //      into the next empty car (from the engine back) with its own call; the voice says "Bạn mèo lên tàu!" and counts.
 //   4. Once a trip the train rides through a tunnel: the scene dims gently as the hill covers the train, and the
 //      voice says "Ú òa!" as the engine comes out.
-//   5. After FRIENDS_PER_TRIP friends the train arrives at a destination (the beach, a playground, a fair). A tap on
+//   5. After FRIENDS_PER_TRIP friends the train arrives at a destination (the beach or the Wolfoo playground). A tap on
 //      it: the friends hop off one by one and wave; the train toots and sets off with new friends.
 // Taps any time: the engine (a puff and a toot), a car (it wobbles; the voice names its colour), the cow or the
 // bird by the track, the trip's surprise (a level crossing, a bridge with a jumping fish, a hot-air balloon, a
@@ -50,8 +50,8 @@ export function isFriend(id: unknown): id is FriendId {
 export const CAR_COLOURS = ['red', 'yellow', 'blue'] as const;
 export type CarColour = (typeof CAR_COLOURS)[number];
 
-/** Where a trip ends. */
-export const DESTINATION_IDS = ['beach', 'playground', 'fair'] as const;
+/** Where a trip ends: the beach or the Wolfoo playground (2026-12-22: the fair was removed). */
+export const DESTINATION_IDS = ['beach', 'playground'] as const;
 export type DestinationId = (typeof DESTINATION_IDS)[number];
 export function isDestination(id: unknown): id is DestinationId {
   return typeof id === 'string' && (DESTINATION_IDS as readonly string[]).includes(id);
@@ -129,8 +129,7 @@ export interface Destination {
 export const destLine = (id: DestinationId): string => `vo.train.dest.${id}`;
 export const DESTINATIONS: Readonly<Record<DestinationId, Destination>> = {
   beach: { id: 'beach', label: 'Biển', line: destLine('beach') },
-  playground: { id: 'playground', label: 'Sân chơi', line: destLine('playground') },
-  fair: { id: 'fair', label: 'Hội chợ', line: destLine('fair') },
+  playground: { id: 'playground', label: 'Khu vui chơi Wolfoo', line: destLine('playground') },
 };
 
 /** The model's small world constants (games/train/trip.ts). */

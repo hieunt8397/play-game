@@ -484,8 +484,7 @@ export const VOICE_LINES = [
   { id: 'vo.train.car.blue', text: 'Toa xanh dương!' },
   { id: 'vo.train.tunnel', text: 'Ú òa!' },
   { id: 'vo.train.dest.beach', text: 'Đến biển rồi!' },
-  { id: 'vo.train.dest.playground', text: 'Đến sân chơi rồi!' },
-  { id: 'vo.train.dest.fair', text: 'Đến hội chợ rồi!' },
+  { id: 'vo.train.dest.playground', text: 'Đến khu vui chơi Wolfoo rồi!' },
   { id: 'vo.train.parent.1', text: 'Mời bố mẹ | cùng đi tàu nhé!', keywordPauseMs: 300 },
   // Tên lửa lên Mặt Trăng (2026-11-12): the invitation (names Xoài), each part as it is offered (the idle hint and the
   // Speaker prompt while building), each colour as it is picked, "Phóng!" after the countdown (the numbers reuse

@@ -38,8 +38,8 @@ describe('validateTrain (Tàu hỏa chở bạn)', () => {
     expect(validateTrain({ ...l, hits: { ...l.hits, [carHit(1)]: near } }, trainLimits()).some((m) => m.startsWith(`hits "${carHit(0)}" and "${carHit(1)}"`) || m.startsWith(`hits "${carHit(1)}" and "${carHit(0)}"`))).toBe(true);
     const cat = friendHit('cat');
     expect(validateTrain({ ...l, hits: { ...l.hits, [cat]: box(850, 450, 50, 150) } }, trainLimits()).some((m) => m.startsWith(`hit "${cat}": 50 px wide`))).toBe(true);
-    const fair = destHit('fair');
-    expect(validateTrain({ ...l, hits: { ...l.hits, [fair]: box(850, 100, 150, 200) } }, trainLimits()).some((m) => m.startsWith(`hit "${fair}": reaches into the Home/Speaker`))).toBe(true);
+    const playground = destHit('playground');
+    expect(validateTrain({ ...l, hits: { ...l.hits, [playground]: box(850, 100, 150, 200) } }, trainLimits()).some((m) => m.startsWith(`hit "${playground}": reaches into the Home/Speaker`))).toBe(true);
     expect(validateTrain({ ...l, hits: { ...l.hits, [PLATFORM_HIT]: box(800, 520, 220, 90) } }, trainLimits()).some((m) => m.startsWith(`hit "${PLATFORM_HIT}"`) && m.includes('leaves the interactive rect'))).toBe(true);
     // A friend's tap area that reaches the engine.
     const engine = l.hits[ENGINE_HIT]!;
