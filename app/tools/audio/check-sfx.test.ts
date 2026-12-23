@@ -56,6 +56,14 @@ describe('creatureProblems', () => {
   });
 });
 
+describe('the siren exception', () => {
+  it('may peak at -10 dBFS and no higher; every other sound keeps the -18 limit', () => {
+    expect(creatureProblems('sfx.fire-truck.siren', { ...GOOD, peakDb: -10 })).toEqual([]);
+    expect(creatureProblems('sfx.fire-truck.siren', { ...GOOD, peakDb: -9.9 })[0]).toMatch(/peak -9.9 dBFS \(max -10/);
+    expect(creatureProblems('sfx.fire-truck.bell', { ...GOOD, peakDb: -17 })[0]).toMatch(/max -18/);
+  });
+});
+
 describe('creatureIds', () => {
   it('the three dino calls, the touch-talk seagull and cheese (mouse squeak) and the animal-pens calls (Story 7.2) and the band singer frog notes (Story 7.3) and the bedtime Shiba giggle, yawn, snore and sigh (Story 7.4) and the pet-clinic burp and gurgle (Story 8.1) and the garden crunch and slurp (2026-10-30) and every lion-dance sound (2026-11-30: the spec has each pass audio:check) are the catalog creatures', () => {
     expect(creatureIds()).toEqual(['sfx.shell.woof', 'sfx.shell.chirp', 'sfx.ice-cream.sneeze', 'sfx.dino-puzzle.apatosaurus.happy', 'sfx.dino-puzzle.triceratops.happy', 'sfx.dino-puzzle.stegosaurus.happy', 'sfx.touch-talk.seagull', 'sfx.touch-talk.cheese', ...['dog', 'cat', 'rooster', 'cow', 'pig', 'sheep', 'horse'].flatMap((a) => [`sfx.animal-pens.${a}.call`, `sfx.animal-pens.${a}.muffled`]), ...['g4', 'a4', 'c5', 'd5', 'e5'].map((n) => `sfx.band.frog.${n}`), 'sfx.bedtime.giggle', 'sfx.bedtime.yawn', 'sfx.bedtime.snore', 'sfx.bedtime.sigh', 'sfx.pet-clinic.burp', 'sfx.pet-clinic.gurgle', 'sfx.garden.crunch', 'sfx.garden.slurp', ...['drum', 'drum-rim', 'gong', 'cymbals', 'firework', 'sparkle', 'chomp', 'yawn-whoosh'].map((n) => `sfx.lion-dance.${n}`), ...['engine', 'honk', 'tap', 'splash', 'rumble', 'clack'].map((n) => `sfx.digger.${n}`), ...['tap', 'bell', 'siren', 'water', 'rattle', 'sneeze', 'purr', 'fountain'].map((n) => `sfx.fire-truck.${n}`)]);

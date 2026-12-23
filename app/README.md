@@ -42,7 +42,7 @@ Architecture: `../_bmad-output/planning-artifacts/architecture/architecture-be-h
 | `npm run precache:check` | Check `dist/` after a build: every runtime file under `public/` is precached, no file > 8 MiB, no `http(s)://` in the worker/manifest/HTML (see *Offline, install and preview deploy*) |
 | `npm run tokens` | Regenerate `src/core/tokens.generated.ts` from the DESIGN.md YAML front matter |
 | `npm run audio:placeholders` | Re-synthesize the placeholder SFX/music `.m4a` files with ffmpeg (see *Assets and provenance*) |
-| `npm run audio:check` | Story 3.3: measure every creature sound (catalog `creature: true`) with ffmpeg: ≤ 800 ms, nothing below 150 Hz, peak ≤ −18 dBFS, soft fade-in. Not part of `check` |
+| `npm run audio:check` | Story 3.3: measure every creature sound (catalog `creature: true`) with ffmpeg: ≤ 800 ms, nothing below 150 Hz, peak ≤ −18 dBFS (the fire-truck siren ≤ −10), soft fade-in. Not part of `check` |
 | `npm run audio:normalize -- <src> <audioId>` | Master a real SFX/music file into its catalog path (two-pass loudnorm: music −30 LUFS; SFX −20 LUFS with a 50 ms fade-in) |
 | `npm run content:export` | Write the voice lines to `.generated/voice-lines.json` (gitignored) for the TTS tool |
 | `npm run tts [-- --force]` | Render new or changed voice lines to `public/assets/audio/vo/<id>.m4a` + `.hash` (see *Voice lines*) |

@@ -31,7 +31,7 @@ describe('make-fire-truck', () => {
     for (const name of ['tap', 'bell', 'rattle'] as const) expect(SOUNDS[name].fadeCurve).toBe('qua');
     expect(SOUNDS.bell.layers[0]!.expr).toContain('gte(t,0.03)');
     expect(SOUNDS.siren.layers[0]!.expr).toContain('lt(t,0.48)');
-    expect(SOUNDS.siren.layers[0]!.expr).toContain('0.25*sin(2*(');
+    expect(SOUNDS.siren.layers[0]!.expr).toContain('0.45*sin(2*(');
     expect(SOUNDS.sneeze.layers[0]!.expr).toContain('lt(t,0.15)');
     expect(SOUNDS.sneeze.layers[1]!.expr).toContain('gte(t,0.21)');
     expect(SOUNDS.sneeze.layers[1]!.pre).toContain('bandpass=f=3000');

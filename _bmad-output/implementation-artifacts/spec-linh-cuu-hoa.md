@@ -152,3 +152,7 @@ Iteration 0, 2026-12-23, three Codex sol reviewers that did not write the code, 
 
 **Manual checks:**
 - Play one full show in Chrome at 1024×768 and at a phone size; look at a screenshot of every step.
+
+## Changes after the iPad review
+
+- 2026-12-23, the parent: "xe cứu hỏa chạy hơi nhanh, còi ko rõ". This replaces the drive time and siren lines above. The drive takes 9.5 s (6.5 s at full boost, was 6 and 3.5) and the drive home 5.2 s (was 1.6). The siren is higher and brighter, peaks near -10.7 dBFS (was -19, still below the voice) and calls by itself every 0.9 s on the way out; a tap restarts the beat, so two never overlap.

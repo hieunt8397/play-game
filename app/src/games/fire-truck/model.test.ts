@@ -190,10 +190,10 @@ describe('I/O matrix', () => {
 });
 
 describe('show choreography', () => {
-  it('drives for six seconds at cruise, or 3.5 seconds at full boost with no position jump', () => {
+  it('drives for 9.5 seconds at cruise, or 6.5 seconds at full boost with no position jump', () => {
     const normal = stage();
     normal.tap('bell');
-    normal.ctl.update(5999);
+    normal.ctl.update(9499);
     expect(normal.ctl.phase).toBe('drive');
     normal.ctl.update(1);
     expect(normal.ctl.phase).toBe('spray');
@@ -204,7 +204,7 @@ describe('show choreography', () => {
     expect(fast.frame.step).toMatchObject({ boosts: TIME.maxBoosts, elapsedMs: 0 });
     expect(fast.sounds.filter((id) => id === SFX.siren)).toHaveLength(9);
     expect(events(fast, 'tap').at(-1)).toMatchObject({ reaction: 'pull-aside' });
-    fast.ctl.update(3499);
+    fast.ctl.update(6499);
     expect(fast.ctl.phase).toBe('drive');
     fast.ctl.update(1);
     expect(fast.ctl.phase).toBe('spray');
@@ -214,6 +214,35 @@ describe('show choreography', () => {
     midDrive.ctl.update(1700);
     midDrive.tap('truck');
     expect(midDrive.frame.step).toEqual({ phase: 'drive', elapsedMs: 1700, boosts: 1 });
+  });
+
+  it('keeps the siren calling on the way out, one at a time, and stops it on arrival', () => {
+    const s = stage();
+    const sirens = () => s.sounds.filter((id) => id === SFX.siren).length;
+    s.tap('bell');
+    s.ctl.update(TIME.sirenFromMs - 1);
+    expect(sirens()).toBe(0);
+    s.ctl.update(1);
+    expect(sirens()).toBe(1);
+    s.ctl.update(TIME.sirenGapMs - 1);
+    expect(sirens()).toBe(1);
+    s.ctl.update(1);
+    expect(sirens()).toBe(2);
+
+    s.ctl.update(TIME.sirenGapMs / 2);
+    s.tap('truck');
+    expect(sirens()).toBe(3);
+    s.ctl.update(TIME.sirenGapMs - 1);
+    expect(sirens()).toBe(3);
+    s.ctl.update(1);
+    expect(sirens()).toBe(4);
+    expect(TIME.sirenGapMs).toBeGreaterThan(TIME.sirenMaxMs);
+
+    s.ctl.update(TIME.driveMs);
+    expect(s.ctl.phase).toBe('spray');
+    const arrived = sirens();
+    s.ctl.update(TIME.sirenGapMs * 3);
+    expect(sirens()).toBe(arrived);
   });
 
   it('serves six queued shots FIFO alongside a shot in flight; overflow still reacts immediately', () => {

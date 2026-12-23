@@ -23,6 +23,9 @@ export const CREATURE_LIMITS = {
   headBelowPeakDb: 20,
 } as const;
 
+/** Sounds that must carry over the scene, still below the voice (peak ≈ −4 dBFS). The parent could not make out the siren on an iPad (2026-12-23). */
+export const PEAK_EXCEPTIONS: Readonly<Record<string, number>> = { 'sfx.fire-truck.siren': -10 };
+
 /** One 2-pole lowpass falls 12 dB/octave; four make the "below 150 Hz" measure meaningful. */
 export const LOWPASS_STAGES = 4;
 
@@ -62,11 +65,12 @@ export function measureArgs(file: string): { whole: string[]; low: string[]; hea
 /** The problems of one creature sound (empty = gentle), each naming `id`. */
 export function creatureProblems(id: string, m: CreatureMeasure): string[] {
   const L = CREATURE_LIMITS;
+  const peakMax = PEAK_EXCEPTIONS[id] ?? L.peakMaxDb;
   const out: string[] = [];
   if (!Number.isFinite(m.peakDb)) out.push(`${id}: silent or unreadable (peak ${m.peakDb} dBFS)`);
   if (m.durationMs > L.maxMs) out.push(`${id}: ${m.durationMs} ms long (max ${L.maxMs})`);
   if (m.lowDb > L.lowMaxDb) out.push(`${id}: ${m.lowDb} dBFS below ${L.lowpassHz} Hz (max ${L.lowMaxDb})`);
-  if (m.peakDb > L.peakMaxDb) out.push(`${id}: peak ${m.peakDb} dBFS (max ${L.peakMaxDb}, below the voice)`);
+  if (m.peakDb > peakMax) out.push(`${id}: peak ${m.peakDb} dBFS (max ${peakMax}, below the voice)`);
   if (m.headDb > m.peakDb - L.headBelowPeakDb) out.push(`${id}: the first ${L.headMs} ms are ${m.headDb} dBFS, less than ${L.headBelowPeakDb} dB below the peak ${m.peakDb} (fade-in ≥ 50 ms)`);
   return out;
 }

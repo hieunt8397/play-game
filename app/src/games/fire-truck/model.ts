@@ -18,6 +18,7 @@ export const FIRE_TRUCK_TIMING = {
   resetMs: Tokens.Timing.fireTruckResetMs, sleepAfterMs: Tokens.Timing.fireTruckSleepAfterMs,
   idleHintMs: Tokens.Timing.fireTruckIdleHintMs, nameSpacingMs: Tokens.Timing.fireTruckNameSpacingMs,
   nameRepeatMs: Tokens.Timing.fireTruckNameRepeatMs, sirenMaxMs: Tokens.Timing.fireTruckSirenMaxMs,
+  sirenFromMs: Tokens.Timing.fireTruckSirenFromMs, sirenGapMs: Tokens.Timing.fireTruckSirenGapMs,
   lightCycleMs: Tokens.Timing.fireTruckLightCycleMs,
 } as const;
 
@@ -181,6 +182,7 @@ export function createFireTruckController({ audio, view, rng, reduced, resume }:
   let pendingHint: FireTruckVoiceId | undefined;
   let pendingName: FireTruckVoiceId | undefined;
   let nameAfterMs = 0;
+  let sirenAtMs = 0;
   const lastNamed = new Map<FireTruckVoiceId, number>();
 
   const render = (): void => view.render(state, reduced);
@@ -206,6 +208,14 @@ export function createFireTruckController({ audio, view, rng, reduced, resume }:
       audio.say(line);
     } else return;
     nameAfterMs = clockMs + T.nameSpacingMs;
+  }
+
+  /** The truck keeps calling "í o" on its way out; a tap restarts the beat instead of doubling it. */
+  function siren(): void {
+    const { step } = state;
+    if (step.phase !== 'drive' || step.elapsedMs < T.sirenFromMs || clockMs < sirenAtMs) return;
+    sirenAtMs = clockMs + T.sirenGapMs;
+    audio.sfx(SFX.siren);
   }
 
   function name(line: FireTruckVoiceId): void {
@@ -291,6 +301,7 @@ export function createFireTruckController({ audio, view, rng, reduced, resume }:
     } else if (step.phase === 'drive' && target.kind === 'truck') {
       reaction = 'pull-aside';
       sound = SFX.siren;
+      sirenAtMs = clockMs + T.sirenGapMs;
     } else if (step.phase === 'spray') {
       takeShot = flamesLeft(state.flames) > 0 && step.shots.filter((shot) => shot.launchAtMs > step.elapsedMs).length < T.queuedShots;
       reaction = target.kind === 'ladder' && !reduced ? 'wiggle' : takeShot ? 'bounce' : 'sprinkle';
@@ -445,6 +456,7 @@ export function createFireTruckController({ audio, view, rng, reduced, resume }:
         const stillWaiting = waitingTarget();
         if (stillWaiting) hint(stillWaiting);
       }
+      siren();
       speak();
     }
     render();

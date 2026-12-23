@@ -3,9 +3,9 @@
 // synthesised file; `node tools/audio/make-fire-truck.ts` writes only these. Output: mono AAC 44.1 kHz 64 kb/s
 // `.m4a` at public/<AUDIO_CATALOG[id].path> (`sfx.fire-truck.<name>`).
 //
-// Each ≤ 0.8 s, a 50 ms fade-in, a fade-out, two 150 Hz highpasses, peak ≈ −19 dBFS; every id is
+// Each ≤ 0.8 s, a 50 ms fade-in, a fade-out, two 150 Hz highpasses, peak ≈ −19 dBFS (the siren ≈ −10.5); every id is
 // catalog `creature: true`, so `npm run audio:check` measures each one. Calm and round: a soft pop, a small bell,
-// a slow two-tone toy siren, a squirt, a ladder rattle, a cartoon sneeze, a cat purr and a sparkling spray.
+// a clear two-tone toy siren (louder than the rest: the parent, 2026-12-23, could not make it out), a squirt, a ladder rattle, a cartoon sneeze, a cat purr and a sparkling spray.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -18,7 +18,7 @@ const ENCODE = ['-ac', '1', '-ar', '44100', '-c:a', 'aac', '-b:a', '64k'];
 const NOISE = '(if(eq(n,0),st(0,123456)*0,0)+2*random(0)-1)';
 const ping = (hz: number, start: number, decay: number, amp: number): string =>
   `${amp}*gte(t,${start})*pow(min(1,(t-${start})/0.01),2)*exp(-${decay}*(t-${start}))*sin(2*PI*${hz}*(t-${start}))`;
-const SIREN_PHASE = '2*PI*if(lt(t,0.32),520*t,if(lt(t,0.48),166.4+520*(t-0.32)-406.25*pow(t-0.32,2),239.2+390*(t-0.48)))';
+const SIREN_PHASE = '2*PI*if(lt(t,0.32),780*t,if(lt(t,0.48),249.6+780*(t-0.32)-609.375*pow(t-0.32,2),358.8+585*(t-0.48)))';
 const SNEEZE_PHASE = '2*PI*(450*t+1000*t*t)';
 
 export const FIRE_TRUCK_SOUNDS = ['tap', 'bell', 'siren', 'water', 'rattle', 'sneeze', 'purr', 'fountain'] as const;
@@ -33,8 +33,8 @@ export const SOUNDS: Readonly<Record<FireTruckSoundName, LionSound>> = {
     layers: [{ expr: `${ping(880, 0.03, 4, 0.11)}+${ping(1320, 0.03, 6, 0.025)}+${ping(1760, 0.03, 9, 0.014)}` }],
   },
   siren: {
-    seconds: 0.8, fadeOut: 0.12, gainDb: -2,
-    layers: [{ expr: `0.1*(sin(${SIREN_PHASE})+0.25*sin(2*(${SIREN_PHASE}))+0.1*sin(3*(${SIREN_PHASE})))` }],
+    seconds: 0.8, fadeOut: 0.12, gainDb: 4.5,
+    layers: [{ expr: `0.1*(sin(${SIREN_PHASE})+0.45*sin(2*(${SIREN_PHASE}))+0.25*sin(3*(${SIREN_PHASE})))` }],
   },
   water: {
     seconds: 0.5, fadeOut: 0.18, gainDb: -2.1,
