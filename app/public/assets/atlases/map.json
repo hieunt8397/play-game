@@ -5,15 +5,15 @@
       "format": "RGBA8888",
       "size": {
         "w": 2048,
-        "h": 2048
+        "h": 2047
       },
       "scale": 1,
       "frames": [
         {
           "filename": "ambient/cloud/00",
           "frame": {
-            "x": 1670,
-            "y": 1270,
+            "x": 1439,
+            "y": 1563,
             "w": 171,
             "h": 88
           },
@@ -37,8 +37,8 @@
         {
           "filename": "ambient/wave/00",
           "frame": {
-            "x": 1375,
-            "y": 674,
+            "x": 1977,
+            "y": 899,
             "w": 64,
             "h": 18
           },
@@ -62,8 +62,8 @@
         {
           "filename": "crossing-far/down/00",
           "frame": {
-            "x": 1253,
-            "y": 784,
+            "x": 1541,
+            "y": 1833,
             "w": 48,
             "h": 119
           },
@@ -87,8 +87,8 @@
         {
           "filename": "crossing-far/up/00",
           "frame": {
-            "x": 318,
-            "y": 1824,
+            "x": 1980,
+            "y": 515,
             "w": 66,
             "h": 83
           },
@@ -112,8 +112,8 @@
         {
           "filename": "crossing-near/down/00",
           "frame": {
-            "x": 1305,
-            "y": 956,
+            "x": 284,
+            "y": 1575,
             "w": 56,
             "h": 153
           },
@@ -135,35 +135,10 @@
           }
         },
         {
-          "filename": "crossing-near/up/00",
-          "frame": {
-            "x": 1791,
-            "y": 1634,
-            "w": 80,
-            "h": 137
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 30,
-            "y": 996,
-            "w": 80,
-            "h": 137
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "decoration/alpaca/00",
           "frame": {
-            "x": 646,
-            "y": 751,
+            "x": 1904,
+            "y": 1522,
             "w": 141,
             "h": 149
           },
@@ -187,8 +162,8 @@
         {
           "filename": "decoration/ambulance/00",
           "frame": {
-            "x": 1018,
-            "y": 1837,
+            "x": 1433,
+            "y": 1655,
             "w": 158,
             "h": 174
           },
@@ -212,8 +187,8 @@
         {
           "filename": "decoration/barrier/00",
           "frame": {
-            "x": 165,
-            "y": 1881,
+            "x": 1748,
+            "y": 1700,
             "w": 149,
             "h": 162
           },
@@ -235,60 +210,10 @@
           }
         },
         {
-          "filename": "decoration/boat/00",
-          "frame": {
-            "x": 1884,
-            "y": 1331,
-            "w": 161,
-            "h": 157
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 692,
-            "y": 684,
-            "w": 161,
-            "h": 157
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "decoration/butterfly-fish/00",
-          "frame": {
-            "x": 1581,
-            "y": 1874,
-            "w": 124,
-            "h": 160
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 709,
-            "y": 665,
-            "w": 124,
-            "h": 160
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "decoration/cheese/00",
           "frame": {
-            "x": 590,
-            "y": 1593,
+            "x": 1196,
+            "y": 1659,
             "w": 174,
             "h": 170
           },
@@ -312,8 +237,8 @@
         {
           "filename": "decoration/coconut/00",
           "frame": {
-            "x": 683,
-            "y": 1841,
+            "x": 1435,
+            "y": 1209,
             "w": 169,
             "h": 195
           },
@@ -335,60 +260,10 @@
           }
         },
         {
-          "filename": "decoration/cone/00",
-          "frame": {
-            "x": 2,
-            "y": 1881,
-            "w": 159,
-            "h": 162
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 1460,
-            "y": 965,
-            "w": 159,
-            "h": 162
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "decoration/dino-egg/00",
-          "frame": {
-            "x": 856,
-            "y": 1841,
-            "w": 158,
-            "h": 194
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 312,
-            "y": 299,
-            "w": 158,
-            "h": 194
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "decoration/fire-truck/00",
           "frame": {
-            "x": 1180,
-            "y": 1819,
+            "x": 1196,
+            "y": 1483,
             "w": 159,
             "h": 172
           },
@@ -412,8 +287,8 @@
         {
           "filename": "decoration/giant-cone/00",
           "frame": {
-            "x": 1930,
-            "y": 252,
+            "x": 636,
+            "y": 1408,
             "w": 114,
             "h": 146
           },
@@ -435,35 +310,10 @@
           }
         },
         {
-          "filename": "decoration/koi/00",
-          "frame": {
-            "x": 1456,
-            "y": 1874,
-            "w": 121,
-            "h": 161
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 712,
-            "y": 664,
-            "w": 121,
-            "h": 161
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "decoration/lamp-post/00",
           "frame": {
-            "x": 1298,
-            "y": 1113,
+            "x": 1977,
+            "y": 685,
             "w": 69,
             "h": 147
           },
@@ -485,110 +335,10 @@
           }
         },
         {
-          "filename": "decoration/mushroom/00",
-          "frame": {
-            "x": 1370,
-            "y": 1492,
-            "w": 133,
-            "h": 147
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 1312,
-            "y": 611,
-            "w": 133,
-            "h": 147
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "decoration/parasaurolophus/00",
-          "frame": {
-            "x": 2,
-            "y": 1476,
-            "w": 191,
-            "h": 193
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 314,
-            "y": 324,
-            "w": 191,
-            "h": 193
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "decoration/parasol/00",
-          "frame": {
-            "x": 1911,
-            "y": 402,
-            "w": 135,
-            "h": 147
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 447,
-            "y": 965,
-            "w": 135,
-            "h": 147
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "decoration/pineapple/00",
-          "frame": {
-            "x": 768,
-            "y": 1644,
-            "w": 124,
-            "h": 193
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 320,
-            "y": 285,
-            "w": 124,
-            "h": 193
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "decoration/pizza-box/00",
           "frame": {
-            "x": 1887,
-            "y": 824,
+            "x": 1196,
+            "y": 1306,
             "w": 159,
             "h": 173
           },
@@ -610,60 +360,10 @@
           }
         },
         {
-          "filename": "decoration/pizza-pie/00",
-          "frame": {
-            "x": 391,
-            "y": 1684,
-            "w": 172,
-            "h": 153
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 956,
-            "y": 973,
-            "w": 172,
-            "h": 153
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "decoration/puffer/00",
-          "frame": {
-            "x": 1289,
-            "y": 1643,
-            "w": 163,
-            "h": 170
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 684,
-            "y": 666,
-            "w": 163,
-            "h": 170
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "decoration/pumpkin/00",
           "frame": {
-            "x": 1841,
-            "y": 1492,
+            "x": 1595,
+            "y": 1786,
             "w": 148,
             "h": 138
           },
@@ -685,35 +385,10 @@
           }
         },
         {
-          "filename": "decoration/race-car/00",
-          "frame": {
-            "x": 1884,
-            "y": 1001,
-            "w": 162,
-            "h": 164
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 1461,
-            "y": 968,
-            "w": 162,
-            "h": 164
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "decoration/street-lamp/00",
           "frame": {
-            "x": 1309,
-            "y": 746,
+            "x": 285,
+            "y": 1420,
             "w": 59,
             "h": 151
           },
@@ -735,35 +410,10 @@
           }
         },
         {
-          "filename": "decoration/sundae/00",
-          "frame": {
-            "x": 1709,
-            "y": 1874,
-            "w": 92,
-            "h": 146
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 469,
-            "y": 948,
-            "w": 92,
-            "h": 146
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "decoration/taxi/00",
           "frame": {
-            "x": 1670,
-            "y": 1362,
+            "x": 1435,
+            "y": 1408,
             "w": 167,
             "h": 151
           },
@@ -785,35 +435,10 @@
           }
         },
         {
-          "filename": "decoration/tomato/00",
-          "frame": {
-            "x": 1119,
-            "y": 1643,
-            "w": 166,
-            "h": 172
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 961,
-            "y": 937,
-            "w": 166,
-            "h": 172
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "decoration/traffic-light/00",
           "frame": {
-            "x": 301,
-            "y": 234,
+            "x": 1505,
+            "y": 1044,
             "w": 100,
             "h": 161
           },
@@ -837,18 +462,18 @@
         {
           "filename": "digger/idle/00",
           "frame": {
-            "x": 1079,
-            "y": 277,
-            "w": 255,
-            "h": 165
+            "x": 2,
+            "y": 211,
+            "w": 403,
+            "h": 214
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 635,
-            "y": 1269,
-            "w": 255,
-            "h": 165
+            "x": 525,
+            "y": 1242,
+            "w": 403,
+            "h": 214
           },
           "sourceSize": {
             "w": 2048,
@@ -862,18 +487,18 @@
         {
           "filename": "digger/idle/01",
           "frame": {
-            "x": 1658,
-            "y": 93,
-            "w": 268,
-            "h": 165
+            "x": 821,
+            "y": 2,
+            "w": 401,
+            "h": 215
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 635,
-            "y": 1269,
-            "w": 268,
-            "h": 165
+            "x": 527,
+            "y": 1242,
+            "w": 401,
+            "h": 215
           },
           "sourceSize": {
             "w": 2048,
@@ -887,18 +512,18 @@
         {
           "filename": "digger/idle/02",
           "frame": {
-            "x": 1378,
-            "y": 2,
-            "w": 276,
-            "h": 172
+            "x": 1630,
+            "y": 207,
+            "w": 397,
+            "h": 214
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 635,
-            "y": 1269,
-            "w": 276,
-            "h": 172
+            "x": 531,
+            "y": 1242,
+            "w": 397,
+            "h": 214
           },
           "sourceSize": {
             "w": 2048,
@@ -912,18 +537,18 @@
         {
           "filename": "digger/idle/03",
           "frame": {
-            "x": 1648,
-            "y": 262,
-            "w": 259,
-            "h": 170
+            "x": 1222,
+            "y": 421,
+            "w": 396,
+            "h": 209
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 635,
-            "y": 1269,
-            "w": 259,
-            "h": 170
+            "x": 532,
+            "y": 1243,
+            "w": 396,
+            "h": 209
           },
           "sourceSize": {
             "w": 2048,
@@ -937,18 +562,18 @@
         {
           "filename": "digger/idle/04",
           "frame": {
-            "x": 1375,
-            "y": 337,
-            "w": 255,
-            "h": 165
+            "x": 2,
+            "y": 429,
+            "w": 395,
+            "h": 208
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 635,
-            "y": 1269,
-            "w": 255,
-            "h": 165
+            "x": 533,
+            "y": 1244,
+            "w": 395,
+            "h": 208
           },
           "sourceSize": {
             "w": 2048,
@@ -962,18 +587,18 @@
         {
           "filename": "digger/idle/05",
           "frame": {
-            "x": 795,
-            "y": 428,
-            "w": 254,
-            "h": 161
+            "x": 809,
+            "y": 425,
+            "w": 395,
+            "h": 205
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 636,
-            "y": 1273,
-            "w": 254,
-            "h": 161
+            "x": 533,
+            "y": 1247,
+            "w": 395,
+            "h": 205
           },
           "sourceSize": {
             "w": 2048,
@@ -987,18 +612,18 @@
         {
           "filename": "digger/idle/06",
           "frame": {
-            "x": 1628,
-            "y": 942,
-            "w": 252,
-            "h": 160
+            "x": 1226,
+            "y": 216,
+            "w": 397,
+            "h": 201
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 638,
-            "y": 1274,
-            "w": 252,
-            "h": 160
+            "x": 531,
+            "y": 1251,
+            "w": 397,
+            "h": 201
           },
           "sourceSize": {
             "w": 2048,
@@ -1012,18 +637,18 @@
         {
           "filename": "digger/idle/07",
           "frame": {
-            "x": 1375,
-            "y": 698,
-            "w": 252,
-            "h": 169
+            "x": 821,
+            "y": 221,
+            "w": 397,
+            "h": 200
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 638,
-            "y": 1265,
-            "w": 252,
-            "h": 169
+            "x": 531,
+            "y": 1252,
+            "w": 397,
+            "h": 200
           },
           "sourceSize": {
             "w": 2048,
@@ -1037,18 +662,18 @@
         {
           "filename": "digger/idle/08",
           "frame": {
-            "x": 1631,
-            "y": 769,
-            "w": 252,
-            "h": 169
+            "x": 1630,
+            "y": 2,
+            "w": 398,
+            "h": 201
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 638,
-            "y": 1265,
-            "w": 252,
-            "h": 169
+            "x": 531,
+            "y": 1251,
+            "w": 398,
+            "h": 201
           },
           "sourceSize": {
             "w": 2048,
@@ -1062,18 +687,18 @@
         {
           "filename": "digger/idle/09",
           "frame": {
-            "x": 1628,
-            "y": 1106,
-            "w": 252,
-            "h": 160
+            "x": 2,
+            "y": 2,
+            "w": 408,
+            "h": 205
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 638,
-            "y": 1274,
-            "w": 252,
-            "h": 160
+            "x": 533,
+            "y": 1247,
+            "w": 408,
+            "h": 205
           },
           "sourceSize": {
             "w": 2048,
@@ -1087,18 +712,18 @@
         {
           "filename": "digger/idle/10",
           "frame": {
-            "x": 1632,
-            "y": 604,
-            "w": 253,
-            "h": 161
+            "x": 409,
+            "y": 234,
+            "w": 396,
+            "h": 209
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 637,
-            "y": 1273,
-            "w": 253,
-            "h": 161
+            "x": 532,
+            "y": 1243,
+            "w": 396,
+            "h": 209
           },
           "sourceSize": {
             "w": 2048,
@@ -1112,18 +737,18 @@
         {
           "filename": "digger/idle/11",
           "frame": {
-            "x": 1634,
-            "y": 436,
-            "w": 255,
-            "h": 164
+            "x": 1226,
+            "y": 2,
+            "w": 400,
+            "h": 210
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 635,
-            "y": 1270,
-            "w": 255,
-            "h": 164
+            "x": 528,
+            "y": 1242,
+            "w": 400,
+            "h": 210
           },
           "sourceSize": {
             "w": 2048,
@@ -1137,8 +762,8 @@
         {
           "filename": "dino-puzzle/idle/00",
           "frame": {
-            "x": 409,
-            "y": 2,
+            "x": 401,
+            "y": 447,
             "w": 385,
             "h": 231
           },
@@ -1162,18 +787,18 @@
         {
           "filename": "fire-truck/idle/00",
           "frame": {
-            "x": 1372,
-            "y": 871,
-            "w": 252,
-            "h": 165
+            "x": 1148,
+            "y": 634,
+            "w": 354,
+            "h": 240
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1019,
-            "y": 1284,
-            "w": 252,
-            "h": 165
+            "x": 903,
+            "y": 1221,
+            "w": 354,
+            "h": 240
           },
           "sourceSize": {
             "w": 2048,
@@ -1187,18 +812,18 @@
         {
           "filename": "fire-truck/idle/01",
           "frame": {
-            "x": 1372,
-            "y": 1040,
-            "w": 252,
-            "h": 165
+            "x": 1620,
+            "y": 672,
+            "w": 353,
+            "h": 241
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1019,
-            "y": 1284,
-            "w": 252,
-            "h": 165
+            "x": 903,
+            "y": 1220,
+            "w": 353,
+            "h": 241
           },
           "sourceSize": {
             "w": 2048,
@@ -1212,18 +837,18 @@
         {
           "filename": "fire-truck/idle/02",
           "frame": {
-            "x": 1375,
-            "y": 506,
-            "w": 253,
-            "h": 164
+            "x": 398,
+            "y": 682,
+            "w": 354,
+            "h": 242
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1019,
-            "y": 1283,
-            "w": 253,
-            "h": 164
+            "x": 903,
+            "y": 1219,
+            "w": 354,
+            "h": 242
           },
           "sourceSize": {
             "w": 2048,
@@ -1237,18 +862,18 @@
         {
           "filename": "fire-truck/idle/03",
           "frame": {
-            "x": 1053,
-            "y": 446,
-            "w": 253,
-            "h": 165
+            "x": 1622,
+            "y": 425,
+            "w": 354,
+            "h": 243
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1019,
-            "y": 1281,
-            "w": 253,
-            "h": 165
+            "x": 902,
+            "y": 1218,
+            "w": 354,
+            "h": 243
           },
           "sourceSize": {
             "w": 2048,
@@ -1262,18 +887,18 @@
         {
           "filename": "fire-truck/idle/04",
           "frame": {
-            "x": 795,
-            "y": 593,
-            "w": 253,
-            "h": 165
+            "x": 2,
+            "y": 641,
+            "w": 355,
+            "h": 243
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1019,
-            "y": 1281,
-            "w": 253,
-            "h": 165
+            "x": 902,
+            "y": 1218,
+            "w": 355,
+            "h": 243
           },
           "sourceSize": {
             "w": 2048,
@@ -1287,18 +912,18 @@
         {
           "filename": "fire-truck/idle/05",
           "frame": {
-            "x": 1052,
-            "y": 615,
-            "w": 253,
-            "h": 165
+            "x": 790,
+            "y": 634,
+            "w": 354,
+            "h": 243
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1019,
-            "y": 1281,
-            "w": 253,
-            "h": 165
+            "x": 902,
+            "y": 1218,
+            "w": 354,
+            "h": 243
           },
           "sourceSize": {
             "w": 2048,
@@ -1312,18 +937,18 @@
         {
           "filename": "fire-truck/idle/06",
           "frame": {
-            "x": 1375,
-            "y": 506,
-            "w": 253,
-            "h": 164
+            "x": 2,
+            "y": 888,
+            "w": 354,
+            "h": 242
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1019,
-            "y": 1283,
-            "w": 253,
-            "h": 164
+            "x": 903,
+            "y": 1219,
+            "w": 354,
+            "h": 242
           },
           "sourceSize": {
             "w": 2048,
@@ -1337,118 +962,18 @@
         {
           "filename": "fire-truck/idle/07",
           "frame": {
-            "x": 1372,
-            "y": 1040,
-            "w": 252,
-            "h": 165
+            "x": 1148,
+            "y": 878,
+            "w": 353,
+            "h": 241
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1019,
-            "y": 1284,
-            "w": 252,
-            "h": 165
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "fishing/idle/00",
-          "frame": {
-            "x": 790,
-            "y": 1076,
-            "w": 218,
-            "h": 193
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 667,
-            "y": 420,
-            "w": 218,
-            "h": 193
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "fountain/spray/00",
-          "frame": {
-            "x": 785,
-            "y": 1273,
-            "w": 190,
-            "h": 159
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 722,
-            "y": 939,
-            "w": 190,
-            "h": 159
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "fountain/spray/01",
-          "frame": {
-            "x": 396,
-            "y": 1521,
-            "w": 190,
-            "h": 159
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 722,
-            "y": 939,
-            "w": 190,
-            "h": 159
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "fountain/spray/02",
-          "frame": {
-            "x": 197,
-            "y": 1571,
-            "w": 190,
-            "h": 159
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 722,
-            "y": 939,
-            "w": 190,
-            "h": 159
+            "x": 903,
+            "y": 1220,
+            "w": 353,
+            "h": 241
           },
           "sourceSize": {
             "w": 2048,
@@ -1462,8 +987,8 @@
         {
           "filename": "home/idle/00",
           "frame": {
-            "x": 405,
-            "y": 524,
+            "x": 754,
+            "y": 1418,
             "w": 237,
             "h": 286
           },
@@ -1487,7 +1012,7 @@
         {
           "filename": "ice-cream/idle/00",
           "frame": {
-            "x": 2,
+            "x": 414,
             "y": 2,
             "w": 403,
             "h": 228
@@ -1512,8 +1037,8 @@
         {
           "filename": "icon/dino-puzzle/00",
           "frame": {
-            "x": 1658,
-            "y": 2,
+            "x": 755,
+            "y": 1168,
             "w": 275,
             "h": 87
           },
@@ -1537,8 +1062,8 @@
         {
           "filename": "icon/fishing/00",
           "frame": {
-            "x": 2,
-            "y": 681,
+            "x": 360,
+            "y": 928,
             "w": 282,
             "h": 208
           },
@@ -1562,8 +1087,8 @@
         {
           "filename": "icon/ice-cream/00",
           "frame": {
-            "x": 798,
-            "y": 2,
+            "x": 1609,
+            "y": 1181,
             "w": 293,
             "h": 252
           },
@@ -1588,7 +1113,7 @@
           "filename": "icon/pizza/00",
           "frame": {
             "x": 2,
-            "y": 893,
+            "y": 1134,
             "w": 281,
             "h": 159
           },
@@ -1612,8 +1137,8 @@
         {
           "filename": "icon/race/00",
           "frame": {
-            "x": 1095,
-            "y": 2,
+            "x": 353,
+            "y": 1140,
             "w": 279,
             "h": 271
           },
@@ -1637,8 +1162,8 @@
         {
           "filename": "icon/shadow-match/00",
           "frame": {
-            "x": 796,
-            "y": 258,
+            "x": 2,
+            "y": 1297,
             "w": 279,
             "h": 166
           },
@@ -1660,10 +1185,35 @@
           }
         },
         {
+          "filename": "kart/idle/00",
+          "frame": {
+            "x": 1618,
+            "y": 1928,
+            "w": 94,
+            "h": 116
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 840,
+            "y": 801,
+            "w": 94,
+            "h": 116
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
           "filename": "lion-dance/fly-l/00",
           "frame": {
-            "x": 1012,
-            "y": 1270,
+            "x": 1832,
+            "y": 1866,
             "w": 212,
             "h": 161
           },
@@ -1685,85 +1235,10 @@
           }
         },
         {
-          "filename": "lion-dance/fly-l/01",
-          "frame": {
-            "x": 1016,
-            "y": 938,
-            "w": 218,
-            "h": 160
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 1027,
-            "y": 142,
-            "w": 218,
-            "h": 160
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "lion-dance/fly-l/02",
-          "frame": {
-            "x": 1012,
-            "y": 1102,
-            "w": 215,
-            "h": 146
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 1029,
-            "y": 148,
-            "w": 215,
-            "h": 146
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "lion-dance/fly-l/03",
-          "frame": {
-            "x": 1371,
-            "y": 1209,
-            "w": 210,
-            "h": 146
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 1029,
-            "y": 148,
-            "w": 210,
-            "h": 146
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "lion-dance/fly-r/00",
           "frame": {
-            "x": 1026,
-            "y": 784,
+            "x": 2,
+            "y": 1628,
             "w": 223,
             "h": 150
           },
@@ -1787,8 +1262,8 @@
         {
           "filename": "lion-dance/fly-r/01",
           "frame": {
-            "x": 790,
-            "y": 923,
+            "x": 2,
+            "y": 1782,
             "w": 222,
             "h": 149
           },
@@ -1812,8 +1287,8 @@
         {
           "filename": "lion-dance/fly-r/02",
           "frame": {
-            "x": 404,
-            "y": 1083,
+            "x": 2,
+            "y": 1467,
             "w": 231,
             "h": 157
           },
@@ -1837,8 +1312,8 @@
         {
           "filename": "lion-dance/fly-r/03",
           "frame": {
-            "x": 791,
-            "y": 762,
+            "x": 344,
+            "y": 1684,
             "w": 231,
             "h": 157
           },
@@ -1862,8 +1337,8 @@
         {
           "filename": "occ-1/idle/00",
           "frame": {
-            "x": 515,
-            "y": 1841,
+            "x": 586,
+            "y": 1558,
             "w": 164,
             "h": 147
           },
@@ -1887,8 +1362,8 @@
         {
           "filename": "occ-2/idle/00",
           "frame": {
-            "x": 1310,
-            "y": 472,
+            "x": 285,
+            "y": 1316,
             "w": 61,
             "h": 100
           },
@@ -1912,8 +1387,8 @@
         {
           "filename": "occ-3/idle/00",
           "frame": {
-            "x": 318,
-            "y": 1911,
+            "x": 1980,
+            "y": 602,
             "w": 65,
             "h": 79
           },
@@ -1937,8 +1412,8 @@
         {
           "filename": "occ-4/idle/00",
           "frame": {
-            "x": 318,
-            "y": 1734,
+            "x": 1980,
+            "y": 425,
             "w": 66,
             "h": 86
           },
@@ -1962,8 +1437,8 @@
         {
           "filename": "pizza/idle/00",
           "frame": {
-            "x": 404,
-            "y": 814,
+            "x": 350,
+            "y": 1415,
             "w": 232,
             "h": 265
           },
@@ -1985,20 +1460,20 @@
           }
         },
         {
-          "filename": "plane/h0/00",
+          "filename": "plane/h10/00",
           "frame": {
-            "x": 1875,
-            "y": 1634,
-            "w": 133,
-            "h": 122
+            "x": 1918,
+            "y": 921,
+            "w": 128,
+            "h": 119
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1675,
-            "y": 1077,
-            "w": 133,
-            "h": 122
+            "x": 1663,
+            "y": 1075,
+            "w": 128,
+            "h": 119
           },
           "sourceSize": {
             "w": 2048,
@@ -2012,8 +1487,8 @@
         {
           "filename": "plane/h11/00",
           "frame": {
-            "x": 1507,
-            "y": 1608,
+            "x": 1906,
+            "y": 1264,
             "w": 140,
             "h": 139
           },
@@ -2035,35 +1510,10 @@
           }
         },
         {
-          "filename": "plane/h12/00",
-          "frame": {
-            "x": 1651,
-            "y": 1628,
-            "w": 136,
-            "h": 144
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 1665,
-            "y": 1059,
-            "w": 136,
-            "h": 144
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "plane/h13/00",
           "frame": {
-            "x": 1930,
-            "y": 116,
+            "x": 636,
+            "y": 1156,
             "w": 115,
             "h": 132
           },
@@ -2087,8 +1537,8 @@
         {
           "filename": "plane/h2/00",
           "frame": {
-            "x": 1595,
-            "y": 1776,
+            "x": 1918,
+            "y": 1044,
             "w": 128,
             "h": 94
           },
@@ -2112,8 +1562,8 @@
         {
           "filename": "plane/h3/00",
           "frame": {
-            "x": 1228,
-            "y": 1280,
+            "x": 1906,
+            "y": 1407,
             "w": 139,
             "h": 111
           },
@@ -2137,8 +1587,8 @@
         {
           "filename": "plane/h4/00",
           "frame": {
-            "x": 1456,
-            "y": 1751,
+            "x": 995,
+            "y": 1585,
             "w": 135,
             "h": 119
           },
@@ -2162,8 +1612,8 @@
         {
           "filename": "plane/h5/00",
           "frame": {
-            "x": 1219,
-            "y": 1521,
+            "x": 1918,
+            "y": 1142,
             "w": 125,
             "h": 118
           },
@@ -2187,8 +1637,8 @@
         {
           "filename": "plane/h6/00",
           "frame": {
-            "x": 1662,
-            "y": 1517,
+            "x": 1904,
+            "y": 1675,
             "w": 141,
             "h": 107
           },
@@ -2212,8 +1662,8 @@
         {
           "filename": "plane/h7/00",
           "frame": {
-            "x": 1507,
-            "y": 1490,
+            "x": 1748,
+            "y": 1582,
             "w": 151,
             "h": 114
           },
@@ -2237,8 +1687,8 @@
         {
           "filename": "plane/h8/00",
           "frame": {
-            "x": 640,
-            "y": 1259,
+            "x": 1051,
+            "y": 1708,
             "w": 141,
             "h": 122
           },
@@ -2262,8 +1712,8 @@
         {
           "filename": "race/idle/00",
           "frame": {
-            "x": 405,
-            "y": 237,
+            "x": 756,
+            "y": 881,
             "w": 286,
             "h": 283
           },
@@ -2287,8 +1737,8 @@
         {
           "filename": "rocket/idle/00",
           "frame": {
-            "x": 593,
-            "y": 1385,
+            "x": 738,
+            "y": 1840,
             "w": 178,
             "h": 204
           },
@@ -2312,8 +1762,8 @@
         {
           "filename": "rocket/puff-1/00",
           "frame": {
-            "x": 2,
-            "y": 1673,
+            "x": 995,
+            "y": 1834,
             "w": 178,
             "h": 204
           },
@@ -2337,8 +1787,8 @@
         {
           "filename": "rocket/puff-2/00",
           "frame": {
-            "x": 979,
-            "y": 1435,
+            "x": 1177,
+            "y": 1834,
             "w": 178,
             "h": 204
           },
@@ -2362,8 +1812,8 @@
         {
           "filename": "rocket/puff-3/00",
           "frame": {
-            "x": 775,
-            "y": 1436,
+            "x": 1359,
+            "y": 1833,
             "w": 178,
             "h": 204
           },
@@ -2387,8 +1837,8 @@
         {
           "filename": "shadow-match/idle/00",
           "frame": {
-            "x": 1378,
-            "y": 178,
+            "x": 755,
+            "y": 1259,
             "w": 266,
             "h": 155
           },
@@ -2412,8 +1862,8 @@
         {
           "filename": "shiba-beanie/idle/00",
           "frame": {
-            "x": 476,
-            "y": 1447,
+            "x": 1595,
+            "y": 1708,
             "w": 76,
             "h": 62
           },
@@ -2437,8 +1887,8 @@
         {
           "filename": "shiba-beanie/wave/00",
           "frame": {
-            "x": 396,
-            "y": 1447,
+            "x": 1359,
+            "y": 1585,
             "w": 76,
             "h": 66
           },
@@ -2462,8 +1912,8 @@
         {
           "filename": "shiba-beanie/wave/01",
           "frame": {
-            "x": 567,
-            "y": 1767,
+            "x": 1901,
+            "y": 1786,
             "w": 75,
             "h": 60
           },
@@ -2487,8 +1937,8 @@
         {
           "filename": "shiba-beanie/wave/02",
           "frame": {
-            "x": 396,
-            "y": 1447,
+            "x": 1359,
+            "y": 1585,
             "w": 76,
             "h": 66
           },
@@ -2512,8 +1962,8 @@
         {
           "filename": "shiba-beanie/wave/03",
           "frame": {
-            "x": 567,
-            "y": 1767,
+            "x": 1901,
+            "y": 1786,
             "w": 75,
             "h": 60
           },
@@ -2537,8 +1987,8 @@
         {
           "filename": "shiba-cowboy-hat/idle/00",
           "frame": {
-            "x": 1309,
-            "y": 632,
+            "x": 287,
+            "y": 1134,
             "w": 62,
             "h": 55
           },
@@ -2562,8 +2012,8 @@
         {
           "filename": "shiba-cowboy-hat/wave/00",
           "frame": {
-            "x": 646,
-            "y": 1767,
+            "x": 1977,
+            "y": 836,
             "w": 64,
             "h": 59
           },
@@ -2587,8 +2037,8 @@
         {
           "filename": "shiba-cowboy-hat/wave/01",
           "frame": {
-            "x": 1310,
-            "y": 576,
+            "x": 287,
+            "y": 1193,
             "w": 61,
             "h": 52
           },
@@ -2612,8 +2062,8 @@
         {
           "filename": "shiba-cowboy-hat/wave/02",
           "frame": {
-            "x": 646,
-            "y": 1767,
+            "x": 1977,
+            "y": 836,
             "w": 64,
             "h": 59
           },
@@ -2637,8 +2087,8 @@
         {
           "filename": "shiba-cowboy-hat/wave/03",
           "frame": {
-            "x": 1310,
-            "y": 576,
+            "x": 287,
+            "y": 1193,
             "w": 61,
             "h": 52
           },
@@ -2662,8 +2112,8 @@
         {
           "filename": "shiba-crown/idle/00",
           "frame": {
-            "x": 1338,
-            "y": 436,
+            "x": 361,
+            "y": 712,
             "w": 33,
             "h": 32
           },
@@ -2687,8 +2137,8 @@
         {
           "filename": "shiba-crown/wave/00",
           "frame": {
-            "x": 1338,
-            "y": 311,
+            "x": 361,
+            "y": 675,
             "w": 33,
             "h": 33
           },
@@ -2712,8 +2162,8 @@
         {
           "filename": "shiba-crown/wave/01",
           "frame": {
-            "x": 1338,
-            "y": 277,
+            "x": 361,
+            "y": 641,
             "w": 34,
             "h": 30
           },
@@ -2737,8 +2187,8 @@
         {
           "filename": "shiba-crown/wave/02",
           "frame": {
-            "x": 1338,
-            "y": 311,
+            "x": 361,
+            "y": 675,
             "w": 33,
             "h": 33
           },
@@ -2762,8 +2212,8 @@
         {
           "filename": "shiba-crown/wave/03",
           "frame": {
-            "x": 1338,
-            "y": 277,
+            "x": 361,
+            "y": 641,
             "w": 34,
             "h": 30
           },
@@ -2787,8 +2237,8 @@
         {
           "filename": "shiba-flower-shirt/idle/00",
           "frame": {
-            "x": 1231,
-            "y": 1178,
+            "x": 1374,
+            "y": 1759,
             "w": 55,
             "h": 47
           },
@@ -2812,8 +2262,8 @@
         {
           "filename": "shiba-flower-shirt/wave/00",
           "frame": {
-            "x": 1231,
-            "y": 1229,
+            "x": 1125,
+            "y": 1356,
             "w": 55,
             "h": 47
           },
@@ -2837,8 +2287,8 @@
         {
           "filename": "shiba-flower-shirt/wave/01",
           "frame": {
-            "x": 1231,
-            "y": 1126,
+            "x": 1374,
+            "y": 1707,
             "w": 55,
             "h": 48
           },
@@ -2862,8 +2312,8 @@
         {
           "filename": "shiba-flower-shirt/wave/02",
           "frame": {
-            "x": 1231,
-            "y": 1229,
+            "x": 1125,
+            "y": 1356,
             "w": 55,
             "h": 47
           },
@@ -2887,8 +2337,8 @@
         {
           "filename": "shiba-flower-shirt/wave/03",
           "frame": {
-            "x": 1231,
-            "y": 1126,
+            "x": 1374,
+            "y": 1707,
             "w": 55,
             "h": 48
           },
@@ -2912,8 +2362,8 @@
         {
           "filename": "shiba-heart-glasses/idle/00",
           "frame": {
-            "x": 714,
-            "y": 1767,
+            "x": 586,
+            "y": 1463,
             "w": 46,
             "h": 42
           },
@@ -2937,8 +2387,8 @@
         {
           "filename": "shiba-heart-glasses/wave/00",
           "frame": {
-            "x": 434,
-            "y": 1993,
+            "x": 920,
+            "y": 1884,
             "w": 47,
             "h": 44
           },
@@ -2962,8 +2412,8 @@
         {
           "filename": "shiba-heart-glasses/wave/01",
           "frame": {
-            "x": 646,
-            "y": 572,
+            "x": 920,
+            "y": 1932,
             "w": 45,
             "h": 38
           },
@@ -2987,8 +2437,8 @@
         {
           "filename": "shiba-heart-glasses/wave/02",
           "frame": {
-            "x": 434,
-            "y": 1993,
+            "x": 920,
+            "y": 1884,
             "w": 47,
             "h": 44
           },
@@ -3012,8 +2462,8 @@
         {
           "filename": "shiba-heart-glasses/wave/03",
           "frame": {
-            "x": 646,
-            "y": 572,
+            "x": 920,
+            "y": 1932,
             "w": 45,
             "h": 38
           },
@@ -3037,8 +2487,8 @@
         {
           "filename": "shiba-heart-jumper/idle/00",
           "frame": {
-            "x": 1238,
-            "y": 957,
+            "x": 1134,
+            "y": 1582,
             "w": 55,
             "h": 53
           },
@@ -3062,8 +2512,8 @@
         {
           "filename": "shiba-heart-jumper/wave/00",
           "frame": {
-            "x": 1238,
-            "y": 1076,
+            "x": 1134,
+            "y": 1306,
             "w": 56,
             "h": 46
           },
@@ -3087,8 +2537,8 @@
         {
           "filename": "shiba-heart-jumper/wave/01",
           "frame": {
-            "x": 1305,
-            "y": 901,
+            "x": 1435,
+            "y": 1123,
             "w": 63,
             "h": 51
           },
@@ -3112,8 +2562,8 @@
         {
           "filename": "shiba-heart-jumper/wave/02",
           "frame": {
-            "x": 1238,
-            "y": 1076,
+            "x": 1134,
+            "y": 1306,
             "w": 56,
             "h": 46
           },
@@ -3137,8 +2587,8 @@
         {
           "filename": "shiba-heart-jumper/wave/03",
           "frame": {
-            "x": 1305,
-            "y": 901,
+            "x": 1435,
+            "y": 1123,
             "w": 63,
             "h": 51
           },
@@ -3162,8 +2612,8 @@
         {
           "filename": "shiba-party-hat/idle/00",
           "frame": {
-            "x": 1338,
-            "y": 392,
+            "x": 756,
+            "y": 726,
             "w": 28,
             "h": 38
           },
@@ -3187,8 +2637,8 @@
         {
           "filename": "shiba-party-hat/wave/00",
           "frame": {
-            "x": 1585,
-            "y": 1209,
+            "x": 756,
+            "y": 768,
             "w": 28,
             "h": 36
           },
@@ -3212,8 +2662,8 @@
         {
           "filename": "shiba-party-hat/wave/01",
           "frame": {
-            "x": 1338,
-            "y": 348,
+            "x": 756,
+            "y": 682,
             "w": 28,
             "h": 40
           },
@@ -3237,8 +2687,8 @@
         {
           "filename": "shiba-party-hat/wave/02",
           "frame": {
-            "x": 1585,
-            "y": 1209,
+            "x": 756,
+            "y": 768,
             "w": 28,
             "h": 36
           },
@@ -3262,8 +2712,8 @@
         {
           "filename": "shiba-party-hat/wave/03",
           "frame": {
-            "x": 1338,
-            "y": 348,
+            "x": 756,
+            "y": 682,
             "w": 28,
             "h": 40
           },
@@ -3287,8 +2737,8 @@
         {
           "filename": "shiba-raincoat/idle/00",
           "frame": {
-            "x": 1238,
-            "y": 1014,
+            "x": 1125,
+            "y": 1407,
             "w": 54,
             "h": 54
           },
@@ -3312,8 +2762,8 @@
         {
           "filename": "shiba-raincoat/wave/00",
           "frame": {
-            "x": 1161,
-            "y": 1436,
+            "x": 1374,
+            "y": 1659,
             "w": 55,
             "h": 44
           },
@@ -3337,8 +2787,8 @@
         {
           "filename": "shiba-raincoat/wave/01",
           "frame": {
-            "x": 1309,
-            "y": 691,
+            "x": 287,
+            "y": 1261,
             "w": 62,
             "h": 51
           },
@@ -3362,8 +2812,8 @@
         {
           "filename": "shiba-raincoat/wave/02",
           "frame": {
-            "x": 1161,
-            "y": 1436,
+            "x": 1374,
+            "y": 1659,
             "w": 55,
             "h": 44
           },
@@ -3387,8 +2837,8 @@
         {
           "filename": "shiba-raincoat/wave/03",
           "frame": {
-            "x": 1309,
-            "y": 691,
+            "x": 287,
+            "y": 1261,
             "w": 62,
             "h": 51
           },
@@ -3412,8 +2862,8 @@
         {
           "filename": "shiba-round-glasses/idle/00",
           "frame": {
-            "x": 535,
-            "y": 1992,
+            "x": 237,
+            "y": 1467,
             "w": 44,
             "h": 41
           },
@@ -3437,8 +2887,8 @@
         {
           "filename": "shiba-round-glasses/wave/00",
           "frame": {
-            "x": 646,
-            "y": 524,
+            "x": 586,
+            "y": 1509,
             "w": 45,
             "h": 44
           },
@@ -3462,8 +2912,8 @@
         {
           "filename": "shiba-round-glasses/wave/01",
           "frame": {
-            "x": 593,
-            "y": 1244,
+            "x": 237,
+            "y": 1556,
             "w": 43,
             "h": 37
           },
@@ -3487,8 +2937,8 @@
         {
           "filename": "shiba-round-glasses/wave/02",
           "frame": {
-            "x": 646,
-            "y": 524,
+            "x": 586,
+            "y": 1509,
             "w": 45,
             "h": 44
           },
@@ -3512,8 +2962,8 @@
         {
           "filename": "shiba-round-glasses/wave/03",
           "frame": {
-            "x": 593,
-            "y": 1244,
+            "x": 237,
+            "y": 1556,
             "w": 43,
             "h": 37
           },
@@ -3537,8 +2987,8 @@
         {
           "filename": "shiba-star-glasses/idle/00",
           "frame": {
-            "x": 485,
-            "y": 1993,
+            "x": 586,
+            "y": 1415,
             "w": 46,
             "h": 44
           },
@@ -3562,8 +3012,8 @@
         {
           "filename": "shiba-star-glasses/wave/00",
           "frame": {
-            "x": 1253,
-            "y": 907,
+            "x": 920,
+            "y": 1834,
             "w": 48,
             "h": 46
           },
@@ -3587,8 +3037,8 @@
         {
           "filename": "shiba-star-glasses/wave/01",
           "frame": {
-            "x": 583,
-            "y": 1992,
+            "x": 237,
+            "y": 1512,
             "w": 44,
             "h": 40
           },
@@ -3612,8 +3062,8 @@
         {
           "filename": "shiba-star-glasses/wave/02",
           "frame": {
-            "x": 1253,
-            "y": 907,
+            "x": 920,
+            "y": 1834,
             "w": 48,
             "h": 46
           },
@@ -3637,8 +3087,8 @@
         {
           "filename": "shiba-star-glasses/wave/03",
           "frame": {
-            "x": 583,
-            "y": 1992,
+            "x": 237,
+            "y": 1512,
             "w": 44,
             "h": 40
           },
@@ -3662,8 +3112,8 @@
         {
           "filename": "shiba-striped-tee/idle/00",
           "frame": {
-            "x": 318,
-            "y": 1994,
+            "x": 1980,
+            "y": 1786,
             "w": 54,
             "h": 47
           },
@@ -3687,8 +3137,8 @@
         {
           "filename": "shiba-striped-tee/wave/00",
           "frame": {
-            "x": 376,
-            "y": 1994,
+            "x": 1134,
+            "y": 1659,
             "w": 54,
             "h": 45
           },
@@ -3712,8 +3162,8 @@
         {
           "filename": "shiba-striped-tee/wave/01",
           "frame": {
-            "x": 1161,
-            "y": 1484,
+            "x": 1675,
+            "y": 1708,
             "w": 54,
             "h": 48
           },
@@ -3737,8 +3187,8 @@
         {
           "filename": "shiba-striped-tee/wave/02",
           "frame": {
-            "x": 376,
-            "y": 1994,
+            "x": 1134,
+            "y": 1659,
             "w": 54,
             "h": 45
           },
@@ -3762,8 +3212,8 @@
         {
           "filename": "shiba-striped-tee/wave/03",
           "frame": {
-            "x": 1161,
-            "y": 1484,
+            "x": 1675,
+            "y": 1708,
             "w": 54,
             "h": 48
           },
@@ -3785,20 +3235,20 @@
           }
         },
         {
-          "filename": "shiba/idle/00",
+          "filename": "shiba/wave/01",
           "frame": {
-            "x": 1804,
-            "y": 1775,
-            "w": 79,
-            "h": 95
+            "x": 1716,
+            "y": 1956,
+            "w": 88,
+            "h": 88
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 507,
-            "y": 774,
-            "w": 79,
-            "h": 95
+            "x": 505,
+            "y": 772,
+            "w": 88,
+            "h": 88
           },
           "sourceSize": {
             "w": 2048,
@@ -3810,45 +3260,20 @@
           }
         },
         {
-          "filename": "shiba/wave/00",
+          "filename": "shiba/wave/03",
           "frame": {
-            "x": 1805,
-            "y": 1874,
-            "w": 77,
-            "h": 80
+            "x": 1716,
+            "y": 1956,
+            "w": 88,
+            "h": 88
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 509,
-            "y": 778,
-            "w": 77,
-            "h": 80
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "shiba/wave/02",
-          "frame": {
-            "x": 1805,
-            "y": 1874,
-            "w": 77,
-            "h": 80
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 509,
-            "y": 778,
-            "w": 77,
-            "h": 80
+            "x": 505,
+            "y": 772,
+            "w": 88,
+            "h": 88
           },
           "sourceSize": {
             "w": 2048,
@@ -3862,8 +3287,8 @@
         {
           "filename": "touch-talk/idle/00",
           "frame": {
-            "x": 2,
-            "y": 498,
+            "x": 1146,
+            "y": 1123,
             "w": 285,
             "h": 179
           },
@@ -3887,8 +3312,8 @@
         {
           "filename": "train-car-1/h0/00",
           "frame": {
-            "x": 1371,
-            "y": 1359,
+            "x": 1747,
+            "y": 1866,
             "w": 81,
             "h": 85
           },
@@ -3912,8 +3337,8 @@
         {
           "filename": "train-car-1/h10/00",
           "frame": {
-            "x": 301,
-            "y": 399,
+            "x": 1046,
+            "y": 1033,
             "w": 96,
             "h": 110
           },
@@ -3935,20 +3360,20 @@
           }
         },
         {
-          "filename": "train-car-1/h13/00",
+          "filename": "train-car-1/h12/00",
           "frame": {
-            "x": 199,
-            "y": 1056,
-            "w": 84,
-            "h": 105
+            "x": 1359,
+            "y": 1306,
+            "w": 72,
+            "h": 89
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 798,
-            "y": 1192,
-            "w": 84,
-            "h": 105
+            "x": 802,
+            "y": 1198,
+            "w": 72,
+            "h": 89
           },
           "sourceSize": {
             "w": 2048,
@@ -3962,8 +3387,8 @@
         {
           "filename": "train-car-1/h14/00",
           "frame": {
-            "x": 1343,
-            "y": 1817,
+            "x": 1025,
+            "y": 1375,
             "w": 95,
             "h": 110
           },
@@ -3987,8 +3412,8 @@
         {
           "filename": "train-car-1/h2/00",
           "frame": {
-            "x": 695,
-            "y": 389,
+            "x": 1046,
+            "y": 1147,
             "w": 96,
             "h": 110
           },
@@ -4012,8 +3437,8 @@
         {
           "filename": "train-car-1/h4/00",
           "frame": {
-            "x": 1727,
-            "y": 1776,
+            "x": 995,
+            "y": 1489,
             "w": 73,
             "h": 89
           },
@@ -4037,8 +3462,8 @@
         {
           "filename": "train-car-1/h6/00",
           "frame": {
-            "x": 1343,
-            "y": 1931,
+            "x": 229,
+            "y": 1732,
             "w": 95,
             "h": 110
           },
@@ -4062,33 +3487,8 @@
         {
           "filename": "train-car-1/h8/00",
           "frame": {
-            "x": 1585,
-            "y": 1270,
-            "w": 81,
-            "h": 85
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 796,
-            "y": 1207,
-            "w": 81,
-            "h": 85
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "train-car-2/h0/00",
-          "frame": {
-            "x": 1964,
-            "y": 1775,
+            "x": 228,
+            "y": 1846,
             "w": 81,
             "h": 85
           },
@@ -4112,8 +3512,8 @@
         {
           "filename": "train-car-2/h10/00",
           "frame": {
-            "x": 1937,
-            "y": 2,
+            "x": 646,
+            "y": 928,
             "w": 96,
             "h": 110
           },
@@ -4135,10 +3535,60 @@
           }
         },
         {
+          "filename": "train-car-2/h12/00",
+          "frame": {
+            "x": 1359,
+            "y": 1399,
+            "w": 72,
+            "h": 89
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 802,
+            "y": 1198,
+            "w": 72,
+            "h": 89
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "train-car-2/h14/00",
+          "frame": {
+            "x": 2,
+            "y": 1935,
+            "w": 95,
+            "h": 110
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 791,
+            "y": 1191,
+            "w": 95,
+            "h": 110
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
           "filename": "train-car-2/h2/00",
           "frame": {
-            "x": 695,
-            "y": 506,
+            "x": 646,
+            "y": 1042,
             "w": 96,
             "h": 110
           },
@@ -4162,8 +3612,8 @@
         {
           "filename": "train-car-2/h4/00",
           "frame": {
-            "x": 1887,
-            "y": 1775,
+            "x": 1072,
+            "y": 1489,
             "w": 73,
             "h": 89
           },
@@ -4185,45 +3635,20 @@
           }
         },
         {
-          "filename": "train-car-2/h8/00",
+          "filename": "train-car-2/h6/00",
           "frame": {
-            "x": 1964,
-            "y": 1864,
-            "w": 81,
-            "h": 85
+            "x": 101,
+            "y": 1935,
+            "w": 95,
+            "h": 110
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 796,
-            "y": 1207,
-            "w": 81,
-            "h": 85
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "train-car-3/h0/00",
-          "frame": {
-            "x": 1805,
-            "y": 1961,
-            "w": 81,
-            "h": 85
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 796,
-            "y": 1207,
-            "w": 81,
-            "h": 85
+            "x": 791,
+            "y": 1191,
+            "w": 95,
+            "h": 110
           },
           "sourceSize": {
             "w": 2048,
@@ -4237,8 +3662,8 @@
         {
           "filename": "train-car-3/h10/00",
           "frame": {
-            "x": 287,
-            "y": 923,
+            "x": 636,
+            "y": 1292,
             "w": 96,
             "h": 110
           },
@@ -4260,10 +3685,60 @@
           }
         },
         {
+          "filename": "train-car-3/h12/00",
+          "frame": {
+            "x": 1359,
+            "y": 1492,
+            "w": 72,
+            "h": 89
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 802,
+            "y": 1198,
+            "w": 72,
+            "h": 89
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "train-car-3/h14/00",
+          "frame": {
+            "x": 200,
+            "y": 1935,
+            "w": 95,
+            "h": 110
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 791,
+            "y": 1191,
+            "w": 95,
+            "h": 110
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
           "filename": "train-car-3/h2/00",
           "frame": {
-            "x": 287,
-            "y": 1037,
+            "x": 1025,
+            "y": 1261,
             "w": 96,
             "h": 110
           },
@@ -4287,8 +3762,8 @@
         {
           "filename": "train-car-3/h4/00",
           "frame": {
-            "x": 1887,
-            "y": 1868,
+            "x": 1541,
+            "y": 1956,
             "w": 73,
             "h": 89
           },
@@ -4310,35 +3785,10 @@
           }
         },
         {
-          "filename": "train-car-3/h8/00",
-          "frame": {
-            "x": 1890,
-            "y": 1961,
-            "w": 81,
-            "h": 85
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 796,
-            "y": 1207,
-            "w": 81,
-            "h": 85
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "train-engine/h0/00",
           "frame": {
-            "x": 1889,
-            "y": 698,
+            "x": 893,
+            "y": 1708,
             "w": 154,
             "h": 122
           },
@@ -4362,8 +3812,8 @@
         {
           "filename": "train-engine/h1/00",
           "frame": {
-            "x": 1456,
-            "y": 1359,
+            "x": 579,
+            "y": 1709,
             "w": 161,
             "h": 127
           },
@@ -4385,35 +3835,10 @@
           }
         },
         {
-          "filename": "train-engine/h10/00",
-          "frame": {
-            "x": 978,
-            "y": 1644,
-            "w": 137,
-            "h": 189
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 768,
-            "y": 1138,
-            "w": 137,
-            "h": 189
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "train-engine/h11/00",
           "frame": {
-            "x": 291,
-            "y": 718,
+            "x": 1506,
+            "y": 839,
             "w": 109,
             "h": 201
           },
@@ -4435,35 +3860,10 @@
           }
         },
         {
-          "filename": "train-engine/h12/00",
-          "frame": {
-            "x": 896,
-            "y": 1644,
-            "w": 78,
-            "h": 191
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 797,
-            "y": 1141,
-            "w": 78,
-            "h": 191
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "train-engine/h13/00",
           "frame": {
-            "x": 291,
-            "y": 513,
+            "x": 1506,
+            "y": 634,
             "w": 110,
             "h": 201
           },
@@ -4485,60 +3885,10 @@
           }
         },
         {
-          "filename": "train-engine/h14/00",
-          "frame": {
-            "x": 640,
-            "y": 904,
-            "w": 146,
-            "h": 189
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 762,
-            "y": 1138,
-            "w": 146,
-            "h": 189
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "train-engine/h15/00",
-          "frame": {
-            "x": 1884,
-            "y": 1169,
-            "w": 161,
-            "h": 158
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 756,
-            "y": 1150,
-            "w": 161,
-            "h": 158
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "train-engine/h2/00",
           "frame": {
-            "x": 1893,
-            "y": 553,
+            "x": 1748,
+            "y": 1437,
             "w": 152,
             "h": 141
           },
@@ -4560,35 +3910,10 @@
           }
         },
         {
-          "filename": "train-engine/h3/00",
-          "frame": {
-            "x": 388,
-            "y": 1841,
-            "w": 123,
-            "h": 148
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 770,
-            "y": 1162,
-            "w": 123,
-            "h": 148
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "train-engine/h5/00",
           "frame": {
-            "x": 695,
-            "y": 237,
+            "x": 1046,
+            "y": 881,
             "w": 97,
             "h": 148
           },
@@ -4612,8 +3937,8 @@
         {
           "filename": "train-engine/h6/00",
           "frame": {
-            "x": 184,
-            "y": 1734,
+            "x": 1614,
+            "y": 1563,
             "w": 130,
             "h": 141
           },
@@ -4637,8 +3962,8 @@
         {
           "filename": "train-engine/h7/00",
           "frame": {
-            "x": 646,
-            "y": 620,
+            "x": 744,
+            "y": 1709,
             "w": 145,
             "h": 127
           },
@@ -4662,8 +3987,8 @@
         {
           "filename": "train-engine/h8/00",
           "frame": {
-            "x": 1228,
-            "y": 1395,
+            "x": 1606,
+            "y": 1437,
             "w": 138,
             "h": 122
           },
@@ -4685,35 +4010,10 @@
           }
         },
         {
-          "filename": "train-engine/h9/00",
-          "frame": {
-            "x": 640,
-            "y": 1097,
-            "w": 146,
-            "h": 158
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 762,
-            "y": 1150,
-            "w": 146,
-            "h": 158
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "volcano/idle/00",
           "frame": {
-            "x": 2,
-            "y": 234,
+            "x": 1619,
+            "y": 917,
             "w": 295,
             "h": 260
           },
@@ -4737,8 +4037,8 @@
         {
           "filename": "whale/idle/00",
           "frame": {
-            "x": 2,
-            "y": 1056,
+            "x": 344,
+            "y": 1845,
             "w": 193,
             "h": 199
           },
@@ -4762,83 +4062,8 @@
         {
           "filename": "whale/spout/00",
           "frame": {
-            "x": 199,
-            "y": 1165,
-            "w": 193,
-            "h": 199
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 1809,
-            "y": 1314,
-            "w": 193,
-            "h": 199
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "whale/spout/01",
-          "frame": {
-            "x": 2,
-            "y": 1273,
-            "w": 193,
-            "h": 199
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 1809,
-            "y": 1314,
-            "w": 193,
-            "h": 199
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "whale/spout/02",
-          "frame": {
-            "x": 396,
-            "y": 1244,
-            "w": 193,
-            "h": 199
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 1809,
-            "y": 1314,
-            "w": 193,
-            "h": 199
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
-          "filename": "whale/spout/03",
-          "frame": {
-            "x": 199,
-            "y": 1368,
+            "x": 541,
+            "y": 1845,
             "w": 193,
             "h": 199
           },
@@ -4865,16 +4090,291 @@
       "image": "map-1.png",
       "format": "RGBA8888",
       "size": {
-        "w": 512,
-        "h": 2041
+        "w": 2045,
+        "h": 1358
       },
       "scale": 1,
       "frames": [
         {
+          "filename": "crossing-near/up/00",
+          "frame": {
+            "x": 1075,
+            "y": 363,
+            "w": 80,
+            "h": 137
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 30,
+            "y": 996,
+            "w": 80,
+            "h": 137
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/boat/00",
+          "frame": {
+            "x": 1631,
+            "y": 178,
+            "w": 161,
+            "h": 157
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 692,
+            "y": 684,
+            "w": 161,
+            "h": 157
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/butterfly-fish/00",
+          "frame": {
+            "x": 2,
+            "y": 396,
+            "w": 124,
+            "h": 160
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 709,
+            "y": 665,
+            "w": 124,
+            "h": 160
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/cone/00",
+          "frame": {
+            "x": 1796,
+            "y": 332,
+            "w": 159,
+            "h": 162
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1460,
+            "y": 965,
+            "w": 159,
+            "h": 162
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/dino-egg/00",
+          "frame": {
+            "x": 1076,
+            "y": 165,
+            "w": 158,
+            "h": 194
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 312,
+            "y": 299,
+            "w": 158,
+            "h": 194
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/koi/00",
+          "frame": {
+            "x": 2,
+            "y": 678,
+            "w": 121,
+            "h": 161
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 712,
+            "y": 664,
+            "w": 121,
+            "h": 161
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/mushroom/00",
+          "frame": {
+            "x": 642,
+            "y": 508,
+            "w": 133,
+            "h": 147
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1312,
+            "y": 611,
+            "w": 133,
+            "h": 147
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/parasaurolophus/00",
+          "frame": {
+            "x": 2,
+            "y": 199,
+            "w": 191,
+            "h": 193
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 314,
+            "y": 324,
+            "w": 191,
+            "h": 193
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/parasol/00",
+          "frame": {
+            "x": 421,
+            "y": 355,
+            "w": 135,
+            "h": 147
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 447,
+            "y": 965,
+            "w": 135,
+            "h": 147
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/pineapple/00",
+          "frame": {
+            "x": 419,
+            "y": 625,
+            "w": 124,
+            "h": 193
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 320,
+            "y": 285,
+            "w": 124,
+            "h": 193
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/pizza-pie/00",
+          "frame": {
+            "x": 1464,
+            "y": 2,
+            "w": 172,
+            "h": 153
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 956,
+            "y": 973,
+            "w": 172,
+            "h": 153
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
           "filename": "decoration/popsicle/00",
           "frame": {
             "x": 2,
-            "y": 2,
+            "y": 992,
             "w": 88,
             "h": 146
           },
@@ -4896,20 +4396,295 @@
           }
         },
         {
-          "filename": "kart/idle/00",
+          "filename": "decoration/puffer/00",
           "frame": {
-            "x": 94,
-            "y": 2,
-            "w": 94,
-            "h": 116
+            "x": 1464,
+            "y": 159,
+            "w": 163,
+            "h": 170
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 840,
-            "y": 801,
-            "w": 94,
-            "h": 116
+            "x": 684,
+            "y": 666,
+            "w": 163,
+            "h": 170
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/race-car/00",
+          "frame": {
+            "x": 1810,
+            "y": 2,
+            "w": 162,
+            "h": 164
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1461,
+            "y": 968,
+            "w": 162,
+            "h": 164
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/sundae/00",
+          "frame": {
+            "x": 127,
+            "y": 766,
+            "w": 92,
+            "h": 146
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 469,
+            "y": 948,
+            "w": 92,
+            "h": 146
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "decoration/tomato/00",
+          "frame": {
+            "x": 1640,
+            "y": 2,
+            "w": 166,
+            "h": 172
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 961,
+            "y": 937,
+            "w": 166,
+            "h": 172
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "fishing/idle/00",
+          "frame": {
+            "x": 2,
+            "y": 2,
+            "w": 218,
+            "h": 193
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 667,
+            "y": 420,
+            "w": 218,
+            "h": 193
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "fountain/spray/00",
+          "frame": {
+            "x": 643,
+            "y": 152,
+            "w": 190,
+            "h": 159
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 722,
+            "y": 939,
+            "w": 190,
+            "h": 159
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "fountain/spray/01",
+          "frame": {
+            "x": 1076,
+            "y": 2,
+            "w": 190,
+            "h": 159
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 722,
+            "y": 939,
+            "w": 190,
+            "h": 159
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "fountain/spray/02",
+          "frame": {
+            "x": 1270,
+            "y": 2,
+            "w": 190,
+            "h": 159
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 722,
+            "y": 939,
+            "w": 190,
+            "h": 159
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "lion-dance/fly-l/01",
+          "frame": {
+            "x": 224,
+            "y": 2,
+            "w": 218,
+            "h": 160
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1027,
+            "y": 142,
+            "w": 218,
+            "h": 160
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "lion-dance/fly-l/02",
+          "frame": {
+            "x": 446,
+            "y": 2,
+            "w": 215,
+            "h": 146
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1029,
+            "y": 148,
+            "w": 215,
+            "h": 146
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "lion-dance/fly-l/03",
+          "frame": {
+            "x": 665,
+            "y": 2,
+            "w": 210,
+            "h": 146
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1029,
+            "y": 148,
+            "w": 210,
+            "h": 146
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "plane/h0/00",
+          "frame": {
+            "x": 197,
+            "y": 369,
+            "w": 133,
+            "h": 122
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1675,
+            "y": 1077,
+            "w": 133,
+            "h": 122
           },
           "sourceSize": {
             "w": 2048,
@@ -4924,7 +4699,7 @@
           "filename": "plane/h1/00",
           "frame": {
             "x": 2,
-            "y": 542,
+            "y": 560,
             "w": 123,
             "h": 114
           },
@@ -4946,20 +4721,20 @@
           }
         },
         {
-          "filename": "plane/h10/00",
+          "filename": "plane/h12/00",
           "frame": {
-            "x": 2,
-            "y": 300,
-            "w": 128,
-            "h": 119
+            "x": 784,
+            "y": 367,
+            "w": 136,
+            "h": 144
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 1663,
-            "y": 1075,
-            "w": 128,
-            "h": 119
+            "x": 1665,
+            "y": 1059,
+            "w": 136,
+            "h": 144
           },
           "sourceSize": {
             "w": 2048,
@@ -4973,8 +4748,8 @@
         {
           "filename": "plane/h14/00",
           "frame": {
-            "x": 192,
-            "y": 2,
+            "x": 257,
+            "y": 547,
             "w": 122,
             "h": 115
           },
@@ -4998,8 +4773,8 @@
         {
           "filename": "plane/h15/00",
           "frame": {
-            "x": 94,
-            "y": 122,
+            "x": 419,
+            "y": 506,
             "w": 133,
             "h": 115
           },
@@ -5023,8 +4798,8 @@
         {
           "filename": "plane/h9/00",
           "frame": {
-            "x": 2,
-            "y": 423,
+            "x": 129,
+            "y": 647,
             "w": 122,
             "h": 115
           },
@@ -5046,20 +4821,20 @@
           }
         },
         {
-          "filename": "shiba/wave/01",
+          "filename": "shiba/idle/00",
           "frame": {
-            "x": 422,
-            "y": 1950,
-            "w": 88,
-            "h": 88
+            "x": 560,
+            "y": 355,
+            "w": 79,
+            "h": 95
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 505,
-            "y": 772,
-            "w": 88,
-            "h": 88
+            "x": 507,
+            "y": 774,
+            "w": 79,
+            "h": 95
           },
           "sourceSize": {
             "w": 2048,
@@ -5071,20 +4846,45 @@
           }
         },
         {
-          "filename": "shiba/wave/03",
+          "filename": "shiba/wave/00",
           "frame": {
-            "x": 422,
-            "y": 1950,
-            "w": 88,
-            "h": 88
+            "x": 924,
+            "y": 423,
+            "w": 77,
+            "h": 80
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 505,
-            "y": 772,
-            "w": 88,
-            "h": 88
+            "x": 509,
+            "y": 778,
+            "w": 77,
+            "h": 80
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "shiba/wave/02",
+          "frame": {
+            "x": 924,
+            "y": 423,
+            "w": 77,
+            "h": 80
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 509,
+            "y": 778,
+            "w": 77,
+            "h": 80
           },
           "sourceSize": {
             "w": 2048,
@@ -5098,8 +4898,8 @@
         {
           "filename": "train-car-1/h1/00",
           "frame": {
-            "x": 90,
-            "y": 1738,
+            "x": 547,
+            "y": 649,
             "w": 89,
             "h": 102
           },
@@ -5123,8 +4923,8 @@
         {
           "filename": "train-car-1/h11/00",
           "frame": {
-            "x": 2,
-            "y": 660,
+            "x": 94,
+            "y": 1022,
             "w": 88,
             "h": 105
           },
@@ -5146,20 +4946,20 @@
           }
         },
         {
-          "filename": "train-car-1/h12/00",
+          "filename": "train-car-1/h13/00",
           "frame": {
-            "x": 194,
-            "y": 1950,
-            "w": 72,
-            "h": 89
+            "x": 1959,
+            "y": 339,
+            "w": 84,
+            "h": 105
           },
           "rotated": false,
           "trimmed": true,
           "spriteSourceSize": {
-            "x": 802,
-            "y": 1198,
-            "w": 72,
-            "h": 89
+            "x": 798,
+            "y": 1192,
+            "w": 84,
+            "h": 105
           },
           "sourceSize": {
             "w": 2048,
@@ -5174,7 +4974,7 @@
           "filename": "train-car-1/h15/00",
           "frame": {
             "x": 2,
-            "y": 1859,
+            "y": 843,
             "w": 92,
             "h": 102
           },
@@ -5198,8 +4998,8 @@
         {
           "filename": "train-car-1/h3/00",
           "frame": {
-            "x": 2,
-            "y": 769,
+            "x": 94,
+            "y": 1131,
             "w": 88,
             "h": 105
           },
@@ -5223,8 +5023,8 @@
         {
           "filename": "train-car-1/h5/00",
           "frame": {
-            "x": 2,
-            "y": 1314,
+            "x": 1959,
+            "y": 448,
             "w": 84,
             "h": 105
           },
@@ -5248,8 +5048,8 @@
         {
           "filename": "train-car-1/h7/00",
           "frame": {
-            "x": 98,
-            "y": 1859,
+            "x": 223,
+            "y": 780,
             "w": 92,
             "h": 102
           },
@@ -5273,8 +5073,8 @@
         {
           "filename": "train-car-1/h9/00",
           "frame": {
-            "x": 183,
-            "y": 1738,
+            "x": 547,
+            "y": 755,
             "w": 89,
             "h": 102
           },
@@ -5296,10 +5096,35 @@
           }
         },
         {
+          "filename": "train-car-2/h0/00",
+          "frame": {
+            "x": 334,
+            "y": 369,
+            "w": 81,
+            "h": 85
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 796,
+            "y": 1207,
+            "w": 81,
+            "h": 85
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
           "filename": "train-car-2/h1/00",
           "frame": {
-            "x": 276,
-            "y": 1738,
+            "x": 547,
+            "y": 861,
             "w": 89,
             "h": 102
           },
@@ -5324,7 +5149,7 @@
           "filename": "train-car-2/h11/00",
           "frame": {
             "x": 2,
-            "y": 878,
+            "y": 1142,
             "w": 88,
             "h": 105
           },
@@ -5346,35 +5171,10 @@
           }
         },
         {
-          "filename": "train-car-2/h12/00",
-          "frame": {
-            "x": 270,
-            "y": 1950,
-            "w": 72,
-            "h": 89
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 802,
-            "y": 1198,
-            "w": 72,
-            "h": 89
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "train-car-2/h13/00",
           "frame": {
-            "x": 2,
-            "y": 1423,
+            "x": 987,
+            "y": 205,
             "w": 84,
             "h": 105
           },
@@ -5396,35 +5196,10 @@
           }
         },
         {
-          "filename": "train-car-2/h14/00",
-          "frame": {
-            "x": 128,
-            "y": 423,
-            "w": 95,
-            "h": 110
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 791,
-            "y": 1191,
-            "w": 95,
-            "h": 110
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "train-car-2/h15/00",
           "frame": {
-            "x": 90,
-            "y": 1314,
+            "x": 319,
+            "y": 780,
             "w": 92,
             "h": 102
           },
@@ -5448,8 +5223,8 @@
         {
           "filename": "train-car-2/h3/00",
           "frame": {
-            "x": 2,
-            "y": 987,
+            "x": 283,
+            "y": 1055,
             "w": 88,
             "h": 105
           },
@@ -5473,8 +5248,8 @@
         {
           "filename": "train-car-2/h5/00",
           "frame": {
-            "x": 2,
-            "y": 1532,
+            "x": 987,
+            "y": 314,
             "w": 84,
             "h": 105
           },
@@ -5496,35 +5271,10 @@
           }
         },
         {
-          "filename": "train-car-2/h6/00",
-          "frame": {
-            "x": 134,
-            "y": 241,
-            "w": 95,
-            "h": 110
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 791,
-            "y": 1191,
-            "w": 95,
-            "h": 110
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "train-car-2/h7/00",
           "frame": {
-            "x": 90,
-            "y": 1420,
+            "x": 415,
+            "y": 822,
             "w": 92,
             "h": 102
           },
@@ -5546,10 +5296,35 @@
           }
         },
         {
+          "filename": "train-car-2/h8/00",
+          "frame": {
+            "x": 334,
+            "y": 458,
+            "w": 81,
+            "h": 85
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 796,
+            "y": 1207,
+            "w": 81,
+            "h": 85
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
           "filename": "train-car-2/h9/00",
           "frame": {
-            "x": 194,
-            "y": 1844,
+            "x": 223,
+            "y": 886,
             "w": 89,
             "h": 102
           },
@@ -5571,10 +5346,35 @@
           }
         },
         {
+          "filename": "train-car-3/h0/00",
+          "frame": {
+            "x": 1238,
+            "y": 358,
+            "w": 81,
+            "h": 85
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 796,
+            "y": 1207,
+            "w": 81,
+            "h": 85
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
           "filename": "train-car-3/h1/00",
           "frame": {
-            "x": 287,
-            "y": 1844,
+            "x": 316,
+            "y": 949,
             "w": 89,
             "h": 102
           },
@@ -5598,8 +5398,8 @@
         {
           "filename": "train-car-3/h11/00",
           "frame": {
-            "x": 2,
-            "y": 1096,
+            "x": 186,
+            "y": 1140,
             "w": 88,
             "h": 105
           },
@@ -5621,35 +5421,10 @@
           }
         },
         {
-          "filename": "train-car-3/h12/00",
-          "frame": {
-            "x": 346,
-            "y": 1950,
-            "w": 72,
-            "h": 89
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 802,
-            "y": 1198,
-            "w": 72,
-            "h": 89
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "train-car-3/h13/00",
           "frame": {
             "x": 2,
-            "y": 1641,
+            "y": 1251,
             "w": 84,
             "h": 105
           },
@@ -5671,35 +5446,10 @@
           }
         },
         {
-          "filename": "train-car-3/h14/00",
-          "frame": {
-            "x": 231,
-            "y": 121,
-            "w": 95,
-            "h": 110
-          },
-          "rotated": false,
-          "trimmed": true,
-          "spriteSourceSize": {
-            "x": 791,
-            "y": 1191,
-            "w": 95,
-            "h": 110
-          },
-          "sourceSize": {
-            "w": 2048,
-            "h": 1536
-          },
-          "pivot": {
-            "x": 0.5,
-            "y": 0.5
-          }
-        },
-        {
           "filename": "train-car-3/h15/00",
           "frame": {
-            "x": 90,
-            "y": 1526,
+            "x": 415,
+            "y": 928,
             "w": 92,
             "h": 102
           },
@@ -5723,8 +5473,8 @@
         {
           "filename": "train-car-3/h3/00",
           "frame": {
-            "x": 2,
-            "y": 1205,
+            "x": 94,
+            "y": 1240,
             "w": 88,
             "h": 105
           },
@@ -5748,8 +5498,8 @@
         {
           "filename": "train-car-3/h5/00",
           "frame": {
-            "x": 2,
-            "y": 1750,
+            "x": 1388,
+            "y": 333,
             "w": 84,
             "h": 105
           },
@@ -5773,8 +5523,8 @@
         {
           "filename": "train-car-3/h6/00",
           "frame": {
-            "x": 318,
-            "y": 2,
+            "x": 255,
+            "y": 666,
             "w": 95,
             "h": 110
           },
@@ -5798,8 +5548,8 @@
         {
           "filename": "train-car-3/h7/00",
           "frame": {
-            "x": 90,
-            "y": 1632,
+            "x": 415,
+            "y": 1034,
             "w": 92,
             "h": 102
           },
@@ -5821,10 +5571,35 @@
           }
         },
         {
+          "filename": "train-car-3/h8/00",
+          "frame": {
+            "x": 1476,
+            "y": 333,
+            "w": 81,
+            "h": 85
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 796,
+            "y": 1207,
+            "w": 81,
+            "h": 85
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
           "filename": "train-car-3/h9/00",
           "frame": {
-            "x": 94,
-            "y": 660,
+            "x": 98,
+            "y": 916,
             "w": 89,
             "h": 102
           },
@@ -5846,10 +5621,135 @@
           }
         },
         {
+          "filename": "train-engine/h10/00",
+          "frame": {
+            "x": 643,
+            "y": 315,
+            "w": 137,
+            "h": 189
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 768,
+            "y": 1138,
+            "w": 137,
+            "h": 189
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "train-engine/h12/00",
+          "frame": {
+            "x": 560,
+            "y": 454,
+            "w": 78,
+            "h": 191
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 797,
+            "y": 1141,
+            "w": 78,
+            "h": 191
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "train-engine/h14/00",
+          "frame": {
+            "x": 1238,
+            "y": 165,
+            "w": 146,
+            "h": 189
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 762,
+            "y": 1138,
+            "w": 146,
+            "h": 189
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "train-engine/h15/00",
+          "frame": {
+            "x": 1810,
+            "y": 170,
+            "w": 161,
+            "h": 158
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 756,
+            "y": 1150,
+            "w": 161,
+            "h": 158
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "train-engine/h3/00",
+          "frame": {
+            "x": 130,
+            "y": 495,
+            "w": 123,
+            "h": 148
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 770,
+            "y": 1162,
+            "w": 123,
+            "h": 148
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
           "filename": "train-engine/h4/00",
           "frame": {
-            "x": 2,
-            "y": 152,
+            "x": 191,
+            "y": 992,
             "w": 88,
             "h": 144
           },
@@ -5860,6 +5760,106 @@
             "y": 1159,
             "w": 88,
             "h": 144
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "train-engine/h9/00",
+          "frame": {
+            "x": 837,
+            "y": 205,
+            "w": 146,
+            "h": 158
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 762,
+            "y": 1150,
+            "w": 146,
+            "h": 158
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "whale/spout/01",
+          "frame": {
+            "x": 879,
+            "y": 2,
+            "w": 193,
+            "h": 199
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1809,
+            "y": 1314,
+            "w": 193,
+            "h": 199
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "whale/spout/02",
+          "frame": {
+            "x": 446,
+            "y": 152,
+            "w": 193,
+            "h": 199
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1809,
+            "y": 1314,
+            "w": 193,
+            "h": 199
+          },
+          "sourceSize": {
+            "w": 2048,
+            "h": 1536
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "whale/spout/03",
+          "frame": {
+            "x": 224,
+            "y": 166,
+            "w": 193,
+            "h": 199
+          },
+          "rotated": false,
+          "trimmed": true,
+          "spriteSourceSize": {
+            "x": 1809,
+            "y": 1314,
+            "w": 193,
+            "h": 199
           },
           "sourceSize": {
             "w": 2048,

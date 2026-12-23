@@ -38,10 +38,9 @@
 #                                   [x, y, depth]; x/y from the top-left, y down; depth <= 0 is
 #                                   behind the camera. tools/layout/to-layout.ts checks everything.
 import json
-import math
 import os
 import sys
-from array import array
+import tempfile
 
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
@@ -168,43 +167,85 @@ def project_layout(scene, depsgraph):
     return objects
 
 
-def add_contact_shadow(path, ellipse):
-    """Composite a smooth ground ellipse behind a transparent sprite, without stochastic alpha."""
-    image = bpy.data.images.load(path, check_existing=False)
+def composite_beach_shadow(path, shadow_path, shoulder):
+    """Mix the real catcher alpha under the beauty, matching the island plate's lighter shadows."""
+    import numpy as np
+
+    beauty = bpy.data.images.load(path, check_existing=False)
+    with_shadow = bpy.data.images.load(shadow_path, check_existing=False)
     try:
-        width, height = image.size
-        center_x, center_y, radius_x, radius_y = ellipse
-        center_x, center_y = center_x * width, (1 - center_y) * height
-        radius_x, radius_y = radius_x * width, radius_y * height
-        pixels = array('f', [0]) * (width * height * 4)
-        image.pixels.foreach_get(pixels)
-        for row in range(max(0, math.floor(center_y - radius_y)), min(height, math.ceil(center_y + radius_y))):
-            dy = ((row + .5 - center_y) / radius_y) ** 2
-            for col in range(max(0, math.floor(center_x - radius_x)), min(width, math.ceil(center_x + radius_x))):
-                distance = dy + ((col + .5 - center_x) / radius_x) ** 2
-                if distance >= 1:
-                    continue
-                index = (row * width + col) * 4
-                alpha = pixels[index + 3]
-                weight = .31 * (1 - distance) ** 3 * (1 - alpha)
-                if weight <= 0:
-                    continue
-                for channel, tint in enumerate((.24, .17, .10)):
-                    pixels[index + channel] = (pixels[index + channel] * alpha + tint * weight) / (alpha + weight)
-                pixels[index + 3] = alpha + weight
-        image.pixels.foreach_set(pixels)
-        image.save()
+        width, height = beauty.size
+        rgba = np.empty((height, width, 4), dtype=np.float32)
+        caught = np.empty_like(rgba)
+        beauty.pixels.foreach_get(rgba.ravel())
+        with_shadow.pixels.foreach_get(caught.ravel())
+        # Measure from the bottom of the rails, not the caster. Let the shadow die off before
+        # crossing the rail shoulder: the catcher is flat and cannot receive on ties or buildings.
+        rail_x, rail_edge = np.asarray(shoulder).reshape(-1, 2).T
+        rail_y = np.interp((np.arange(width) + .5) / width, rail_x, rail_edge)
+        y = (height - np.arange(height) - .5) / height
+        fade = np.clip((y[:, None] - rail_y[None, :]) / .022, 0, 1)
+        fade = fade * fade * (3 - 2 * fade)
+        alpha = rgba[:, :, 3].copy()
+        uncovered = 1 - alpha
+        coverage = np.clip((caught[:, :, 3] - alpha) / np.maximum(uncovered, 1e-6), 0, 1)
+        for axis in (0, 1):
+            padding = [(0, 0), (0, 0)]
+            padding[axis] = (3, 3)
+            padded = np.moveaxis(np.pad(coverage, padding), axis, 0)
+            length = coverage.shape[axis]
+            filtered = sum(weight * padded[index:index + length] for index, weight in
+                           enumerate((1, 6, 15, 20, 15, 6, 1))) / 64
+            coverage = np.moveaxis(filtered, 0, axis)
+        shadow = uncovered * coverage ** 1.3 * fade * .42
+        opacity = alpha + shadow
+        for channel, tint in enumerate((.17, .13, .085)):
+            rgba[:, :, channel] = (rgba[:, :, channel] * alpha + tint * shadow) / np.maximum(opacity, 1e-6)
+        rgba[:, :, 3] = opacity
+        beauty.pixels.foreach_set(rgba.ravel())
+        beauty.save()
     finally:
-        bpy.data.images.remove(image)
+        bpy.data.images.remove(beauty)
+        bpy.data.images.remove(with_shadow)
 
 
-def render_to(scene, path, shadow=None):
+def render_beach_shadow(scene, path, shoulder):
+    # EEVEE makes the island plate. Only the beach passes need a transparent Cycles catcher.
+    catcher, = (obj for obj in scene.objects if obj.get('beach_shadow_receiver') and not obj.hide_render)
+    folder = os.path.dirname(os.path.abspath(path))
+    os.makedirs(folder, exist_ok=True)
+    engine = scene.render.engine
+    cycles = scene.cycles
+    settings = (cycles.samples, cycles.use_denoising, cycles.seed, cycles.use_animated_seed)
+    try:
+        scene.render.engine = 'CYCLES'
+        cycles.samples = min(settings[0], 64)
+        cycles.use_denoising = True
+        cycles.seed = 412
+        cycles.use_animated_seed = False
+        with tempfile.TemporaryDirectory(dir=folder) as scratch:
+            shadow_path = os.path.join(scratch, 'caught.png')
+            scene.render.filepath = shadow_path
+            bpy.ops.render.render(write_still=True)
+            catcher.hide_render = True
+            scene.render.filepath = path
+            bpy.ops.render.render(write_still=True)
+            composite_beach_shadow(path, shadow_path, shoulder)
+    finally:
+        catcher.hide_render = False
+        cycles.samples, cycles.use_denoising, cycles.seed, cycles.use_animated_seed = settings
+        scene.render.engine = engine
+        scene.render.filepath = path
+
+
+def render_to(scene, path, beach_shadow=None):
     scene.render.filepath = path
-    bpy.ops.render.render(write_still=True)
+    if beach_shadow is not None:
+        render_beach_shadow(scene, path, beach_shadow)
+    else:
+        bpy.ops.render.render(write_still=True)
     if not os.path.isfile(path):
         fail(f'render did not write {path}')
-    if shadow is not None:
-        add_contact_shadow(path, shadow)
 
 
 def main():
@@ -277,7 +318,6 @@ def main():
     for c in sprites:
         name = c.name[len('sprite.'):]
         holdout = holdout_of(c)
-        shadow = c.get('contact_shadow')
         saved = [(o, o.hide_render, o.is_holdout) for o in scene.objects]
         # Story 8.2: the objects of the listed sprites cut this one (holdouts) instead of being hidden.
         cutters = set()
@@ -307,7 +347,7 @@ def main():
                 hidden = [(o, o.hide_render) for other, objs in members.items() if other != k.name for o in objs]
                 for o, _hide in hidden:
                     o.hide_render = True
-                render_to(scene, os.path.join(out, 'frames', name, state, '00.png'), shadow)
+                render_to(scene, os.path.join(out, 'frames', name, state, '00.png'))
                 raw['frames'].append(f'{name}/{state}/00')
                 for o, hide in hidden:
                     o.hide_render = hide
@@ -316,7 +356,8 @@ def main():
                 for n, f in enumerate(timeline):
                     scene.frame_set(int(f))
                     frame = f'{name}/{state}/{n:02d}'
-                    render_to(scene, os.path.join(out, 'frames', name, state, f'{n:02d}.png'), shadow)
+                    render_to(scene, os.path.join(out, 'frames', name, state, f'{n:02d}.png'),
+                              beach_shadow=c.get('beach_shadow'))
                     raw['frames'].append(frame)
         scene.frame_set(PLATE_FRAME)
         for o, hide, hold in saved:

@@ -408,10 +408,11 @@ npm run render -- map      # art/map.blend → .generated/render/map/ + src/cont
 npm run atlas -- map       # frames → public/assets/atlases/map.{png,json} (atlas.map), plate → public/assets/bg/map.png (bg.map)
 ```
 
-Máy xúc công trường and Lính cứu hỏa are tappable beach rides. `map_rides.py` poses the original
-excavator and fire truck from `build_digger.py` and `build_fire_truck.py` under the map's camera and
-lights, including the scoop, falling sand, blink, beacons and contact shadows. Reduced motion holds
-the first pose. Both use the map's ride transition and return to the island on Home.
+Máy xúc công trường and Lính cứu hỏa are tappable beach rides. `map_rides.py` places and poses the
+island-specific trucks from `beach_vehicles.py` under the map's camera and lights. The 12-frame scoop
+and 8-frame truck idle include a fresh cast shadow for each pose; reduced motion holds the first pose.
+Their footprints sit on the sand, while their upper bodies draw in front of the passing train.
+Both use the map's ride transition and return to the island on Home.
 
 - Blender always runs as `blender -b --factory-startup <blend> --python-exit-code 1 --python <script> -- …`,
   in a temp dir. Outputs are replaced only after Blender exits 0 and every check passes; a failure
