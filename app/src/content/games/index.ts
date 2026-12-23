@@ -5,8 +5,10 @@ import * as animalPens from './animal-pens.ts';
 import * as band from './band.ts';
 import * as bedtime from './bedtime.ts';
 import * as carWash from './car-wash.ts';
+import * as digger from './digger.ts';
 import * as dinoPuzzle from './dino-puzzle.ts';
 import * as dressUp from './dress-up.ts';
+import * as fireTruck from './fire-truck.ts';
 import * as fishing from './fishing.ts';
 import * as garden from './garden.ts';
 import * as iceCream from './ice-cream.ts';
@@ -52,4 +54,8 @@ export const GAME_CONTENT: Readonly<Partial<Record<GameId, GameContent>>> = {
   rocket: { assets: rocket.assets, screen: rocket.screen },
   // Múa lân (2026-11-30, spec-mua-lan): an island ride (the flying lion; no station, no ladder).
   'lion-dance': { assets: lionDance.assets, screen: lionDance.screen },
+  // Máy xúc công trường (2026-12-23, spec-may-xuc): an island ride on the beach.
+  digger: { assets: digger.assets, screen: digger.screen },
+  // Lính cứu hỏa (2026-12-23, spec-linh-cuu-hoa): an island ride on the beach.
+  'fire-truck': { assets: fireTruck.assets, screen: fireTruck.screen },
 };

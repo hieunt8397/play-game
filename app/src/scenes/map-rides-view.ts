@@ -15,13 +15,14 @@
 // (core/map-rides › MapLion), drawn above everything but the labels; its tap area is `hits['lion-dance']` moved with
 // it (and where it was a moment ago).
 import type { GameObjects, Scene } from 'phaser';
-import { headingFrameName, lionFrameName, MAP_RIDES, stateFrameName } from '../content/assets';
+import { beachFrameName, BEACH_RIDE_IDS, headingFrameName, isBeachRide, lionFrameName, MAP_RIDES, stateFrameName } from '../content/assets';
 import type { Point, ScreenLayout } from '../content/layout-types';
 import { PLANE_LOOP_PATH, RAIL_PATH } from '../content/stations';
 import type { RideGameId } from '../content/types';
 import { pointInPolygon } from '../core/input/polygon';
 import type { TapRouter } from '../core/input/tap-router';
 import {
+  beachRideFrame,
   createLoop,
   headingFrame,
   headingPose,
@@ -343,6 +344,24 @@ export function createMapRides(scene: Scene, opts: MapRidesOptions): MapRidesVie
     removers.push(router.add({ z: 1, contains: onLion, isEnabled: () => lionImage !== undefined, onPress: () => opts.onTap('lion-dance') }));
   }
 
+  // Fixed beach hulls; the transparent full-frame sprites share the map's camera.
+  const beach = BEACH_RIDE_IDS.flatMap((id) => {
+    const hit = layout.hits[id];
+    const at = A[id];
+    const image = hit && at ? still(beachFrameName(id, beachRideFrame(id, 0, reduced)), at) : undefined;
+    if (!hit || !at || !image) return [];
+    removers.push(router.add({ z: 1, contains: (point) => pointInPolygon(point, hit), isEnabled: () => true, onPress: () => opts.onTap(id) }));
+    return [{ id, at, image }];
+  });
+  let beachClock = 0;
+  const drawBeach = (): void => {
+    for (const { id, at, image } of beach) {
+      const frame = beachFrameName(id, beachRideFrame(id, beachClock, reduced));
+      if (image.frame.name !== frame && hasFrame(frame)) image.setFrame(frame).setOrigin(at.x / W, at.y / H);
+      image.setScale(pulseOf(id) / rs);
+    }
+  };
+
   const handleTrain = (events: readonly TrainEvent[]): void => {
     for (const e of events) if (e.kind === 'barriers') setBarriers(e.down);
   };
@@ -354,6 +373,8 @@ export function createMapRides(scene: Scene, opts: MapRidesOptions): MapRidesVie
   return {
     tick(deltaMs, ctx) {
       clock += deltaMs;
+      beachClock += deltaMs;
+      drawBeach();
       handleTrain(train.tick({ dtMs: deltaMs, kartOnCrossing: ctx.kartOnCrossing, reduced }));
       drawTrain();
       trainHistory.push({ t: clock, boxes: [...trainBoxes] });
@@ -384,6 +405,7 @@ export function createMapRides(scene: Scene, opts: MapRidesOptions): MapRidesVie
       }
       if (id === 'plane') return planeImage ? { x: planeImage.x, y: planeImage.y } : planeAt;
       if (id === 'lion-dance') return lionAt ? { x: lionAt.x + lionOffset.dx, y: lionAt.y + lionOffset.dy } : undefined;
+      if (isBeachRide(id)) return A[id];
       return A.rocket;
     },
     open(id) {
@@ -415,6 +437,8 @@ export function createMapRides(scene: Scene, opts: MapRidesOptions): MapRidesVie
       lion?.park();
       lionHistory.length = 0;
       drawLion();
+      beachClock = 0;
+      drawBeach();
     },
     release() {
       train.release();

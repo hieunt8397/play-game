@@ -1,5 +1,7 @@
 // Shared content types (AD-1, AD-6). `content/` imports only types from other layers.
 import type { FlavourId } from './games/ice-cream.ts';
+import type { DiggerPartial } from '../games/digger/model.ts';
+import type { FireTruckSnapshot } from '../games/fire-truck/model.ts';
 
 /** The island mini-games: each has its own Map station. Scene key === GameId === stationId (AD-1). */
 export const ISLAND_GAME_IDS = [
@@ -26,7 +28,7 @@ export type YardGameId = (typeof YARD_GAME_IDS)[number];
  * (content/stations.ts › RIDES). Scene key === GameId still holds. 2026-11-30 (spec-mua-lan): Múa lân, the lion
  * flying in the island's sky.
  */
-export const RIDE_GAME_IDS = ['plane', 'train', 'rocket', 'lion-dance'] as const;
+export const RIDE_GAME_IDS = ['plane', 'train', 'rocket', 'lion-dance', 'digger', 'fire-truck'] as const;
 export type RideGameId = (typeof RIDE_GAME_IDS)[number];
 
 /** Every mini-game id: the island games, the yard games, then the rides. */
@@ -104,6 +106,8 @@ export type SnapshotPartials = {
    * only while the lion dances with some energy; any other partial starts a fresh show.
    */
   'lion-dance': { energy: number; phase: string };
+  digger: DiggerPartial;
+  'fire-truck': FireTruckSnapshot;
 };
 
 /** The closed questions of a round so far (Story 2.5): a resumed round judges `nextLevel` on all of them. */

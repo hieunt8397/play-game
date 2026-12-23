@@ -12,6 +12,8 @@ import { FRAME_RULE_SCREENS, SCREEN_RULES, SCREEN_SEPARATE, addGhostFrames, layo
 import { atlasFrames } from '../layout/rules.ts';
 import type { RawProjection } from '../layout/to-layout.ts';
 import { Tokens } from '../../src/core/tokens.ts';
+import { SCREEN_PLATES } from '../../src/content/assets.ts';
+import sharp from 'sharp';
 
 const noBlender = (): string => resolveBlender({ BLENDER_BIN: 'C:/nope' }, () => false, () => '');
 const deps = (resolve: () => string, run = vi.fn()) => ({ env: {}, run, resolve, log: () => {} });
@@ -332,6 +334,45 @@ describe('art:build', () => {
 });
 
 describe('render', () => {
+  it.each(['complete', 'missing rescue'] as const)('runs the fire-truck render pipeline with a %s export', async (mode) => {
+    const root = mkdtempSync(join(tmpdir(), 'bhc-fire-render-'));
+    try {
+      const output = { renders: join(root, 'renders'), layouts: join(root, 'layouts') };
+      const road = Buffer.alloc(160 * 3 * 4);
+      for (let offset = 0; offset < road.length; offset += 4) {
+        road[offset] = (offset / 4) % 160;
+        road[offset + 3] = 255;
+      }
+      const input = await sharp(road, { raw: { width: 160, height: 3, channels: 4 } }).png().toBuffer();
+      const run = vi.fn((_bin: string, args: readonly string[]) => {
+        const path = (flag: string) => args[args.indexOf(flag) + 1]!;
+        mkdirSync(path('--out'), { recursive: true });
+        for (const plate of SCREEN_PLATES['fire-truck']!) {
+          if (mode !== 'missing rescue' || plate !== 'rescue') writeFileSync(join(path('--out'), `bg-${plate}.png`), input);
+        }
+        writeFileSync(path('--camera'), '{}');
+        writeFileSync(path('--layout'), JSON.stringify({ anchors: {}, hits: {} }));
+        return { status: 0, stdout: '', stderr: '' };
+      });
+      const task = render('fire-truck', { ...deps(() => 'fake-blender', run), fireTruckOutput: output });
+      const published = join(output.renders, 'fire-truck');
+      if (mode === 'missing rescue') {
+        await expect(task).rejects.toThrow('missing fire-truck plate rescue');
+        expect(existsSync(published)).toBe(false);
+      } else {
+        await expect(task).resolves.toMatchObject({ hits: {} });
+        const { data, info } = await sharp(join(published, 'bg-drive-road.png')).raw().toBuffer({ resolveWithObject: true });
+        for (let row = 0; row < info.height; row++) {
+          const left = row * info.width * info.channels;
+          const right = left + (info.width - 1) * info.channels;
+          expect(road[left]).not.toBe(road[right]);
+          expect(data.subarray(left, left + info.channels)).toEqual(data.subarray(right, right + info.channels));
+        }
+      }
+      expect(run).toHaveBeenCalledOnce();
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+
   it('fails naming Blender and BLENDER_BIN, writing nothing', async () => {
     const before = [snapshot(RENDER_DIR), existsSync(layoutPath('map')) ? statSync(layoutPath('map')).mtimeMs : 0];
     const run = vi.fn();

@@ -921,6 +921,129 @@ def sky_point(scene, u, v, z):
     return o + d * t
 
 
+BEACH_RIDES = {
+    'digger': {'ground': (351, 681), 'art_offset': (6, -1), 'hit': (299, 640, 447, 750), 'width': 130, 'turn': 58, 'frames': 12},
+    'fire-truck': {'ground': (570, 682), 'art_offset': (2, 6), 'hit': (518, 621, 654, 731), 'width': 126, 'turn': -50, 'frames': 8},
+}
+
+
+def build_beach_rides(scene, screen, sprite_parent, layout, ground_z):
+    import build_digger
+    from build_fire_truck import Set, set_eyes, truck
+    from common import descendants
+
+    def pose_digger(root, k):
+        poses = ((-2.28, .83, 12, 0), (-2.68, .46, -25, 0), (-2.90, .24, -40, 0),
+                 (-2.64, .35, 17, 0), (-2.42, .81, 48, 0), (-2.23, 1.20, 55, 9),
+                 (-2.14, 1.38, 51, 21), (-2.17, 1.35, -43, 28), (-2.18, 1.20, -61, 28),
+                 (-2.23, 1.03, -39, 21), (-2.18, .87, -8, 10), (-2.23, .83, 8, 3))
+        reach, height, pitch, sweep = poses[k]
+        swing = Matrix.Rotation(math.radians(32 + sweep), 3, 'Z')
+        local = turret.location + swing @ (Vector((.56, reach, height)) - turret.location)
+        bpy.context.view_layer.update()
+        build_digger.fit_arm(root, root.matrix_world @ local, pitch)
+        bpy.context.view_layer.update()
+        bucket_to_root = root.matrix_world.inverted() @ bucket.matrix_world
+        for index, grain in enumerate(grains):
+            if 3 <= k <= 6:
+                grain.location = bucket_to_root @ Vector((-.12 + .12*index, -.28, -.20))
+            else:
+                fall = max(0, (k - 7) / 2)
+                grain.location = (1.78 + .18*index + .12*fall, -1.39 - .10*index, max(.13, 1.16 - fall*fall*1.12 - index*.12))
+            grain.scale = (1,) * 3 if 3 <= k <= 9 else (.001,) * 3
+        pile.scale.z = .83 if 3 <= k <= 8 else 1
+
+    cm = scene.camera.matrix_world.to_3x3()
+    right = Vector((cm.col[0].x, cm.col[0].y, 0)).normalized()
+    toward = Vector((cm.col[2].x, cm.col[2].y, 0)).normalized()
+    for ride, spec in BEACH_RIDES.items():
+        coll = bpy.data.collections.new(f'sprite.{ride}')
+        sprite_parent.children.link(coll)
+        coll['movable'] = 1
+        frames = list(range(1, spec['frames'] + 1))
+        coll['states'] = json.dumps({'idle': frames})
+        ground_x, ground_y = spec['ground']
+        offset_x, offset_y = spec['art_offset']
+        at = sky_point(scene, (ground_x + offset_x) / screen.w, (ground_y + offset_y) / screen.h, ground_z)
+        shadow_w, shadow_h = (45, 24) if ride == 'digger' else (64, 25)
+        coll['contact_shadow'] = ((ground_x + offset_x) / screen.w, (ground_y + offset_y) / screen.h,
+                                  shadow_w / screen.w, shadow_h / screen.h)
+        turn = math.radians(spec['turn'])
+        heading = right * math.copysign(math.cos(turn), turn) + toward * abs(math.sin(turn))
+        yaw = math.atan2(heading.x, -heading.y)
+        if ride == 'digger':
+            build_digger.COLL = coll
+            root = build_digger.excavator()
+            turret, boom, stick, bucket = (bpy.data.objects[f'excavator.{part}'] for part in ('turret', 'boom', 'stick', 'bucket'))
+            cab = next(obj for obj in turret.children if obj.name == 'cab')
+            cab.rotation_euler = (math.radians(-24), 0, math.radians(-32))
+            pile = build_digger.heap('beach sand pile', root, (1.92, -1.99, .04), (.78, .64, .39), 'packed', 7)
+            grains = [build_digger.heap(f'falling sand {i}', root, (0, 0, 0), (.11, .12, .095), 'dirt', i) for i in range(3)]
+        else:
+            stage = Set(scene, 'beach / ')
+            root, joints = truck(stage, (0, 0, 0), 0)
+            cab_front = {'rounded-cab', 'windscreen-gasket', 'blue-windscreen', 'roof-cap', 'face-panel', 'smile',
+                         'cheek', 'headlamp-bezel', 'headlamp', 'cab-side-trim', 'cab-side-glass', 'side-window-shine', 'cab-handle'}
+            parts = [obj for obj in root.children if obj in (joints['eyes'], joints['lids'])
+                     or obj.name.removeprefix(stage.prefix).split('.')[0] in cab_front]
+            cab_at = Vector((0, -.80, 1.42))
+            cab = stage.empty('tilted cab', cab_at, root)
+            for part in parts:
+                part.parent = cab
+                part.location -= cab_at
+            cab.rotation_euler.x = math.radians(-28)
+            joints['ladder_1'].scale.y = .93
+            beacons = []
+            for joint in ('light_L', 'light_R'):
+                dome = next(obj for obj in joints[joint].children if 'beacon-dome' in obj.name)
+                dome.active_material = dome.active_material.copy()
+                shader = dome.active_material.node_tree.nodes.get('Principled BSDF')
+                shader.inputs['Emission Color'].default_value = shader.inputs['Base Color'].default_value
+                beacons.append(shader.inputs['Emission Strength'])
+        for obj in [root, *descendants(root)]:
+            move_to(obj, coll)
+        if ride == 'digger':
+            root.location = at
+            root.rotation_euler.z = yaw
+            root.scale.z = .87
+            pose_digger(root, 0)
+        else:
+            camera_yaw = math.atan2(right.y, right.x)
+            plane = add_empty('fire-truck beach projection', at, coll)
+            plane.rotation_euler.z = camera_yaw
+            plane.scale = (1, .60, .64)
+            root.parent = plane
+            root.rotation_euler.z = yaw - camera_yaw
+            root.scale = (1.14, .70, .63)
+        bpy.context.view_layer.update()
+        xs = [screen.project(p)[0] for p in eval_world_verts(list(coll.all_objects), bpy.context.evaluated_depsgraph_get())]
+        scale = spec['width'] / (max(xs) - min(xs))
+        root.scale *= scale
+        for k, frame in enumerate(frames):
+            if ride == 'digger':
+                pose_digger(root, k)
+                for obj in (turret, boom, stick, bucket):
+                    obj.keyframe_insert('rotation_euler', frame=frame)
+                pile.keyframe_insert('scale', frame=frame)
+                for grain in grains:
+                    grain.keyframe_insert('location', frame=frame)
+                    grain.keyframe_insert('scale', frame=frame)
+            else:
+                set_eyes(joints, k == 5)
+                root.location.z = scale * .085 * (1 - math.cos(math.tau * k / len(frames)))
+                root.keyframe_insert('location', frame=frame)
+                for eye in ('eyes', 'lids'):
+                    joints[eye].keyframe_insert('scale', frame=frame)
+                for index, emission in enumerate(beacons):
+                    emission.default_value = .14 + .31 * (1 - math.cos(math.tau * k / len(frames) + index * math.pi))
+                    emission.keyframe_insert('default_value', frame=frame)
+        left, top, right_edge, bottom = spec['hit']
+        hull_object(f'hit.{ride}', [sky_point(scene, hx / screen.w, hy / screen.h, ground_z)
+                                    for hx, hy in ((left, top), (right_edge, top), (right_edge, bottom), (left, bottom))], layout)
+        add_empty(f'anchor.{ride}', sky_point(scene, (left + right_edge) / (2 * screen.w), ground_y / screen.h, ground_z), layout)
+    scene.frame_set(1)
+
+
 def pose_lion(rig, objs, k):
     """Paddling-in-the-air pose k of LION_FRAMES on the BODY_RIG lion (axes as in the approved choreography: a leg's
     thigh negative swings forward; neck positive looks up; JAW positive opens; EAR_L z positive lifts it)."""
@@ -1167,5 +1290,6 @@ def build_rides(scene, params, screen, sprite_parent, layout, road, road_half, i
         add_path('path.rail-back', [tuple(rail.point3(s)) for s in back], layout)
     # 2026-11-30 (spec-mua-lan): the flying lion, after the rail-back rays (it never hides the track: it flies above all).
     lion = build_lion(scene, screen, sprite_parent, layout, ground_z)
+    build_beach_rides(scene, screen, sprite_parent, layout, ground_z)
     return {'rail': rail, 'tunnel': (t_in, t_out), 'crossing': crossing_s, 'station': station_s, 'park': park, 'ring': (ring.x, ring.y),
             'pad': pad, 'occluders': occ, 'loop': loop, 'lion': lion}

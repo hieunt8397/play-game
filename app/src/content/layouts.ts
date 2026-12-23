@@ -19,6 +19,8 @@ import planeLayout from './generated/plane.layout.json';
 import trainLayout from './generated/train.layout.json';
 import rocketLayout from './generated/rocket.layout.json';
 import lionDanceLayout from './generated/lion-dance.layout.json';
+import diggerLayout from './generated/digger.layout.json';
+import fireTruckLayout from './generated/fire-truck.layout.json';
 import type { ScreenId } from './assets.ts';
 import type { ScreenLayout } from './layout-types.ts';
 
@@ -43,4 +45,6 @@ export const LAYOUTS: Readonly<Record<ScreenId, ScreenLayout>> = {
   train: trainLayout as ScreenLayout,
   rocket: rocketLayout as ScreenLayout,
   'lion-dance': lionDanceLayout as ScreenLayout,
+  digger: diggerLayout as ScreenLayout,
+  'fire-truck': fireTruckLayout as ScreenLayout,
 };

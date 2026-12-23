@@ -1,0 +1,1208 @@
+{
+  "stage": [
+    1024,
+    768
+  ],
+  "render": [
+    2048,
+    1536
+  ],
+  "camera": {
+    "location": [
+      0.3799999952316284,
+      -19.200000762939453,
+      10.269999504089355
+    ],
+    "rotation_euler_xyz": [
+      1.2099846601486206,
+      -0.0,
+      0.0
+    ],
+    "target": [
+      0.38,
+      0.65,
+      2.78
+    ],
+    "lens_mm": 52.0,
+    "sensor_width_mm": 36.0,
+    "sensor_fit": "HORIZONTAL",
+    "hfov_deg": 38.18698400097123,
+    "vfov_deg": 29.1071455814251,
+    "clip": [
+      0.10000000149011612,
+      200.0
+    ]
+  },
+  "sun": {
+    "rotation_euler_xyz": [
+      0.7249396443367004,
+      5.10655340235644e-09,
+      -0.7188300490379333
+    ],
+    "direction_to_sun": [
+      -0.43664801120758057,
+      -0.49902626872062683,
+      0.7485394477844238
+    ],
+    "energy": 1.9299999475479126,
+    "color": [
+      1.0,
+      0.949999988079071,
+      0.8700000047683716
+    ],
+    "angle": 0.36651915311813354
+  },
+  "places": {
+    "bell": {
+      "x": 3.32,
+      "y": -0.11,
+      "z": 0,
+      "yaw": 0.0,
+      "scale": 1
+    },
+    "door": {
+      "x": -1.7,
+      "y": 1.69,
+      "z": 0,
+      "yaw": -0.122173,
+      "scale": 1
+    },
+    "neighbour": {
+      "x": 5.51,
+      "y": -0.15,
+      "z": 0.087,
+      "yaw": -0.261799,
+      "scale": 0.99
+    },
+    "car": {
+      "x": 5.19,
+      "y": -2.42,
+      "z": 0.087,
+      "yaw": -1.012291,
+      "scale": 0.78
+    },
+    "flame-0": {
+      "x": -3.434641,
+      "y": 2.5,
+      "z": 5.103843,
+      "yaw": 0.0,
+      "scale": 1.52
+    },
+    "flame-1": {
+      "x": -5.544271,
+      "y": 1.130001,
+      "z": 3.312784,
+      "yaw": 0.0,
+      "scale": 1.51
+    },
+    "flame-2": {
+      "x": -3.043944,
+      "y": 0.83,
+      "z": 3.581234,
+      "yaw": 0.0,
+      "scale": 1.49
+    },
+    "flame-3": {
+      "x": -0.663317,
+      "y": 0.539999,
+      "z": 3.51469,
+      "yaw": 0.0,
+      "scale": 1.48
+    },
+    "flame-4": {
+      "x": -5.696268,
+      "y": 1.120001,
+      "z": 1.10765,
+      "yaw": 0.0,
+      "scale": 1.51
+    },
+    "flame-5": {
+      "x": -3.023253,
+      "y": 0.219999,
+      "z": 1.82656,
+      "yaw": 0.0,
+      "scale": 1.44
+    },
+    "flame-6": {
+      "x": -0.730434,
+      "y": 0.540001,
+      "z": 1.369173,
+      "yaw": 0.0,
+      "scale": 1.48
+    },
+    "flame-7": {
+      "x": -0.697075,
+      "y": 2.5,
+      "z": 5.103843,
+      "yaw": 0.0,
+      "scale": 1.52
+    },
+    "truck-station": {
+      "x": -1.689,
+      "y": 1.779,
+      "z": 0.315,
+      "yaw": 0.05236,
+      "scale": 1
+    },
+    "truck-road": {
+      "x": -0.62,
+      "y": -2.08,
+      "z": 0.083,
+      "yaw": 1.22173,
+      "scale": 1
+    },
+    "truck-drive": {
+      "x": -0.75,
+      "y": -1.84,
+      "z": 0.083,
+      "yaw": 1.047198,
+      "scale": 1
+    },
+    "truck-rescue": {
+      "x": 0.52,
+      "y": -1.69,
+      "z": 0.083,
+      "yaw": -0.541052,
+      "scale": 1
+    },
+    "shiba-station": {
+      "x": 1.67,
+      "y": -1.88,
+      "z": 0.083,
+      "yaw": -0.20944,
+      "scale": 1.02
+    },
+    "shiba-truck": {
+      "x": 0.88,
+      "y": -2.2,
+      "z": 1.5,
+      "yaw": -0.314159,
+      "scale": 0.54
+    },
+    "shiba-nozzle": {
+      "x": 2.77,
+      "y": -2.59,
+      "z": 0.087,
+      "yaw": -0.418879,
+      "scale": 1
+    },
+    "shiba-cheer": {
+      "x": 2.66,
+      "y": -2.68,
+      "z": 0.215,
+      "yaw": -0.226893,
+      "scale": 1
+    },
+    "cat-branch": {
+      "x": 3.65,
+      "y": 1.55,
+      "z": 4.01,
+      "yaw": -0.15708,
+      "scale": 1.31
+    },
+    "cat-basket": {
+      "x": 3.1,
+      "y": 1.2,
+      "z": 3.99,
+      "yaw": -0.837758,
+      "scale": 0.85
+    },
+    "cat-ground": {
+      "x": 4.58,
+      "y": -2.61,
+      "z": 0.087,
+      "yaw": 0.226893,
+      "scale": 0.99
+    },
+    "car-second": {
+      "x": -4.95,
+      "y": -2.52,
+      "z": 0.087,
+      "yaw": 0.907571,
+      "scale": 0.74
+    },
+    "car-third": {
+      "x": 6.15,
+      "y": -2.63,
+      "z": 0.087,
+      "yaw": -0.994838,
+      "scale": 0.73
+    },
+    "shiba-drive": {
+      "x": 0.497077,
+      "y": -2.559999,
+      "z": 2.879,
+      "yaw": 0.628319,
+      "scale": 0.46
+    },
+    "cat-lowered": {
+      "x": -0.563139,
+      "y": -2.572862,
+      "z": 2.199184,
+      "yaw": -0.837758,
+      "scale": 0.85
+    }
+  },
+  "poses": {
+    "ladder-0": {
+      "fire_truck.ladder_base": {
+        "rotate": {
+          "x": 0,
+          "z": 0
+        },
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "fire_truck.ladder_1": {
+        "rotate": {
+          "x": 0,
+          "z": 0
+        },
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "fire_truck.ladder_2": {
+        "rotate": {
+          "x": 0,
+          "z": 0
+        },
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "fire_truck.ladder_3": {
+        "rotate": {
+          "x": 0,
+          "z": 0
+        },
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "fire_truck.basket": {
+        "rotate": {
+          "x": 0,
+          "z": 0
+        },
+        "move": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "ladder-1": {
+      "fire_truck.ladder_base": {
+        "rotate": {
+          "z": -3.380546
+        }
+      },
+      "fire_truck.ladder_1": {
+        "rotate": {
+          "x": 0.328368
+        }
+      },
+      "fire_truck.ladder_2": {
+        "move": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "fire_truck.ladder_3": {
+        "move": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "fire_truck.basket": {
+        "rotate": {
+          "x": -0.328368
+        }
+      }
+    },
+    "ladder-2": {
+      "fire_truck.ladder_base": {
+        "rotate": {
+          "z": -3.380546
+        }
+      },
+      "fire_truck.ladder_1": {
+        "rotate": {
+          "x": 0.328368
+        }
+      },
+      "fire_truck.ladder_2": {
+        "move": [
+          0.0,
+          0.374643,
+          0.0
+        ]
+      },
+      "fire_truck.ladder_3": {
+        "move": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "fire_truck.basket": {
+        "rotate": {
+          "x": -0.328368
+        }
+      }
+    },
+    "ladder-3": {
+      "fire_truck.ladder_base": {
+        "rotate": {
+          "z": -3.380546
+        }
+      },
+      "fire_truck.ladder_1": {
+        "rotate": {
+          "x": 0.328368
+        }
+      },
+      "fire_truck.ladder_2": {
+        "move": [
+          0.0,
+          0.749286,
+          0.0
+        ]
+      },
+      "fire_truck.ladder_3": {
+        "move": [
+          0.0,
+          0.749286,
+          0.0
+        ]
+      },
+      "fire_truck.basket": {
+        "rotate": {
+          "x": -0.328368
+        }
+      }
+    },
+    "ladder-lowered": {
+      "fire_truck.ladder_base": {
+        "rotate": {
+          "z": -3.380546
+        }
+      },
+      "fire_truck.ladder_1": {
+        "rotate": {
+          "x": -0.35
+        }
+      },
+      "fire_truck.ladder_2": {
+        "rotate": {
+          "x": 0,
+          "z": 0
+        },
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "fire_truck.ladder_3": {
+        "rotate": {
+          "x": 0,
+          "z": 0
+        },
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "fire_truck.basket": {
+        "rotate": {
+          "x": 0.35
+        }
+      }
+    },
+    "hose-stowed": {
+      "fire_truck.hose_base": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "z": 0
+        }
+      },
+      "fire_truck.nozzle": {
+        "rotate": {
+          "x": 0
+        }
+      }
+    },
+    "hose-flame-0": {
+      "fire_truck.hose_base": {
+        "move": [
+          1.2325987815856934,
+          -0.5893121957778931,
+          -0.9729999303817749
+        ],
+        "rotate": {
+          "z": 1.3587535172717131
+        }
+      },
+      "fire_truck.nozzle": {
+        "rotate": {
+          "x": 0.5815234756312517
+        }
+      }
+    },
+    "hose-flame-1": {
+      "fire_truck.hose_base": {
+        "move": [
+          1.2325987815856934,
+          -0.5893121957778931,
+          -0.9729999303817749
+        ],
+        "rotate": {
+          "z": 1.642775565523769
+        }
+      },
+      "fire_truck.nozzle": {
+        "rotate": {
+          "x": 0.36323008831531095
+        }
+      }
+    },
+    "hose-flame-2": {
+      "fire_truck.hose_base": {
+        "move": [
+          1.2325987815856934,
+          -0.5893121957778931,
+          -0.9729999303817749
+        ],
+        "rotate": {
+          "z": 1.5077397618416142
+        }
+      },
+      "fire_truck.nozzle": {
+        "rotate": {
+          "x": 0.5096186356579799
+        }
+      }
+    },
+    "hose-flame-3": {
+      "fire_truck.hose_base": {
+        "move": [
+          1.2325987815856934,
+          -0.5893121957778931,
+          -0.9729999303817749
+        ],
+        "rotate": {
+          "z": 1.2534328939628234
+        }
+      },
+      "fire_truck.nozzle": {
+        "rotate": {
+          "x": 0.6710801269699922
+        }
+      }
+    },
+    "hose-flame-4": {
+      "fire_truck.hose_base": {
+        "move": [
+          1.2325987815856934,
+          -0.5893121957778931,
+          -0.9729999303817749
+        ],
+        "rotate": {
+          "z": 1.6515505073840608
+        }
+      },
+      "fire_truck.nozzle": {
+        "rotate": {
+          "x": 0.12455154658222793
+        }
+      }
+    },
+    "hose-flame-5": {
+      "fire_truck.hose_base": {
+        "move": [
+          1.2325987815856934,
+          -0.5893121957778931,
+          -0.9729999303817749
+        ],
+        "rotate": {
+          "z": 1.5886734431536138
+        }
+      },
+      "fire_truck.nozzle": {
+        "rotate": {
+          "x": 0.29254937137603926
+        }
+      }
+    },
+    "hose-flame-6": {
+      "fire_truck.hose_base": {
+        "move": [
+          1.2325987815856934,
+          -0.5893121957778931,
+          -0.9729999303817749
+        ],
+        "rotate": {
+          "z": 1.2647946720190286
+        }
+      },
+      "fire_truck.nozzle": {
+        "rotate": {
+          "x": 0.2971885685536774
+        }
+      }
+    },
+    "hose-flame-7": {
+      "fire_truck.hose_base": {
+        "move": [
+          1.2325987815856934,
+          -0.5893121957778931,
+          -0.9729999303817749
+        ],
+        "rotate": {
+          "z": 1.0448453936197315
+        }
+      },
+      "fire_truck.nozzle": {
+        "rotate": {
+          "x": 0.6996889969412775
+        }
+      }
+    },
+    "hose-sky": {
+      "fire_truck.hose_base": {
+        "move": [
+          1.2325987815856934,
+          -0.5893121957778931,
+          -0.9729999303817749
+        ],
+        "rotate": {
+          "z": -0.3826970567922604
+        }
+      },
+      "fire_truck.nozzle": {
+        "rotate": {
+          "x": 1.057265435067926
+        }
+      }
+    },
+    "lids-open": {
+      "fire_truck.eyes": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "fire_truck.lids": {
+        "move": [
+          0,
+          0.23,
+          0
+        ]
+      }
+    },
+    "lids-closed": {
+      "fire_truck.eyes": {
+        "move": [
+          0,
+          0.27,
+          0
+        ]
+      },
+      "fire_truck.lids": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "shiba-cheering": {
+      "shiba.arm_L": {
+        "rotate": {
+          "y": 1.9
+        }
+      },
+      "shiba.arm_R": {
+        "rotate": {
+          "y": -1.9
+        }
+      },
+      "shiba.head": {
+        "rotate": {
+          "x": -0.15
+        }
+      }
+    },
+    "shiba-holding-nozzle": {
+      "shiba.arm_L": {
+        "rotate": {
+          "x": -0.91,
+          "y": 0.37
+        }
+      },
+      "shiba.head": {
+        "rotate": {
+          "y": -0.08
+        }
+      }
+    },
+    "shiba-shake-off": {
+      "shiba.body": {
+        "rotate": {
+          "y": 0.21
+        }
+      },
+      "shiba.head": {
+        "rotate": {
+          "y": -0.39
+        }
+      },
+      "shiba.tail": {
+        "rotate": {
+          "z": 0.52
+        }
+      }
+    },
+    "cat-waving": {
+      "cat.arm_L": {
+        "rotate": {
+          "y": 2.1
+        }
+      },
+      "cat.head": {
+        "rotate": {
+          "y": 0.16
+        }
+      }
+    },
+    "flame-1-smile": {
+      "flame_1.face": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "flame_1.sneeze": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "flame-1-sneeze": {
+      "flame_1.face": {
+        "move": [
+          0,
+          0.47,
+          0
+        ]
+      },
+      "flame_1.sneeze": {
+        "move": [
+          0,
+          -0.47,
+          0
+        ]
+      }
+    },
+    "flame-2-smile": {
+      "flame_2.face": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "flame_2.sneeze": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "flame-2-sneeze": {
+      "flame_2.face": {
+        "move": [
+          0,
+          0.47,
+          0
+        ]
+      },
+      "flame_2.sneeze": {
+        "move": [
+          0,
+          -0.47,
+          0
+        ]
+      }
+    },
+    "flame-3-smile": {
+      "flame_3.face": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "flame_3.sneeze": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "flame-3-sneeze": {
+      "flame_3.face": {
+        "move": [
+          0,
+          0.47,
+          0
+        ]
+      },
+      "flame_3.sneeze": {
+        "move": [
+          0,
+          -0.47,
+          0
+        ]
+      }
+    },
+    "flame-4-smile": {
+      "flame_4.face": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "flame_4.sneeze": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "flame-4-sneeze": {
+      "flame_4.face": {
+        "move": [
+          0,
+          0.47,
+          0
+        ]
+      },
+      "flame_4.sneeze": {
+        "move": [
+          0,
+          -0.47,
+          0
+        ]
+      }
+    },
+    "flame-5-smile": {
+      "flame_5.face": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      },
+      "flame_5.sneeze": {
+        "move": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "flame-5-sneeze": {
+      "flame_5.face": {
+        "move": [
+          0,
+          0.47,
+          0
+        ]
+      },
+      "flame_5.sneeze": {
+        "move": [
+          0,
+          -0.47,
+          0
+        ]
+      }
+    },
+    "door-closed": {
+      "station.door": {
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_00": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_01": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_02": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_03": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_04": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_05": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_06": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_07": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_08": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_09": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_10": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_11": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_12": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_13": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_14": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_15": {
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "rotate": {
+          "x": 0
+        }
+      }
+    },
+    "door-open": {
+      "station.door": {
+        "rotate": {
+          "x": 0
+        }
+      },
+      "station.door.slat_00": {
+        "move": [
+          0,
+          0.9100000029802322,
+          4.079999895095825
+        ],
+        "rotate": {
+          "x": 0.0
+        }
+      },
+      "station.door.slat_01": {
+        "move": [
+          0,
+          0.8955371141573767,
+          3.927709842612624
+        ],
+        "rotate": {
+          "x": 0.39269908169872414
+        }
+      },
+      "station.door.slat_02": {
+        "move": [
+          0,
+          0.8543502914056763,
+          3.7643503742561326
+        ],
+        "rotate": {
+          "x": 0.7853981633974483
+        }
+      },
+      "station.door.slat_03": {
+        "move": [
+          0,
+          0.7927098551295994,
+          3.5805370539566854
+        ],
+        "rotate": {
+          "x": 1.1780972450961724
+        }
+      },
+      "station.door.slat_04": {
+        "move": [
+          0,
+          0.7200000029802323,
+          3.370000038146973
+        ],
+        "rotate": {
+          "x": 1.5707963267948966
+        }
+      },
+      "station.door.slat_05": {
+        "move": [
+          0,
+          0.6472901508308652,
+          3.1305370062729696
+        ],
+        "rotate": {
+          "x": 1.9634954084936207
+        }
+      },
+      "station.door.slat_06": {
+        "move": [
+          0,
+          0.5856497145547882,
+          2.864350278888701
+        ],
+        "rotate": {
+          "x": 2.356194490192345
+        }
+      },
+      "station.door.slat_07": {
+        "move": [
+          0,
+          0.5444628918030878,
+          2.5777099379800554
+        ],
+        "rotate": {
+          "x": 2.748893571891069
+        }
+      },
+      "station.door.slat_08": {
+        "move": [
+          0,
+          0.5300000029802323,
+          2.2799999427795408
+        ],
+        "rotate": {
+          "x": 3.141592653589793
+        }
+      },
+      "station.door.slat_09": {
+        "move": [
+          0,
+          0.5444628918030877,
+          1.9822901859976056
+        ],
+        "rotate": {
+          "x": 3.5342917352885173
+        }
+      },
+      "station.door.slat_10": {
+        "move": [
+          0,
+          0.5856497145547882,
+          1.6956497258796706
+        ],
+        "rotate": {
+          "x": 3.9269908169872414
+        }
+      },
+      "station.door.slat_11": {
+        "move": [
+          0,
+          0.647290150830865,
+          1.4294628792861124
+        ],
+        "rotate": {
+          "x": 4.319689898685965
+        }
+      },
+      "station.door.slat_12": {
+        "move": [
+          0,
+          0.7200000029802323,
+          1.1900000262260437
+        ],
+        "rotate": {
+          "x": 4.71238898038469
+        }
+      },
+      "station.door.slat_13": {
+        "move": [
+          0,
+          0.7927098551295994,
+          0.9794628912070413
+        ],
+        "rotate": {
+          "x": 5.105088062083414
+        }
+      },
+      "station.door.slat_14": {
+        "move": [
+          0,
+          0.8543502914056762,
+          0.7956497199192062
+        ],
+        "rotate": {
+          "x": 5.497787143782138
+        }
+      },
+      "station.door.slat_15": {
+        "move": [
+          0,
+          0.8955371141573767,
+          0.6322901472545863
+        ],
+        "rotate": {
+          "x": 5.890486225480862
+        }
+      }
+    }
+  },
+  "stageOptions": {
+    "exposure": 0.96,
+    "environment": 0.32,
+    "skyFill": "#FFF4E9",
+    "groundFill": "#E2C09C",
+    "shadow": {
+      "center": [
+        0,
+        -1,
+        0
+      ],
+      "radius": 11,
+      "softness": 12,
+      "opacity": 0.22
+    }
+  }
+}

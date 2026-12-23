@@ -152,3 +152,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-tau-wolfoo.md`
   summary: Check how the voice says "Wolfoo" in `vo.train.dest.playground` and respell the TTS text if it is wrong.
   evidence: medium, unverified; a parent listening to the line settles it.
+- source_spec: `_bmad-output/implementation-artifacts/spec-may-xuc.md`
+  summary: Losing the WebGL context in the middle of a live 3D ride (iPad under memory pressure) has not been tried on a real device.
+  evidence: the fallback is chosen at build time and on load errors; no test or run forces a context loss while Digger/FireTruck/LionDance is playing.
+- source_spec: `_bmad-output/implementation-artifacts/spec-may-xuc.md`
+  summary: No test asserts the entry sound a beach ride plays when it is tapped on the island.
+  evidence: Map.ts has no Phaser test harness (the same gap as the train handoff above); map-rides-view.test.ts covers only the frames.
+- source_spec: `_bmad-output/implementation-artifacts/spec-may-xuc.md`
+  summary: The beach vehicles' animation frames are not compared pixel by pixel with an approved picture.
+  evidence: checked by eye on contact sheets on 2026-12-23; a bad re-render would pass every test.
+- source_spec: `_bmad-output/implementation-artifacts/spec-linh-cuu-hoa.md`
+  summary: `npm run audio:check` measures the real sound files but runs in neither `npm run check` nor the deploy workflow.
+  evidence: app/package.json `check` and .github/workflows/deploy.yml; an over-loud regenerated sound passes both. Needs ffmpeg on the CI runner.

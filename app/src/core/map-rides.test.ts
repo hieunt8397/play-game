@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_RIDES } from '../content/assets';
-import { createLoop, distanceFlown, headingFrame, headingPose, HEADING_HYSTERESIS, HEADINGS, LION_FLIGHT, lionReachY, MapLion, MapPlane, MapTrain, markedAt, planeConfig, rocketPuffFrame, scaleAt, smoothDirAt, trainConfig, type TrainConfig, type TrainEvent } from './map-rides';
+import { beachRideFrame, createLoop, distanceFlown, headingFrame, headingPose, HEADING_HYSTERESIS, HEADINGS, LION_FLIGHT, lionReachY, MapLion, MapPlane, MapTrain, markedAt, planeConfig, rocketPuffFrame, scaleAt, smoothDirAt, trainConfig, type TrainConfig, type TrainEvent } from './map-rides';
 
 // A 400 × 200 rectangle, counter-clockwise on screen as the rail is laid (y down): length 1200.
 const RECT = [
@@ -409,6 +409,18 @@ describe('rocketPuffFrame', () => {
     expect(rocketPuffFrame(500, 6000, 3, 150, false)).toBeUndefined();
     expect(rocketPuffFrame(6000, 6000, 3, 150, false)).toBe(0);
     expect(rocketPuffFrame(0, 6000, 3, 150, true)).toBeUndefined();
+  });
+});
+
+describe('beachRideFrame', () => {
+  it.each(['digger', 'fire-truck'] as const)('%s rests, plays every pose and loops; reduced motion stays put', (id) => {
+    const { frames, frameMs, restMs } = MAP_RIDES.beach[id];
+    expect(beachRideFrame(id, restMs - 1, false)).toBe(0);
+    for (let frame = 0; frame < frames; frame++) {
+      expect(beachRideFrame(id, restMs + frame * frameMs, false)).toBe(frame);
+    }
+    expect(beachRideFrame(id, restMs + frames * frameMs, false)).toBe(0);
+    expect(beachRideFrame(id, restMs + frameMs, true)).toBe(0);
   });
 });
 

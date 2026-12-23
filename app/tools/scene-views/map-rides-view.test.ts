@@ -6,7 +6,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Scene } from 'phaser';
 
-import { MAP_RIDES } from '../../src/content/assets';
+import { beachFrameName, BEACH_RIDE_IDS, MAP_RIDES, type BeachRideId } from '../../src/content/assets';
 import { LAYOUTS } from '../../src/content/layouts';
 import type { Point } from '../../src/content/layout-types';
 import { pointInPolygon } from '../../src/core/input/polygon';
@@ -47,7 +47,7 @@ function fakeImage(x: number, y: number, frame: string): Record<string, unknown>
   return img;
 }
 
-function setup(): { view: MapRidesView; onTap: ReturnType<typeof vi.fn>; tap: (p: Point) => void; tick: (ms: number, ctx?: RidesContext) => void } {
+function setup(reduced = false) {
   const targets: RouterTarget[] = [];
   const router = {
     add: (t: RouterTarget) => {
@@ -55,9 +55,14 @@ function setup(): { view: MapRidesView; onTap: ReturnType<typeof vi.fn>; tap: (p
       return () => targets.splice(targets.indexOf(t), 1);
     },
   } as unknown as TapRouter;
-  const scene = { add: { image: (x: number, y: number, _k: string, f: string) => fakeImage(x, y, f) }, tweens: { add: vi.fn() } } as unknown as Scene;
+  const images = new Map<string, ReturnType<typeof fakeImage>>();
+  const scene = { add: { image: (x: number, y: number, _key: string, name: string) => {
+    const image = fakeImage(x, y, name);
+    images.set(name, image);
+    return image;
+  } }, tweens: { add: vi.fn() } } as unknown as Scene;
   const onTap = vi.fn();
-  const view = createMapRides(scene, { layout: LAYOUTS.map, atlasKey: 'map', hasFrame: () => true, router, reduced: false, onTap });
+  const view: MapRidesView | undefined = createMapRides(scene, { layout: LAYOUTS.map, atlasKey: 'map', hasFrame: () => true, router, reduced, onTap });
   if (!view) throw new Error('the map layout has no rail');
   // the router's rule: the enabled target with the highest z wins, the last registered at equal z
   const tap = (p: Point): void => {
@@ -68,7 +73,8 @@ function setup(): { view: MapRidesView; onTap: ReturnType<typeof vi.fn>; tap: (p
   const tick = (ms: number, ctx: RidesContext = IDLE): void => {
     for (let t = 0; t < ms; t += STEP) view.tick(STEP, ctx);
   };
-  return { view, onTap, tap, tick };
+  const beachFrame = (id: BeachRideId) => (images.get(beachFrameName(id, 0))?.frame as { name: string } | undefined)?.name;
+  return { view, onTap, tap, tick, beachFrame };
 }
 
 const ID = 'lion-dance' as const;
@@ -127,5 +133,32 @@ describe('the flying lion on the map (spec-mua-lan)', () => {
     expect(Math.abs(later.y - held.y)).toBeLessThanOrEqual(2 * LION_FLIGHT.bobPx);
     tick(3000);
     expect(Math.abs(view.focus(ID)!.x - held.x)).toBeGreaterThan(20);
+  });
+});
+
+describe('beach rides on the map', () => {
+  it.each(BEACH_RIDE_IDS)('routes a tap in the authored %s hull to that ride', (id) => {
+    const { onTap, tap } = setup();
+    const hull = LAYOUTS.map.hits[id]!;
+    const point = {
+      x: hull.reduce((sum, vertex) => sum + vertex.x, 0) / hull.length,
+      y: hull.reduce((sum, vertex) => sum + vertex.y, 0) / hull.length,
+    };
+    expect(pointInPolygon(point, hull)).toBe(true);
+    tap(point);
+    expect(onTap).toHaveBeenCalledExactlyOnceWith(id);
+  });
+
+  it('animates both rides, leaves reduced-motion sprites still, and parks both at frame zero', () => {
+    const moving = setup();
+    const reduced = setup(true);
+    const start = BEACH_RIDE_IDS.map((id) => beachFrameName(id, 0));
+    expect(BEACH_RIDE_IDS.map(moving.beachFrame)).toEqual(start);
+    moving.tick(1100);
+    reduced.tick(1100);
+    expect(BEACH_RIDE_IDS.map(moving.beachFrame)).toEqual(BEACH_RIDE_IDS.map((id) => beachFrameName(id, 1)));
+    expect(BEACH_RIDE_IDS.map(reduced.beachFrame)).toEqual(start);
+    moving.view.parkAll();
+    expect(BEACH_RIDE_IDS.map(moving.beachFrame)).toEqual(start);
   });
 });

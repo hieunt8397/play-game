@@ -13,6 +13,12 @@
 // then plays its pre-rendered fallback sprite.
 import type { GameObjects, Scene } from 'phaser';
 import type * as THREE_NS from 'three';
+import {
+  attachCanvas, blenderToThree, cameraPose as blenderCameraPose, DEFAULT_EXPOSURE, makeCamera, makeRenderer,
+  ndcToDesign, vec3, type BlenderCamera, type CameraPose,
+} from './three-canvas.ts';
+
+export { blenderToThree, ndcToDesign, type CameraPose } from './three-canvas.ts';
 
 type Three = typeof THREE_NS;
 type Vec3 = readonly [number, number, number];
@@ -20,29 +26,7 @@ type Vec3 = readonly [number, number, number];
 // --- the Blender camera.json ------------------------------------------------------------------------------
 
 /** The Blender `camera.json` written next to a screen's layout (only the fields the stage reads are typed). */
-export interface CameraJson {
-  /** Design-space size of the stage, `[1024, 768]`. */
-  readonly stage: readonly number[];
-  readonly camera: {
-    /** Blender world position (Z-up). */
-    readonly location: readonly number[];
-    /** Blender XYZ Euler of the camera object (the camera looks along its local −Z, local +Y is up). */
-    readonly rotation_euler_xyz: readonly number[];
-    readonly lens_mm: number;
-    readonly sensor_width_mm: number;
-    /** `HORIZONTAL` (default) or `VERTICAL`. */
-    readonly sensor_fit?: string;
-    /** `[near, far]` in metres. */
-    readonly clip?: readonly number[];
-  };
-  readonly sun?: {
-    /** Unit vector from the scene toward the sun, Blender world. */
-    readonly direction_to_sun: readonly number[];
-    /** `#RRGGBB` (sRGB). */
-    readonly color_srgb?: string;
-    /** Blender sun strength (W/m²). */
-    readonly energy?: number;
-  };
+export interface CameraJson extends BlenderCamera {
   /**
    * spec-mua-lan-dep: where the lion stands on the court. The GLB keeps the lion in its own frame (floor origin,
    * facing −Y in Blender); Blender places it by translate(location) · rotateZ(yaw_deg) · scale for the plates and
@@ -105,7 +89,7 @@ export interface ThreeStage {
 // --- tunables ---------------------------------------------------------------------------------------------
 
 export const DEFAULT_FADE_MS = 160;
-export const DEFAULT_EXPOSURE = 0.9;
+export { DEFAULT_EXPOSURE } from './three-canvas.ts';
 /** Clips that loop unless `play` says otherwise. */
 export const LOOP_CLIPS: ReadonlySet<string> = new Set(['idle', 'sleep']);
 /** Short clips the runtime turns additive at load (W1 exports them as ordinary clips). */
@@ -142,72 +126,10 @@ const ACCEL_GAIN = 0.6;
 
 // --- pure helpers -----------------------------------------------------------------------------------------
 
-const vec3 = (a: readonly number[] | undefined, fallback: Vec3 = [0, 0, 0]): Vec3 => [a?.[0] ?? fallback[0], a?.[1] ?? fallback[1], a?.[2] ?? fallback[2]];
-
-/** Blender world (Z-up) → three.js / glTF world (Y-up). */
-export const blenderToThree = ([x, y, z]: Vec3): Vec3 => [x, z, -y];
-
-/** Blender XYZ Euler → rotation matrix rows (R = Rz·Ry·Rx). */
-function eulerXyzMatrix([rx, ry, rz]: Vec3): [Vec3, Vec3, Vec3] {
-  const [cx, sx, cy, sy, cz, sz] = [Math.cos(rx), Math.sin(rx), Math.cos(ry), Math.sin(ry), Math.cos(rz), Math.sin(rz)];
-  return [
-    [cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx],
-    [sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx],
-    [-sy, cy * sx, cy * cx],
-  ];
-}
-
-const mul = (m: [Vec3, Vec3, Vec3], v: Vec3): Vec3 => [
-  m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
-  m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
-  m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
-];
-
-export interface CameraPose {
-  /** three.js world. */
-  readonly position: Vec3;
-  /** Unit view direction, three.js world. */
-  readonly forward: Vec3;
-  /** Unit camera up, three.js world. */
-  readonly up: Vec3;
-  /** Vertical field of view (degrees), as PerspectiveCamera wants it. */
-  readonly vfovDeg: number;
-  readonly aspect: number;
-  readonly near: number;
-  readonly far: number;
-  /** Design-space stage size. */
-  readonly width: number;
-  readonly height: number;
-}
-
-/** The three.js camera matching the Blender camera of `cam` (sensor fit, lens and the Z-up → Y-up swap). */
+/** The three.js camera matching the lion's Blender camera. */
 export function cameraPose(cam: CameraJson): CameraPose {
-  const width = cam.stage[0] ?? 1024;
-  const height = cam.stage[1] ?? 768;
-  const aspect = width / height;
-  const c = cam.camera;
-  const rot = eulerXyzMatrix(vec3(c.rotation_euler_xyz));
-  const halfSensor = Math.atan(c.sensor_width_mm / 2 / c.lens_mm);
-  // HORIZONTAL fit: the sensor width spans the image width; VERTICAL: it spans the height.
-  const vHalf = c.sensor_fit === 'VERTICAL' ? halfSensor : Math.atan(Math.tan(halfSensor) / aspect);
-  return {
-    position: blenderToThree(vec3(c.location)),
-    forward: blenderToThree(mul(rot, [0, 0, -1])),
-    up: blenderToThree(mul(rot, [0, 1, 0])),
-    vfovDeg: (vHalf * 2 * 180) / Math.PI,
-    aspect,
-    near: c.clip?.[0] ?? 0.1,
-    far: c.clip?.[1] ?? 400,
-    width,
-    height,
-  };
+  return blenderCameraPose(cam);
 }
-
-/** NDC (−1…1, y up) → design px (y down). */
-export const ndcToDesign = (x: number, y: number, width: number, height: number): { x: number; y: number } => ({
-  x: ((x + 1) / 2) * width,
-  y: ((1 - y) / 2) * height,
-});
 
 export interface LionPlacement {
   /** three.js world. */
@@ -326,16 +248,7 @@ export async function createThreeStage(scene: Scene, glb: ArrayBuffer, opts: Sta
     ]);
     const pose = cameraPose(opts.camera);
     const ratio = opts.pixelRatio ?? 1;
-    const canvas = document.createElement('canvas');
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(pose.width, pose.height, false);
-    renderer.setClearColor(0x000000, 0);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = opts.exposure ?? DEFAULT_EXPOSURE;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer = makeRenderer(THREE, pose.width, pose.height, ratio, opts.exposure ?? DEFAULT_EXPOSURE);
 
     if (typeof MeshoptDecoder.ready?.then === 'function') await MeshoptDecoder.ready;
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -457,11 +370,7 @@ function buildStage(
     }
   });
 
-  const camera = new THREE.PerspectiveCamera(pose.vfovDeg, pose.aspect, pose.near, pose.far);
-  camera.position.set(...pose.position);
-  camera.up.set(...pose.up);
-  camera.lookAt(pose.position[0] + pose.forward[0], pose.position[1] + pose.forward[1], pose.position[2] + pose.forward[2]);
-  camera.updateMatrixWorld();
+  const camera = makeCamera(THREE, pose);
 
   // Where the lion stands (camera.json › lion; the shadow camera follows it).
   const place = lionPlacement(opts.camera);
@@ -502,19 +411,9 @@ function buildStage(
     if (!bones.has(o.name)) bones.set(o.name, o);
   });
 
-  // --- Phaser side: a canvas texture whose source image is the WebGL canvas --------------------------------
-  // `textures.addCanvas` needs a 2D context, so the texture is made on a pooled 2D canvas and its source image
-  // is pointed at the WebGL canvas; `refresh()` then uploads the WebGL canvas straight to Phaser's GL texture
-  // (no 2D copy, no readback). The pooled canvas is put back before the texture is removed.
-  const key = `three-stage.${++stageSeq}`;
   const glCanvas = renderer.domElement;
-  const tex = scene.textures.createCanvas(key, glCanvas.width, glCanvas.height);
-  if (!tex) throw new Error(`texture key ${key} is taken`);
-  const source = tex.source[0];
-  if (!source) throw new Error('canvas texture has no source');
-  const pooled = source.image;
-  source.image = glCanvas;
-  const image = scene.add.image(0, 0, key).setOrigin(0, 0).setDisplaySize(pose.width, pose.height);
+  const canvasImage = attachCanvas(scene, `three-stage.${++stageSeq}`, glCanvas, pose.width, pose.height);
+  const { image } = canvasImage;
 
   // --- animation -----------------------------------------------------------------------------------------
   const mixer = new THREE.AnimationMixer(lion);
@@ -715,7 +614,7 @@ function buildStage(
     mixer.update(dt);
     applySprings(dt);
     renderer.render(world, camera);
-    tex.refresh();
+    canvasImage.refresh();
   };
 
   const stage: ThreeStage = {
@@ -743,10 +642,7 @@ function buildStage(
       disposeObject(world);
       envRT.dispose();
       sun.shadow.map?.dispose();
-      image.destroy();
-      // Put the pooled 2D canvas back so the texture's destroy returns it to Phaser's CanvasPool.
-      source.image = pooled;
-      if (scene.textures.exists(key)) scene.textures.remove(key);
+      canvasImage.dispose();
       renderer.renderLists.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

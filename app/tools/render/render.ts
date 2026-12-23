@@ -63,6 +63,7 @@ import {
   validateRocket,
   lionDanceLimits,
   validateLionDance,
+  validateDigger,
   type AtlasJsonLike,
 } from '../layout/rules.ts';
 import { INSTRUMENT_IDS as LION_INSTRUMENTS, LANTERN_IDS as LION_LANTERNS, LION_DANCE_SCREEN, LION_HIT, PEACH_HIT } from '../../src/content/games/lion-dance.ts';
@@ -139,10 +140,11 @@ export const SCREEN_RULES: Readonly<Record<string, (layout: ScreenLayout, frames
   // Múa lân (spec-mua-lan): the instruments (≥ 150 px, tap areas ≥ 120 px, 2 × targetGap apart), the lanterns, the peach
   // tree and the standing lion's area, all inside the rect and off the Hud zones.
   'lion-dance': (layout, frames) => validateLionDance(layout, lionDanceLimits(LION_DANCE_SCREEN, LION_INSTRUMENTS, LION_LANTERNS, LION_HIT, PEACH_HIT), frames),
+  digger: validateDigger,
 };
 
 /** Story 3.3: screens whose render-time rules get the rendered frames' trims. */
-export const FRAME_RULE_SCREENS: ReadonlySet<string> = new Set(['dino-puzzle', 'shadow-match', 'race', 'fishing', 'touch-talk', 'home', 'animal-pens', 'band', 'bedtime', 'pet-clinic', 'dress-up', 'garden', 'car-wash', 'plane', 'train', 'rocket', 'lion-dance']);
+export const FRAME_RULE_SCREENS: ReadonlySet<string> = new Set(['dino-puzzle', 'shadow-match', 'race', 'fishing', 'touch-talk', 'home', 'animal-pens', 'band', 'bedtime', 'pet-clinic', 'dress-up', 'garden', 'car-wash', 'plane', 'train', 'rocket', 'lion-dance', 'digger']);
 
 /** Per-screen toLayout options: hit ids kept `stationGap` apart (map), unpadded drop areas (ice-cream, the dino lawn). */
 export const SCREEN_SEPARATE: Readonly<Record<string, Pick<ToLayoutOptions, 'separate' | 'unpadded'>>> = {
@@ -362,12 +364,60 @@ export interface RenderDeps {
   run: Runner;
   resolve: (env: Env) => string;
   log: (msg: string) => void;
+  fireTruckOutput?: { renders: string; layouts: string };
+}
+
+async function matchRoadEdges(path: string): Promise<void> {
+  const { data, info } = await sharp(path).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = info;
+  const blendWidth = 64;
+  for (let row = 0; row < height; row++) {
+    const left = row * width * channels;
+    const right = left + (width - 1) * channels;
+    for (let channel = 0; channel < channels; channel++) {
+      const edge = (data[left + channel]! + data[right + channel]!) / 2;
+      for (let column = 0; column < blendWidth; column++) {
+        const mix = (1 - column / blendWidth) ** 2;
+        for (const index of [left + column * channels + channel, right - column * channels + channel]) {
+          data[index] = Math.round(data[index]! * (1 - mix) + edge * mix);
+        }
+      }
+    }
+  }
+  writeFileSync(path, await sharp(data, { raw: info }).png().toBuffer());
 }
 
 /** Renders a screen and publishes its outputs; throws on any failure (nothing replaced). */
 export async function render(screenArg: string | undefined, deps: RenderDeps): Promise<ScreenLayout> {
   const bin = deps.resolve(deps.env);
   const screen = screenSpec(screenArg).id;
+  if (screen === 'fire-truck') {
+    const { renders, layouts } = deps.fireTruckOutput ?? { renders: RENDER_DIR, layouts: LAYOUT_DIR };
+    mkdirSync(renders, { recursive: true });
+    const temp = mkdtempSync(join(renders, '.tmp-fire-truck-'));
+    try {
+      const camera = join(temp, 'camera.json');
+      const layoutFile = join(temp, 'layout.json');
+      const output = join(temp, 'render');
+      const reuse = deps.env.FIRE_TRUCK_RENDER_CACHE;
+      runBlender(deps.run, bin, ['-b', '--factory-startup', '-t', '8', '--python-exit-code', '1', '--python',
+        join(BLENDER_SCRIPTS, 'export_fire-truck_glb.py'), '--', '--runtime', 'all', '--out', output,
+        '--camera', camera, '--layout', layoutFile, ...(reuse ? ['--reuse', reuse] : [])]);
+      for (const plate of SCREEN_PLATES[screen] ?? []) {
+        if (!existsSync(join(output, `bg-${plate}.png`))) throw new Error(`missing fire-truck plate ${plate}`);
+      }
+      await matchRoadEdges(join(output, 'bg-drive-road.png'));
+      const layout = JSON.parse(readFileSync(layoutFile, 'utf8')) as ScreenLayout;
+      mkdirSync(layouts, { recursive: true });
+      cpSync(output, join(renders, screen), { recursive: true });
+      rmSync(join(renders, screen, 'frames', 'rainbow', 'idle', '00.png'), { force: true });
+      copyFileSync(camera, join(layouts, 'fire-truck.camera.json'));
+      copyFileSync(layoutFile, join(layouts, 'fire-truck.layout.json'));
+      return layout;
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  }
   const blend = blendPath(screen);
   if (!existsSync(blend)) throw new Error(`art/${screen}.blend is missing: run npm run art:build -- ${screen}`);
   mkdirSync(RENDER_DIR, { recursive: true });
@@ -383,7 +433,9 @@ export async function render(screenArg: string | undefined, deps: RenderDeps): P
         const sub = join(tmp, `plate-${plate}`);
         mkdirSync(sub, { recursive: true });
         deps.log(`render: plate "${plate}"…`);
-        runBlender(deps.run, bin, blenderArgs(blend, join(BLENDER_SCRIPTS, 'render_screen.py'), ['--out', sub, '--screen', screen, '--scene', plate], plate));
+        const args = blenderArgs(blend, join(BLENDER_SCRIPTS, 'render_screen.py'), ['--out', sub, '--screen', screen, '--scene', plate], plate);
+        if (screen === 'digger') args.splice(args.indexOf('--python-exit-code'), 0, '-t', '9');
+        runBlender(deps.run, bin, args);
       }
       ({ raw, objectsOf } = mergePlates(tmp, screen, plates));
       // Story 4.6: only the Chạm là nói plates are scene bubbles (the Múa lân plates are parallax layers).

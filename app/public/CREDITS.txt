@@ -25,5 +25,7 @@ Kenney (www.kenney.nl) - Car Kit, CC0 1.0 (no attribution required; credited wit
   car, ambulance, taxi, garbage truck and tractor in Rửa xe (atlas car-wash) and the taxi of its yard corner (atlas home),
   modified: bevelled, softened and rendered.
 
+The Máy xúc công trường and Lính cứu hỏa games and their vehicles on the island are original, script-built Blender models.
+
 All other models, textures and sounds are CC0 1.0 (Kenney, Quaternius, Tiny Treats, KayKit, Poly Haven,
 Freesound) or the project's own; see app/README.md, "Assets and provenance".

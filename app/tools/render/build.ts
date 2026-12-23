@@ -312,6 +312,18 @@ export function build(screenArg: string | undefined, deps: BuildDeps): string {
   const bin = deps.resolve(deps.env);
   const screen = screenSpec(screenArg);
   const source = join(PROJECT_DIR, screen.source);
+  if (screen.id === 'fire-truck') {
+    const temp = mkdtempSync(join(ART_DIR, '.tmp-fire-truck-'));
+    const args = (script: string, options: string[]) => ['-b', '--factory-startup', '-t', '8', '--python-exit-code', '1', '--python', join(BLENDER_SCRIPTS, script), '--', ...options];
+    try {
+      runBlender(deps.run, bin, args(screen.builder, ['--out', temp, '--shot', 'all', '--quality', 'draft', '--scene-only']));
+      runBlender(deps.run, bin, args('export_fire-truck_glb.py', []));
+      copyFileSync(join(temp, 'scene.blend'), blendPath(screen.id));
+      return blendPath(screen.id);
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  }
   if (!existsSync(source)) throw new Error(`source scene ${screen.source} is missing`);
   const decorations = DECORATED_SCREENS.has(screen.id) ? decorationModels(deps.assetsDir) : undefined;
   const icons = DECORATED_SCREENS.has(screen.id) ? iconModels(deps.assetsDir) : undefined;
@@ -348,6 +360,7 @@ export function build(screenArg: string | undefined, deps: BuildDeps): string {
     if (screen.id === 'dino-puzzle') extra.push('--cuts', cutsArg());
     if (screen.id === 'shadow-match') extra.push('--items', itemsArg());
     const lionCamera = join(tmp, 'camera.json');
+    if (screen.id === 'digger') extra.push('--camera', lionCamera);
     if (screen.id === 'lion-dance') {
       const lion = deps.env.LION_DANCE_LION ?? LION_DANCE_INPUTS.lion;
       const exists = deps.exists ?? existsSync;
@@ -357,7 +370,9 @@ export function build(screenArg: string | undefined, deps: BuildDeps): string {
       extra.push('--camera', lionCamera, '--lion', lion, '--court', LION_DANCE_INPUTS.court);
     }
     deps.log(`art:build: building art/${screen.id}.blend with Blender (${bin})…`);
-    const result = runBlender(deps.run, bin, blenderArgs(source, join(BLENDER_SCRIPTS, screen.builder), ['--out', out, '--params', params, ...extra]));
+    const args = blenderArgs(source, join(BLENDER_SCRIPTS, screen.builder), ['--out', out, '--params', params, ...extra]);
+    if (screen.id === 'digger') args.splice(args.indexOf('--python-exit-code'), 0, '-t', '9');
+    const result = runBlender(deps.run, bin, args);
     // The builder's own report (Story 2.2: decoration sizes, slot warnings, estimated rule breaches).
     for (const line of result.stdout.split(/\r?\n/)) if (/^build_[a-z_]+: /.test(line)) deps.log(line);
     if (!existsSync(out)) throw new Error(`the builder did not write ${screen.id}.blend`);
@@ -366,6 +381,7 @@ export function build(screenArg: string | undefined, deps: BuildDeps): string {
       if (!existsSync(lionCamera)) throw new Error('the lion-dance builder did not write camera.json');
       copyFileSync(lionCamera, LION_DANCE_INPUTS.camera);
     }
+    if (screen.id === 'digger') copyFileSync(lionCamera, join(LAYOUT_DIR, 'digger.camera.json'));
     return blendPath(screen.id);
   } finally {
     rmSync(tmp, { recursive: true, force: true });

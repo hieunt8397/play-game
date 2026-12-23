@@ -20,6 +20,7 @@
 // the loop once at a steady speed (easing up from and down to the airstrip) and parks again.
 // The rocket (rocketPuffFrame): a steam puff every `everyMs` (none under reduced motion).
 import type { Point } from '../content/layout-types';
+import { MAP_RIDES, type BeachRideId } from '../content/assets.ts';
 
 // --- loops --------------------------------------------------------------------------------------------------------
 
@@ -614,6 +615,14 @@ export function rocketPuffFrame(clockMs: number, everyMs: number, frames: number
   const t = clockMs % everyMs;
   const k = Math.floor(t / frameMs);
   return k < frames ? k : undefined;
+}
+
+/** A beach ride holds its neutral pose between loops, or stays there under reduced motion. */
+export function beachRideFrame(id: BeachRideId, clockMs: number, reduced: boolean): number {
+  if (reduced) return 0;
+  const { frames, frameMs, restMs } = MAP_RIDES.beach[id];
+  const elapsed = clockMs % (frames * frameMs + restMs) - restMs;
+  return Math.max(0, Math.floor(elapsed / frameMs));
 }
 
 // --- the flying lion (2026-11-30, spec-mua-lan) -------------------------------------------------------------------

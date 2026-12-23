@@ -5,7 +5,7 @@ import { Tokens } from '../../src/core/tokens.ts';
 import { relativeLuminance, rgbOf } from '../shared/colour.ts';
 import type { Point, ScreenLayout } from '../../src/content/layout-types.ts';
 import type { Station } from '../../src/content/stations.ts';
-import { FRAME_NAME } from '../../src/content/assets.ts';
+import { BEACH_RIDE_IDS, FRAME_NAME } from '../../src/content/assets.ts';
 import { decorationFootprint, decorationFrameName, padRect, rectPolygon, type Rect as DecoRect } from '../../src/core/geometry-pad.ts';
 import { gameIconFrame } from '../../src/content/game-icons.ts';
 import { distToPolyline, minWidth, pointInPolygon, polygonDistance } from './geometry.ts';
@@ -400,6 +400,28 @@ export function trimmedSize(atlas: AtlasJsonLike, frame: string): { w: number; h
   const f = atlas.frames?.[frame];
   const ss = f?.spriteSourceSize ?? f?.frame;
   return ss && typeof ss.w === 'number' && typeof ss.h === 'number' ? { w: ss.w, h: ss.h } : undefined;
+}
+
+export function validateFireTruck(layout: ScreenLayout, frames: readonly string[], atlas?: AtlasJsonLike): string[] {
+  const problems: string[] = [];
+  const targets = ['truck', 'bell', 'door', 'shiba', 'cat', 'neighbour', 'car', 'ladder',
+    ...Array.from({ length: 8 }, (_, index) => `flame-${index}`)];
+  for (const name of targets) {
+    const hit = layout.hits[name];
+    if (!layout.anchors[name] || !hit || hit.length < 3) {
+      problems.push(`missing anchor or hit for ${name}`);
+      continue;
+    }
+    const xs = hit.map(({ x }) => x), ys = hit.map(({ y }) => y);
+    if (Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < 110) {
+      problems.push(`${name} hit is under 110 design px`);
+    }
+    if (name.startsWith('flame-') && Math.min(...ys) < 130 && (Math.min(...xs) < 130 || Math.max(...xs) > 894)) {
+      problems.push(`${name} hit enters a HUD corner`);
+    }
+  }
+  for (const name of frames) if (atlas && !trimmedSize(atlas, name)) problems.push(`missing frame ${name}`);
+  return problems;
 }
 
 export interface IceCreamRuleInput {
@@ -2055,6 +2077,32 @@ export function lionDanceLimits(ids: ScreenIds, instruments: readonly string[], 
  *     raw hull, and none touches an instrument or the peach (lanterns may touch each other: one string);
  *   - sizes (atlas): each instrument's idle frame has its longest side ≥ instrumentMin (design px).
  */
+export const DIGGER_TARGETS = ['excavator', 'dump-truck', 'roller', 'crane', 'shiba', 'pile', 'hole',
+  'span-1', 'span-2', 'span-3', 'bone', 'shell', 'duck'] as const;
+export const DIGGER_FRAMES = [
+  ...['excavator', 'roller', 'crane'].flatMap((name) => ['awake', 'asleep'].map((state) => `${name}/${state}/00`)),
+  ...['empty-awake', 'empty-asleep', 'full-awake', 'full-asleep'].map((state) => `dump-truck/${state}/00`),
+  ...['shiba', 'pile', 'span', 'span-2', 'span-3', 'bone', 'shell', 'duck', 'clump'].map((name) => `${name}/idle/00`),
+];
+
+export function validateDigger(layout: ScreenLayout, atlas?: AtlasJsonLike): string[] {
+  const problems: string[] = [];
+  for (const name of DIGGER_TARGETS) {
+    if (!layout.anchors[name]) problems.push(`anchor "${name}": missing`);
+    const hull = layout.hits[name];
+    if (!hull || hull.length < 3) {
+      problems.push(`hit "${name}": needs at least three points`);
+      continue;
+    }
+    const width = minWidth(hull);
+    if (width < 110) problems.push(`hit "${name}": minimum width ${width.toFixed(1)} px is under 110`);
+  }
+  if (atlas) for (const frame of DIGGER_FRAMES) {
+    if (!trimmedSize(atlas, frame)) problems.push(`atlas "digger": frame "${frame}" is missing`);
+  }
+  return problems;
+}
+
 export function validateLionDance(layout: ScreenLayout, input: LionDanceRuleInput, atlas?: AtlasJsonLike): string[] {
   const problems = requiredIdProblems(layout, input.ids);
   const r = input.limits.rect;
@@ -3135,7 +3183,7 @@ export function mapRidesLimits(stations: readonly string[]): MapRidesLimits {
 export const MAP_RIDE_ANCHORS = [
   'train', 'plane', 'rocket', 'ga-tau', 'volcano', 'train-car-1', 'train-car-2', 'train-car-3',
   'rail-tunnel-in', 'rail-tunnel-out', 'rail-crossing-from', 'rail-crossing-to', 'rail-signal', 'crossing-near', 'crossing-far',
-  'lion-dance',
+  'lion-dance', ...BEACH_RIDE_IDS,
 ] as const;
 
 /**
@@ -3189,6 +3237,29 @@ export function validateMapRides(layout: ScreenLayout, limits: MapRidesLimits): 
       const d = polygonDistance(pa, ps);
       if (d < limits.targetGap) problems.push(`hits "${a}" and "${s}": ${d.toFixed(1)} px apart (min ${limits.targetGap})`);
     }
+  }
+  // The beach lies beyond the bottom dead-zone inset. The ride itself must still be reachable on the widest stage.
+  const beachPolys: [string, readonly Point[]][] = [];
+  for (const id of BEACH_RIDE_IDS) {
+    const at = layout.anchors[id];
+    const hit = layout.hits[id];
+    if (!hit || hit.length < MIN_HIT_POINTS) {
+      problems.push(`hit "${id}": missing or has fewer than 3 points (the beach rides)`);
+      continue;
+    }
+    if (at && (!inRect(at, limits.rect) || !pointInPolygon(at, hit))) problems.push(`anchor "${id}": must be inside the interactive rect and its hit`);
+    const width = minWidth(hit);
+    if (width < limits.targetMin) problems.push(`hit "${id}": minimum width ${width.toFixed(1)} px is under ${limits.targetMin}`);
+    if (hit.some((p) => p.x < 0 || p.x > layout.design.width || p.y < 0 || p.y > layout.design.height)) problems.push(`hit "${id}": leaves the design frame`);
+    if (limits.keepOut.some((box) => polygonDistance(hit, rectPoly(box)) === 0)) problems.push(`hit "${id}": reaches into a Home/Speaker keep-out zone`);
+    for (const [otherId, other] of [...polys, ...limits.stations.map((s) => [s, layout.hits[s]] as const)]) {
+      if (other && polygonDistance(hit, other) === 0) problems.push(`hit "${id}": overlaps hit "${otherId}"`);
+    }
+    for (const [otherId, other] of beachPolys) {
+      const gap = polygonDistance(hit, other);
+      if (gap < limits.targetGap) problems.push(`hits "${otherId}" and "${id}": ${gap.toFixed(1)} px apart (min ${limits.targetGap})`);
+    }
+    beachPolys.push([id, hit]);
   }
   const loop = layout.paths['plane-loop'];
   const loopUp = layout.paths['plane-loop-up'];

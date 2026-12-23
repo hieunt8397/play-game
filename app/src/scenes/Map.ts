@@ -61,7 +61,7 @@
 // Timing, routing and geometry are pure core code; this
 // scene only wires Phaser. The kart moves only in `update` (no timers or tweens), so a pause freezes it.
 import { Scene, type GameObjects, type Time } from 'phaser';
-import { ATLASES, BACKGROUNDS, MAP_AMBIENT, MAP_GUIDE, MAP_KART } from '../content/assets';
+import { ATLASES, BACKGROUNDS, isBeachRide, MAP_AMBIENT, MAP_GUIDE, MAP_KART, MAP_RIDES } from '../content/assets';
 import type { Point } from '../content/layout-types';
 import { isIslandGameId, isRideGameId, type GameId, type GameStartData, type RideGameId } from '../content/types';
 import { LAYOUTS } from '../content/layouts';
@@ -347,8 +347,8 @@ export class MapScene extends Scene {
 
     this.idle = createMapIdle({
       stations: plan.stations.map((s) => s.id),
-      // 2026-11-13: the rides are invited too (after the stations), never bounced as ambient.
-      awake: [...plan.stations.filter((s) => s.awake).map((s) => s.id), ...(this.rides ? RIDES.filter((r) => isGameId(r.id)).map((r) => r.id) : [])],
+      // Invite only registered rides that have a tap target on this map.
+      awake: [...plan.stations.filter((s) => s.awake).map((s) => s.id), ...RIDES.filter((r) => isGameId(r.id) && this.rides?.inviteHit(r.id)).map((r) => r.id)],
       timing: {
         ambientMinMs: Tokens.Timing.mapAmbientMinMs,
         ambientMaxMs: Tokens.Timing.mapAmbientMaxMs,
@@ -885,6 +885,7 @@ export class MapScene extends Scene {
     }
     setHomeTarget('island');
     const focus = this.rides?.focus(id) ?? LAYOUTS.map.anchors[id] ?? { x: Tokens.design.width / 2, y: Tokens.design.height / 2 };
+    if (isBeachRide(id)) audio.sfx(MAP_RIDES.beach[id].tapSfx);
     await enterStation(this, focus, this.reduced);
     if (!this.trip) return; // Map shut down meanwhile
     this.pendingRide = undefined;

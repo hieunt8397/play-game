@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AUDIO_CATALOG } from '../../src/content/audio-catalog.ts';
 import { VOICE_LINES, voiceHashPath, voicePath } from '../../src/content/voice-lines.ts';
 import { lineHash } from '../tts/line-hash.ts';
-import { ATLASES, BACKGROUNDS, LION_DANCE_PLATES, TOUCH_TALK_PLATES } from '../../src/content/assets.ts';
+import { ATLASES, BACKGROUNDS, DIGGER_PLATES, FIRE_TRUCK_PLATES, LION_DANCE_PLATES, TOUCH_TALK_PLATES } from '../../src/content/assets.ts';
 import { REQUIRED_FRAMES, dinoLayoutInfo, featureProblems, run, shadowCatalogueProblems } from './validate-content.ts';
 
 const dirs: string[] = [];
@@ -160,6 +160,15 @@ function goodTree(): string {
   for (const t of ld.textures) put(root, `assets/atlases/${t.image}`, pngHeader(2048, 2048));
   put(root, ATLASES['lion-dance'].json, JSON.stringify(ld));
   for (const plate of LION_DANCE_PLATES) put(root, BACKGROUNDS[`lion-dance-${plate}`].path, pngHeader(2048, 1536));
+  const digger = JSON.parse(readFileSync(join(APP, 'public', ATLASES.digger.json), 'utf8')) as MultiAtlas;
+  for (const page of digger.textures) put(root, `assets/atlases/${page.image}`, pngHeader(2048, 2048));
+  put(root, ATLASES.digger.json, JSON.stringify(digger));
+  for (const plate of DIGGER_PLATES) put(root, BACKGROUNDS[`digger-${plate}`].path, pngHeader(1024, 768));
+  const fire = ATLASES['fire-truck'];
+  const fireAtlas = JSON.parse(readFileSync(join(APP, 'public', fire.json), 'utf8')) as { meta: { size: { w: number; h: number } } };
+  put(root, fire.json, JSON.stringify(fireAtlas));
+  put(root, fire.png, pngHeader(fireAtlas.meta.size.w, fireAtlas.meta.size.h));
+  for (const plate of FIRE_TRUCK_PLATES) put(root, BACKGROUNDS[`fire-truck-${plate}`].path, pngHeader(1024, 768));
   return root;
 }
 
@@ -189,6 +198,8 @@ function layoutDir(): string {
   put(dir, 'train.layout.json', JSON.stringify(realLayout('train')));
   put(dir, 'rocket.layout.json', JSON.stringify(realLayout('rocket')));
   put(dir, 'lion-dance.layout.json', JSON.stringify(realLayout('lion-dance')));
+  put(dir, 'digger.layout.json', JSON.stringify(realLayout('digger')));
+  put(dir, 'fire-truck.layout.json', JSON.stringify(realLayout('fire-truck')));
   return dir;
 }
 

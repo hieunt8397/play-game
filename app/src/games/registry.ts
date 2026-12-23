@@ -8,9 +8,11 @@ import { AnimalPens } from './animal-pens/AnimalPens';
 import { Band } from './band/Band';
 import { Bedtime } from './bedtime/Bedtime';
 import { CarWash } from './car-wash/CarWash';
+import { Digger } from './digger/Digger';
 import { DinoPuzzle } from './dino-puzzle/DinoPuzzle';
 import { DressUp } from './dress-up/DressUp';
 import { Fishing } from './fishing/Fishing';
+import { FireTruck } from './fire-truck/FireTruck';
 import { Garden } from './garden/Garden';
 import { IceCream } from './ice-cream/IceCream';
 import { LionDance } from './lion-dance/LionDance';
@@ -63,6 +65,8 @@ export const SCENE_CLASSES: Readonly<Partial<Record<GameId, GameSceneClass>>> = 
   rocket: Rocket,
   // Múa lân (2026-11-30, spec-mua-lan): an island ride (the flying lion in the island sky).
   'lion-dance': LionDance,
+  digger: Digger,
+  'fire-truck': FireTruck,
 };
 
 function buildGames(): Partial<Record<GameId, GameEntry>> {

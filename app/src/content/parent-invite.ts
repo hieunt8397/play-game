@@ -29,4 +29,6 @@ export const PARENT_INVITE_LINES: Readonly<Record<GameId, readonly VoiceLineId[]
   train: ['vo.train.parent.1'],
   rocket: ['vo.rocket.parent.1'],
   'lion-dance': ['vo.lion-dance.parent.1'],
+  digger: ['vo.digger.parent.1'],
+  'fire-truck': ['vo.fire-truck.parent.1'],
 };

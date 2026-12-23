@@ -2,7 +2,7 @@
 // `npm run render -- <screen>` + `npm run atlas -- <screen>`; checked by `npm run check`.
 
 // Story 7.1: 'home' is the yard behind the island's home station (content/home.ts). Story 7.2: 'animal-pens', the yard's pen game. Story 7.3: 'band', the yard's stage game. Story 7.4: 'bedtime', the yard's bed game. Story 8.1: 'pet-clinic', the yard's clinic game. Story 8.2: 'dress-up', the yard's wardrobe game. 2026-10-30: 'garden', the yard's garden game (Trồng cây); 'car-wash', the yard's car-wash game (Rửa xe). 2026-11-11: 'plane', the yard's plane game (Phi công nhí). 2026-11-12: 'train', the yard's train game (Tàu hỏa chở bạn); 'rocket', the yard's rocket game (Tên lửa lên Mặt Trăng).
-export const SCREEN_IDS = ['map', 'ice-cream', 'pizza', 'dino-puzzle', 'shadow-match', 'race', 'fishing', 'touch-talk', 'home', 'animal-pens', 'band', 'bedtime', 'pet-clinic', 'dress-up', 'garden', 'car-wash', 'plane', 'train', 'rocket', 'lion-dance'] as const;
+export const SCREEN_IDS = ['map', 'ice-cream', 'pizza', 'dino-puzzle', 'shadow-match', 'race', 'fishing', 'touch-talk', 'home', 'animal-pens', 'band', 'bedtime', 'pet-clinic', 'dress-up', 'garden', 'car-wash', 'plane', 'train', 'rocket', 'lion-dance', 'digger', 'fire-truck'] as const;
 export type ScreenId = (typeof SCREEN_IDS)[number];
 
 export interface AtlasRef {
@@ -29,7 +29,7 @@ export interface BackgroundRef {
  * Story 3.3: screens whose atlas may span several pages (the dino frames cannot fit one 2048² page). Story 8.2: the
  * outfit overlays (11 items over every Shiba frame) push ice-cream and dress-up over one page.
  */
-export const ATLAS_MAX_PAGES: Readonly<Partial<Record<ScreenId, number>>> = { map: 3, 'dino-puzzle': 4, 'shadow-match': 3, 'touch-talk': 3, 'pet-clinic': 3, 'ice-cream': 3, 'dress-up': 2, garden: 3, 'car-wash': 4, plane: 3, train: 3, rocket: 4, 'lion-dance': 2 };
+export const ATLAS_MAX_PAGES: Readonly<Partial<Record<ScreenId, number>>> = { map: 3, 'dino-puzzle': 4, 'shadow-match': 3, 'touch-talk': 3, 'pet-clinic': 3, 'ice-cream': 3, 'dress-up': 2, garden: 3, 'car-wash': 4, plane: 3, train: 3, rocket: 4, 'lion-dance': 2, digger: 2 };
 
 /** The folder of every atlas (a multiatlas loads its pages from here). */
 export const ATLAS_DIR = 'assets/atlases/';
@@ -62,10 +62,18 @@ export type TouchTalkPlate = (typeof TOUCH_TALK_PLATES)[number];
  */
 export const LION_DANCE_PLATES = ['sky-day', 'sky-sunset', 'far', 'mid', 'floor', 'front'] as const;
 export type LionDancePlate = (typeof LION_DANCE_PLATES)[number];
-export const SCREEN_PLATES: Readonly<Partial<Record<ScreenId, readonly string[]>>> = { 'touch-talk': TOUCH_TALK_PLATES, 'lion-dance': LION_DANCE_PLATES };
-type PlatedScreen = 'touch-talk' | 'lion-dance';
+export const DIGGER_PLATES = ['site', 'road-flat'] as const;
+export type DiggerPlate = (typeof DIGGER_PLATES)[number];
+export const FIRE_TRUCK_PLATES = ['station-back', 'station-front', 'rescue', 'drive-sky', 'drive-town', 'drive-road', 'rainbow'] as const;
+export const FIRE_TRUCK_FRAMES = [
+  'truck/asleep/00', 'truck/awake/00', 'truck/ladder-1/00', 'truck/ladder-2/00', 'truck/ladder-3/00',
+  'shiba/idle/00', 'shiba/cheer/00', 'cat/idle/00', 'flame/1/00', 'flame/2/00', 'flame/3/00', 'flame/4/00',
+  'flame/5/00', 'flame/sneezing/00', 'bell/idle/00', 'neighbour/idle/00', 'car/idle/00', 'drop/idle/00', 'puff/idle/00',
+] as const;
+export const SCREEN_PLATES: Readonly<Partial<Record<ScreenId, readonly string[]>>> = { 'touch-talk': TOUCH_TALK_PLATES, 'lion-dance': LION_DANCE_PLATES, digger: DIGGER_PLATES, 'fire-truck': FIRE_TRUCK_PLATES };
+type PlatedScreen = 'touch-talk' | 'lion-dance' | 'digger' | 'fire-truck';
 /** A background id: a single-plate screen, or `<screen>-<plate>`. */
-export type BackgroundId = Exclude<ScreenId, PlatedScreen> | `touch-talk-${TouchTalkPlate}` | `lion-dance-${LionDancePlate}`;
+export type BackgroundId = Exclude<ScreenId, PlatedScreen> | `touch-talk-${TouchTalkPlate}` | `lion-dance-${LionDancePlate}` | `digger-${DiggerPlate}` | `fire-truck-${(typeof FIRE_TRUCK_PLATES)[number]}`;
 const plateBackground = (id: ScreenId, plate: string): BackgroundRef => ({ key: `bg.${id}.${plate}`, path: `assets/bg/${id}-${plate}.png` });
 
 export const ATLASES: Readonly<Record<ScreenId, AtlasRef>> = {
@@ -89,6 +97,8 @@ export const ATLASES: Readonly<Record<ScreenId, AtlasRef>> = {
   train: atlas('train'),
   rocket: atlas('rocket'),
   'lion-dance': atlas('lion-dance'),
+  digger: atlas('digger'),
+  'fire-truck': atlas('fire-truck'),
 };
 
 export const BACKGROUNDS: Readonly<Record<BackgroundId, BackgroundRef>> = {
@@ -122,6 +132,15 @@ export const BACKGROUNDS: Readonly<Record<BackgroundId, BackgroundRef>> = {
   'lion-dance-mid': plateBackground('lion-dance', 'mid'),
   'lion-dance-floor': plateBackground('lion-dance', 'floor'),
   'lion-dance-front': plateBackground('lion-dance', 'front'),
+  'digger-site': plateBackground('digger', 'site'),
+  'digger-road-flat': plateBackground('digger', 'road-flat'),
+  'fire-truck-station-back': plateBackground('fire-truck', 'station-back'),
+  'fire-truck-station-front': plateBackground('fire-truck', 'station-front'),
+  'fire-truck-rescue': plateBackground('fire-truck', 'rescue'),
+  'fire-truck-drive-sky': plateBackground('fire-truck', 'drive-sky'),
+  'fire-truck-drive-town': plateBackground('fire-truck', 'drive-town'),
+  'fire-truck-drive-road': plateBackground('fire-truck', 'drive-road'),
+  'fire-truck-rainbow': plateBackground('fire-truck', 'rainbow'),
 };
 
 /** Every background of a screen with its plate (undefined for a single-plate screen). */
@@ -205,7 +224,16 @@ export const MAP_RIDES = {
    * `hits['lion-dance']`): `frames` paddling poses facing screen right (fly-r) and left (fly-l).
    */
   lion: { sprite: 'lion-dance', frames: 4 },
+  beach: {
+    digger: { frames: 12, frameMs: 150, restMs: 900, tapSfx: 'sfx.digger.honk' },
+    'fire-truck': { frames: 8, frameMs: 175, restMs: 850, tapSfx: 'sfx.fire-truck.bell' },
+  },
 } as const;
+
+export type BeachRideId = keyof typeof MAP_RIDES.beach;
+export const BEACH_RIDE_IDS = Object.keys(MAP_RIDES.beach) as BeachRideId[];
+export const isBeachRide = (id: string): id is BeachRideId => Object.hasOwn(MAP_RIDES.beach, id);
+export const beachFrameName = (id: BeachRideId, frame: number): string => `${id}/idle/${String(frame).padStart(2, '0')}`;
 
 /** A heading frame of a ride sprite (`<sprite>/h<k>/00`). */
 export const headingFrameName = (sprite: string, k: number): string => `${sprite}/h${k}/00`;
@@ -223,6 +251,7 @@ export const MAP_RIDE_FRAMES: readonly string[] = [
   ...MAP_RIDES.crossings.flatMap((c) => [stateFrameName(c, 'up'), stateFrameName(c, 'down')]),
   stateFrameName(MAP_RIDES.volcano),
   ...(['r', 'l'] as const).flatMap((f) => Array.from({ length: MAP_RIDES.lion.frames }, (_v, k) => lionFrameName(f, k))),
+  ...BEACH_RIDE_IDS.flatMap((id) => Array.from({ length: MAP_RIDES.beach[id].frames }, (_v, k) => beachFrameName(id, k))),
 ];
 
 /** Story 5.6: every map atlas frame of MAP_AMBIENT. */

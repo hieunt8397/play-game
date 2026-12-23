@@ -163,10 +163,12 @@ describe('SnapshotPartials (compile-time)', () => {
       train: { friends: ['cat', 'pig', 'cow'], aboard: 2, dest: 'beach', surprise: 'bridge', tunnelLeg: 1 },
       rocket: { step: 'moon', colours: ['red', 'blue', 'white'], surprise: 'ufo', flag: true },
       'lion-dance': { energy: 12, phase: 'dance' },
+      digger: { v: 1, built: 1, surprise: 'shell', surpriseScoop: 1, move: null, queued: 0 },
+      'fire-truck': { version: 1, step: { phase: 'spray', elapsedMs: 0, nextShotAtMs: 0, aim: null, shots: [] }, flames: [{ slot: 0, face: 0, hits: 1 }] },
     };
     expect(isJsonOnly(touch)).toBe(true);
     expect(isJsonOnly(all)).toBe(true);
-    expect(Object.keys(all)).toHaveLength(18);
+    expect(Object.keys(all)).toHaveLength(20);
     expect(wrong.partial).toEqual({ placed: [] });
     expect(flavour.placed).toEqual(['banana']);
   });

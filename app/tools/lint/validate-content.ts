@@ -16,6 +16,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ATLASES, MAP_AMBIENT_ANCHORS, MAP_AMBIENT_FRAMES, MAP_GUIDE, MAP_RIDE_FRAMES, SCREEN_IDS, screenBackgrounds } from '../../src/content/assets.ts';
+import { FIRE_TRUCK_FRAMES } from '../../src/content/assets.ts';
+import { validateFireTruck } from '../layout/rules.ts';
 import { AUDIO_CATALOG } from '../../src/content/audio-catalog.ts';
 import { DECORATIONS } from '../../src/content/decorations.ts';
 import { GAME_ICONS } from '../../src/content/game-icons.ts';
@@ -75,6 +77,8 @@ import {
   validateRocket,
   lionDanceLimits,
   validateLionDance,
+  validateDigger,
+  DIGGER_FRAMES,
   validateShadowMatch,
   type AtlasJsonLike,
 } from '../layout/rules.ts';
@@ -148,6 +152,8 @@ export const REQUIRED_FRAMES: Readonly<Record<string, readonly string[]>> = {
   rocket: ROCKET_SCREEN.frames,
   // Múa lân (spec-mua-lan): the instruments (idle, struck), the lantern (off, on), the fallback lion's poses.
   'lion-dance': LION_DANCE_SCREEN.frames,
+  digger: DIGGER_FRAMES,
+  'fire-truck': FIRE_TRUCK_FRAMES,
 };
 
 function listFiles(dir: string): string[] {
@@ -233,6 +239,10 @@ export function layoutProblems(layoutDir: string, publicDir?: string): string[] 
       for (const p of validateTrain(layout, trainLimits(), readAtlas(publicDir, screen))) problems.push(`layout "${screen}": ${p}`);
     } else if (screen === 'lion-dance') {
       for (const p of validateLionDance(layout, lionDanceLimits(LION_DANCE_SCREEN, LION_INSTRUMENTS, LION_LANTERNS, LION_HIT, PEACH_HIT), readAtlas(publicDir, screen))) problems.push(`layout "${screen}": ${p}`);
+    } else if (screen === 'digger') {
+      for (const p of validateDigger(layout, readAtlas(publicDir, screen))) problems.push(`layout "${screen}": ${p}`);
+    } else if (screen === 'fire-truck') {
+      for (const p of validateFireTruck(layout, FIRE_TRUCK_FRAMES, readAtlas(publicDir, screen))) problems.push(`layout "${screen}": ${p}`);
     } else if (screen === 'rocket') {
       for (const p of validateRocket(layout, rocketLimits(), readAtlas(publicDir, screen))) problems.push(`layout "${screen}": ${p}`);
     } else if (screen === 'pet-clinic') {
@@ -270,10 +280,12 @@ export function dinoLayoutInfo(layoutDir: string = LAYOUT_DIR, publicDir: string
 
 /** Asset problems under `publicDir` (atlases, backgrounds, size caps). */
 export function assetProblems(publicDir: string): string[] {
-  const scale = RENDER_SCALE;
   return validateAssets({
     atlases: SCREEN_IDS.map((id) => ({ ...ATLASES[id], frames: REQUIRED_FRAMES[id] ?? [] })),
-    backgrounds: SCREEN_IDS.flatMap((id) => screenBackgrounds(id).map((b) => ({ ...b.ref, width: Tokens.design.width * scale, height: Tokens.design.height * scale }))),
+    backgrounds: SCREEN_IDS.flatMap((id) => {
+      const scale = id === 'digger' || id === 'fire-truck' ? 1 : RENDER_SCALE;
+      return screenBackgrounds(id).map((b) => ({ ...b.ref, width: Tokens.design.width * scale, height: Tokens.design.height * scale }));
+    }),
     files: listFiles(join(publicDir, 'assets')).map((f) => ({ path: relative(publicDir, f).split(sep).join('/'), bytes: statSync(f).size })),
     pngSize: (path) => {
       try {

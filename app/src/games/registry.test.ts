@@ -59,6 +59,8 @@ const { Plane } = await import('./plane/Plane');
 const { Train } = await import('./train/Train');
 const { Rocket } = await import('./rocket/Rocket');
 const { LionDance } = await import('./lion-dance/LionDance');
+const { Digger } = await import('./digger/Digger');
+const { FireTruck } = await import('./fire-truck/FireTruck');
 const { isIslandGameId } = await import('../content/types');
 const { Fishing } = await import('./fishing/Fishing');
 const { TouchTalk } = await import('./touch-talk/TouchTalk');
@@ -178,7 +180,7 @@ describe('games/registry', () => {
       expect((scene as unknown as { sys: { settings: { key: string } } }).sys.settings.key).toBe(id);
       expect(entry!.ladder).toBe(GAME_CONTENT[id as keyof typeof GAME_CONTENT]!.ladder);
     }
-    expect(GAME_SCENES).toEqual([IceCream, Pizza, Race, Fishing, TouchTalk, DinoPuzzle, ShadowMatch, AnimalPens, Band, Bedtime, PetClinic, DressUp, Garden, CarWash, Plane, Train, Rocket, LionDance]);
+    expect(GAME_SCENES).toEqual([IceCream, Pizza, Race, Fishing, TouchTalk, DinoPuzzle, ShadowMatch, AnimalPens, Band, Bedtime, PetClinic, DressUp, Garden, CarWash, Plane, Train, Rocket, LionDance, Digger, FireTruck]);
   });
 
   it('awake stations are exactly the registered island games', () => {
@@ -206,6 +208,10 @@ describe('games/registry', () => {
     expect(isIslandGameId('rocket')).toBe(false);
     expect(isGameId('lion-dance')).toBe(true);
     expect(isIslandGameId('lion-dance')).toBe(false);
+    expect(isGameId('digger')).toBe(true);
+    expect(isIslandGameId('digger')).toBe(false);
+    expect(isGameId('fire-truck')).toBe(true);
+    expect(isIslandGameId('fire-truck')).toBe(false);
     expect(STATIONS.find((s) => s.id === 'home')?.awake).toBe(true);
     expect(isGameId('home')).toBe(false);
     expect(isGameId('ice-cream')).toBe(true);

@@ -18,6 +18,8 @@ import { planeArgs } from './make-plane.ts';
 import { trainArgs } from './make-train.ts';
 import { rocketArgs } from './make-rocket.ts';
 import { lionArgs } from './make-lion-dance.ts';
+import { diggerArgs } from './make-digger.ts';
+import { fireTruckArgs } from './make-fire-truck.ts';
 
 /** Encoder settings shared by every file (Technical Decisions › Asset pipeline). */
 const ENCODE = ['-ac', '1', '-ar', '44100', '-c:a', 'aac', '-b:a', '64k'];
@@ -286,6 +288,10 @@ export function buildArgs(id: AudioId, outFile: string): string[] {
   // Múa lân đón Tết (2026-11-30, spec-mua-lan): the lion dance's own sounds (tools/audio/make-lion-dance.ts).
   const lion = lionArgs(id, outFile);
   if (lion) return lion;
+  const digger = diggerArgs(id, outFile);
+  if (digger) return digger;
+  const fireTruck = fireTruckArgs(id, outFile);
+  if (fireTruck) return fireTruck;
   switch (id) {
     case 'sfx.shell.pop':
       return ['-hide_banner', '-y', ...source(POP_EXPR, POP_SECONDS), '-af', POP_FILTER, ...ENCODE, outFile];

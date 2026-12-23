@@ -54,6 +54,39 @@ export const VOICE_DEFAULTS = {
 /** Voice scopes: the shell or a mini-game. */
 export type VoiceScope = 'shell' | GameId;
 
+export const DIGGER_VOICE_LINES = [
+  { id: 'vo.digger.prompt.dig', text: 'Xoài ơi, chạm | máy xúc nào!', keywordPauseMs: 300 },
+  { id: 'vo.digger.prompt.dump', text: 'Xoài ơi, chạm | xe ben nào!', keywordPauseMs: 300 },
+  { id: 'vo.digger.prompt.roll', text: 'Xoài ơi, chạm | xe lu nào!', keywordPauseMs: 300 },
+  { id: 'vo.digger.prompt.bridge', text: 'Xoài ơi, chạm | cần cẩu nào!', keywordPauseMs: 300 },
+  { id: 'vo.digger.name.excavator', text: 'Máy xúc.' },
+  { id: 'vo.digger.name.truck', text: 'Xe ben.' },
+  { id: 'vo.digger.name.roller', text: 'Xe lu.' },
+  { id: 'vo.digger.name.crane', text: 'Cần cẩu.' },
+  { id: 'vo.digger.name.bridge', text: 'Cây cầu.' },
+  { id: 'vo.digger.count.one', text: 'Một.' },
+  { id: 'vo.digger.count.two', text: 'Hai.' },
+  { id: 'vo.digger.count.three', text: 'Ba.' },
+] as const satisfies readonly VoiceLine[];
+
+export const FIRE_TRUCK_VOICE_LINES = [
+  { id: 'vo.fire-truck.safety', text: 'Thấy lửa, Xoài gọi người lớn nhé!' },
+  { id: 'vo.fire-truck.prompt.bell', text: 'Xoài ơi, rung | chuông nào!', keywordPauseMs: 300 },
+  { id: 'vo.fire-truck.prompt.spray', text: 'Xoài ơi, phun | nước nào!', keywordPauseMs: 300 },
+  { id: 'vo.fire-truck.prompt.ladder', text: 'Xoài ơi, nâng | thang nào!', keywordPauseMs: 300 },
+  { id: 'vo.fire-truck.name.bell', text: 'Chuông reo rồi!' },
+  { id: 'vo.fire-truck.name.truck', text: 'Xe cứu hỏa, số một một bốn!' },
+  { id: 'vo.fire-truck.name.hose', text: 'Đây là vòi nước!' },
+  { id: 'vo.fire-truck.name.ladder', text: 'Cái thang lên cao!' },
+  { id: 'vo.fire-truck.name.rainbow', text: 'Cầu vồng kìa!' },
+  { id: 'vo.fire-truck.count.5', text: 'Có năm đốm lửa.' },
+  { id: 'vo.fire-truck.count.4', text: 'Còn bốn đốm lửa.' },
+  { id: 'vo.fire-truck.count.3', text: 'Còn ba đốm lửa.' },
+  { id: 'vo.fire-truck.count.2', text: 'Còn hai đốm lửa.' },
+  { id: 'vo.fire-truck.count.1', text: 'Còn một đốm lửa.' },
+  { id: 'vo.fire-truck.count.0', text: 'Hết đốm lửa rồi!' },
+] as const satisfies readonly VoiceLine[];
+
 export const VOICE_LINES = [
   /** Island greeting: once per session on the first Map entry, with the guide Shiba's wave (Story 5.2). Not yet approved. */
   { id: 'vo.shell.greeting', text: 'Xoài ơi, chơi gì nào?' },
@@ -102,6 +135,10 @@ export const VOICE_LINES = [
   // Múa lân (2026-11-30, spec-mua-lan): the flying lion ride — its name (said on a tap) and its idle invitation.
   { id: 'vo.shell.station-name.lion-dance', text: 'Múa lân' },
   { id: 'vo.shell.invite.lion-dance', text: 'Xoài ơi, mình xem | múa lân nào!', keywordPauseMs: 300 },
+  { id: 'vo.shell.station-name.digger', text: 'Máy xúc' },
+  { id: 'vo.shell.station-name.fire-truck', text: 'Lính cứu hỏa' },
+  { id: 'vo.shell.invite.digger', text: 'Xoài ơi, mình lái | máy xúc nào!', keywordPauseMs: 300 },
+  { id: 'vo.shell.invite.fire-truck', text: 'Xoài ơi, mình làm | lính cứu hỏa nào!', keywordPauseMs: 300 },
   // Tiệm kem (Story 1.8; 5.2): the single-flavour ask names Xoài — "Xoài ơi, kem … nào!" (+ its colour word: hồng, trắng, xanh); the
   // retry after a wrong scoop. "sô-cô-la" counts as 3 words, so its lines carry no colour word.
   // Played only through core/hint-director. Not yet approved.
@@ -527,6 +564,10 @@ export const VOICE_LINES = [
   { id: 'vo.lion-dance.name.firework', text: 'Pháo hoa!' },
   { id: 'vo.lion-dance.name.peach', text: 'Hoa đào!' },
   { id: 'vo.lion-dance.parent.1', text: 'Bố mẹ gõ chiêng | cùng Xoài nhé!', keywordPauseMs: 300 },
+  ...DIGGER_VOICE_LINES,
+  { id: 'vo.digger.parent.1', text: 'Bố mẹ bóp còi cùng Xoài nhé!' },
+  ...FIRE_TRUCK_VOICE_LINES,
+  { id: 'vo.fire-truck.parent.1', text: 'Bố mẹ kêu í o cùng Xoài nhé!' },
 ] as const satisfies readonly VoiceLine[];
 
 export type VoiceLineId = (typeof VOICE_LINES)[number]['id'];

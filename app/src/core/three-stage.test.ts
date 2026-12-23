@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import type { Scene } from 'phaser';
-import { PerspectiveCamera, Skeleton, Vector3, type DirectionalLight, type Object3D } from 'three';
+import { ACESFilmicToneMapping, PerspectiveCamera, Skeleton, Vector3, type DirectionalLight, type Object3D } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   LION_SPRINGS,
@@ -314,6 +314,12 @@ describe('createThreeStage (runtime, faked WebGL)', () => {
 
   const lastRenderer = (): FakeRenderer => fakes.renderers.at(-1) as FakeRenderer;
   const make = async (scene: Scene) => (await createThreeStage(scene, new ArrayBuffer(8), { camera: CAM }))!;
+
+  it('keeps the lion renderer on ACES at exposure 0.9', async () => {
+    const stage = await make(stubScene().scene);
+    expect(lastRenderer()).toMatchObject({ toneMapping: ACESFilmicToneMapping, toneMappingExposure: 0.9 });
+    stage.dispose();
+  });
 
   it('(a) a renderer that throws resolves to null with a console.warn', async () => {
     fakes.fail = true;

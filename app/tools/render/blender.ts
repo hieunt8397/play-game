@@ -52,6 +52,8 @@ export const SCREENS: Readonly<Record<string, ScreenSpec>> = {
   rocket: { source: 'art/src/map-v3.blend', builder: 'build_rocket.py' },
   // 2026-11-30 (spec-mua-lan): the Múa lân courtyard (the builder starts from an empty file; the source only satisfies the runner).
   'lion-dance': { source: 'art/src/map-v3.blend', builder: 'build_lion_dance.py' },
+  digger: { source: 'art/src/map-v3.blend', builder: 'build_digger.py' },
+  'fire-truck': { source: '', builder: 'build_fire_truck.py' },
 };
 
 /** Throws listing the known screens when `screen` is not one. */

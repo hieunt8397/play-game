@@ -37,3 +37,17 @@ describe('validateMapRides › the flying lion (spec-mua-lan)', () => {
     expect(problems).toContain('hit "lion-dance": overlaps hit "touch-talk" at its rest spot');
   });
 });
+
+describe('validateMapRides › the beach rides', () => {
+  it('rejects a narrow digger hull and a truck hull that intrudes on Ga tàu', () => {
+    const digger = LAYOUT.anchors.digger!;
+    const hits = {
+      ...LAYOUT.hits,
+      digger: LAYOUT.hits.digger!.map((point) => ({ ...point, x: (point.x + digger.x) / 2 })),
+      'fire-truck': LAYOUT.hits['fire-truck']!.map((point) => ({ ...point, x: point.x - 40 })),
+    };
+    const problems = validateMapRides({ ...LAYOUT, hits }, LIMITS);
+    expect(problems).toContain(`hit "digger": minimum width 74.0 px is under ${LIMITS.targetMin}`);
+    expect(problems).toContain('hit "fire-truck": overlaps hit "ga-tau"');
+  });
+});

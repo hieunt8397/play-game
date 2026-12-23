@@ -249,7 +249,8 @@ export const NAME_INTENTS: readonly string[] = ['greeting', 'invite', 'ask', 'pr
 // 2026-11-12 (Tên lửa lên Mặt Trăng, spec-ten-lua): "Trái Đất, nhà của Xoài!" names the Earth as the child's home (a place), like "Nhà Xoài".
 // 2026-11-30 (Múa lân, spec-mua-lan): the parent invitation "Bố mẹ gõ chiêng cùng Xoài nhé!" is the spec's own text (an invitation to
 // play together, never praise); only this exact id is exempt.
-export const NAME_PLACE_LINES: readonly string[] = ['vo.shell.station-name.home', 'vo.rocket.earth', 'vo.lion-dance.parent.1'];
+// 2026-12-23 (spec-may-xuc, spec-linh-cuu-hoa): two parent invitations, and the safety line the spec prescribes word for word.
+export const NAME_PLACE_LINES: readonly string[] = ['vo.shell.station-name.home', 'vo.rocket.earth', 'vo.lion-dance.parent.1', 'vo.digger.parent.1', 'vo.fire-truck.parent.1', 'vo.fire-truck.safety'];
 
 /**
  * Story 5.3 (NFR15): the "câu yêu cầu" intents — the hint system's prompt and retry families — whose

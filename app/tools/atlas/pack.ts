@@ -11,6 +11,8 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { ATLASES, ATLAS_MAX_PAGES, FRAME_NAME, SCREEN_IDS, atlasPagePng, screenBackgrounds, type ScreenId } from '../../src/content/assets.ts';
+import { FIRE_TRUCK_FRAMES } from '../../src/content/assets.ts';
+import { validateFireTruck } from '../layout/rules.ts';
 import { BAY_ANCHORS, DROP_ORDER, PIECES, SPECIES, screen as dinoScreen } from '../../src/content/games/dino-puzzle.ts';
 import { GAME_ICONS } from '../../src/content/game-icons.ts';
 import { Tokens } from '../../src/core/tokens.ts';
@@ -64,6 +66,7 @@ import {
   validateRocket,
   lionDanceLimits,
   validateLionDance,
+  validateDigger,
   type AtlasJsonLike,
 } from '../layout/rules.ts';
 import { INSTRUMENT_IDS as LION_INSTRUMENTS, LANTERN_IDS as LION_LANTERNS, LION_DANCE_SCREEN, LION_HIT, PEACH_HIT } from '../../src/content/games/lion-dance.ts';
@@ -130,6 +133,8 @@ export const ATLAS_RULES: Readonly<Partial<Record<ScreenId, (layout: ScreenLayou
   rocket: (layout, atlas) => validateRocket(layout, rocketLimits(), atlas),
   // Múa lân (spec-mua-lan): every frame, the instruments' sizes, every tap area.
   'lion-dance': (layout, atlas) => validateLionDance(layout, lionDanceLimits(LION_DANCE_SCREEN, LION_INSTRUMENTS, LION_LANTERNS, LION_HIT, PEACH_HIT), atlas),
+  digger: validateDigger,
+  'fire-truck': (layout, atlas) => validateFireTruck(layout, FIRE_TRUCK_FRAMES, atlas),
 };
 
 /** PNG zlib level of the shipped background. */

@@ -38,8 +38,10 @@
 #                                   [x, y, depth]; x/y from the top-left, y down; depth <= 0 is
 #                                   behind the camera. tools/layout/to-layout.ts checks everything.
 import json
+import math
 import os
 import sys
+from array import array
 
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
@@ -166,11 +168,43 @@ def project_layout(scene, depsgraph):
     return objects
 
 
-def render_to(scene, path):
+def add_contact_shadow(path, ellipse):
+    """Composite a smooth ground ellipse behind a transparent sprite, without stochastic alpha."""
+    image = bpy.data.images.load(path, check_existing=False)
+    try:
+        width, height = image.size
+        center_x, center_y, radius_x, radius_y = ellipse
+        center_x, center_y = center_x * width, (1 - center_y) * height
+        radius_x, radius_y = radius_x * width, radius_y * height
+        pixels = array('f', [0]) * (width * height * 4)
+        image.pixels.foreach_get(pixels)
+        for row in range(max(0, math.floor(center_y - radius_y)), min(height, math.ceil(center_y + radius_y))):
+            dy = ((row + .5 - center_y) / radius_y) ** 2
+            for col in range(max(0, math.floor(center_x - radius_x)), min(width, math.ceil(center_x + radius_x))):
+                distance = dy + ((col + .5 - center_x) / radius_x) ** 2
+                if distance >= 1:
+                    continue
+                index = (row * width + col) * 4
+                alpha = pixels[index + 3]
+                weight = .31 * (1 - distance) ** 3 * (1 - alpha)
+                if weight <= 0:
+                    continue
+                for channel, tint in enumerate((.24, .17, .10)):
+                    pixels[index + channel] = (pixels[index + channel] * alpha + tint * weight) / (alpha + weight)
+                pixels[index + 3] = alpha + weight
+        image.pixels.foreach_set(pixels)
+        image.save()
+    finally:
+        bpy.data.images.remove(image)
+
+
+def render_to(scene, path, shadow=None):
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
     if not os.path.isfile(path):
         fail(f'render did not write {path}')
+    if shadow is not None:
+        add_contact_shadow(path, shadow)
 
 
 def main():
@@ -243,6 +277,7 @@ def main():
     for c in sprites:
         name = c.name[len('sprite.'):]
         holdout = holdout_of(c)
+        shadow = c.get('contact_shadow')
         saved = [(o, o.hide_render, o.is_holdout) for o in scene.objects]
         # Story 8.2: the objects of the listed sprites cut this one (holdouts) instead of being hidden.
         cutters = set()
@@ -272,7 +307,7 @@ def main():
                 hidden = [(o, o.hide_render) for other, objs in members.items() if other != k.name for o in objs]
                 for o, _hide in hidden:
                     o.hide_render = True
-                render_to(scene, os.path.join(out, 'frames', name, state, '00.png'))
+                render_to(scene, os.path.join(out, 'frames', name, state, '00.png'), shadow)
                 raw['frames'].append(f'{name}/{state}/00')
                 for o, hide in hidden:
                     o.hide_render = hide
@@ -281,7 +316,7 @@ def main():
                 for n, f in enumerate(timeline):
                     scene.frame_set(int(f))
                     frame = f'{name}/{state}/{n:02d}'
-                    render_to(scene, os.path.join(out, 'frames', name, state, f'{n:02d}.png'))
+                    render_to(scene, os.path.join(out, 'frames', name, state, f'{n:02d}.png'), shadow)
                     raw['frames'].append(frame)
         scene.frame_set(PLATE_FRAME)
         for o, hide, hold in saved:
@@ -294,4 +329,5 @@ def main():
     print(f'render_screen: wrote {len(raw["frames"])} frames and {len(raw["objects"])} layout objects')
 
 
-main()
+if __name__ == '__main__':
+    main()
