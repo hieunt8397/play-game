@@ -98,6 +98,8 @@ Paths are under `app/` unless noted.
 
 - 2026-12-23, parent decision: "xong thì commit và push luôn nhá, t duyệt trên ipad". The approval of still pictures before modelling and code is waived; the coordinator checks the pictures, and the parent judges the finished games on the iPad. The sounds were approved by the parent on the same day ("duyệt hết").
 
+- 2026-12-24, parent review on the iPad: "ở trò máy xúc t vẫn thấy xe lu đang đi đè lên xe khác". The roller started its first pass at the left end of the road, through the parked excavator (2.2 m overlap). Now the excavator drives out on the left during the dump and comes back for the convoy, the truck parks in the front left corner, and the roller has the road to itself. The dump lasts 4.6 s and a pass 2 s, so these drives are not rushed. A test checks that no two machines overlap from the dump to the reset.
+
 ## Review Triage Log
 
 Iteration 0, 2026-12-23, three Codex sol reviewers that did not write the code.

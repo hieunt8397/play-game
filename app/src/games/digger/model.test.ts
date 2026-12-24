@@ -194,7 +194,7 @@ describe('digger show', () => {
     expect(controller.tap('crane')).toBe('wiggle');
     controller.tap('roller');
     expect(view.move.mock.lastCall![0]).toMatchObject({ name: 'dump', progress: 0, speed: 2 });
-    controller.update(DIGGER_MOVE_MS.dump / 2 + 320);
+    controller.update(DIGGER_MOVE_MS.dump / 2 + DIGGER_MOVE_MS.roll * 0.2);
     expect(controller.state).toMatchObject({ step: 'roll', dumped: true, queued: 0, passes: 0 });
     expect(view.move.mock.lastCall![0]).toMatchObject({ name: 'roll', progress: 0.2, speed: 1 });
   });

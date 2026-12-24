@@ -143,7 +143,12 @@ export function createMotion(places: Places, deck?: { left: number; right: numbe
   };
   const dumpFrom = where('truck_loading', home.truck);
   const dumpAt = where('truck_dump', home.truck);
-  const dumpPark = where('truck_parked', dumpFrom);
+  const truckAway = path(dumpAt, V.dump.truckAway);
+  const dumpPark = { ...where('truck_parked', dumpFrom) };
+  truckAway.drive(dumpPark, 1);
+  const excavatorAway = path(home.excavator, V.dump.excavatorAway);
+  const excavatorGone = { ...home.excavator };
+  excavatorAway.drive(excavatorGone, 1);
   const rollFrom = where('roller_start', home.roller);
   const rollEnd = where('roller_end', home.roller);
   const rollPark = where('roller_parked', home.roller);
@@ -158,7 +163,7 @@ export function createMotion(places: Places, deck?: { left: number; right: numbe
   const finished = laid.map((key, index) => where(key, home[spanIds[index]!]));
   const routes = convoyIds.map((keys, index) => {
     const id = DIGGER_MACHINES[index]!;
-    const rest = id === 'truck' ? dumpPark : id === 'roller' ? rollEnd : id === 'crane' ? craneWorking : home[id];
+    const rest = id === 'excavator' ? excavatorGone : id === 'truck' ? dumpPark : id === 'roller' ? rollEnd : id === 'crane' ? craneWorking : home[id];
     const { start, end, paths } = V.lineup[id];
     const lineup = path(rest, paths);
     const homecoming = id === 'truck' ? dumpFrom : id === 'roller' ? rollPark : home[id];
@@ -179,9 +184,10 @@ export function createMotion(places: Places, deck?: { left: number; right: numbe
     for (const id of actorIds) { place(at[id], home[id]); visible[id] = true; }
     wheel.excavator = wheel.truck = wheel.roller = wheel.crane = 0;
     place(at.truck, site.dumped ? dumpPark : dumpFrom);
+    if (site.dumped) place(at.excavator, excavatorGone);
     place(at.roller, site.passes === 0 ? rollPark : rollSegments[site.passes]!);
     if (site.spans > 0) place(at.crane, craneWorking);
-    setPose(arm, ARM.rest);
+    setPose(arm, site.dumped && name !== 'reset' ? ARM.convoy : ARM.rest);
     setPose(crane, CRANE.rest);
     frame.bed = frame.bedSlide = frame.spring = frame.bucketLoad = frame.bucketShake = frame.slingT = frame.slingSwing = 0;
     frame.bedLoad = site.dumped ? 0 : site.scoops;
@@ -228,13 +234,18 @@ export function createMotion(places: Places, deck?: { left: number; right: numbe
         break;
       }
       case 'dump': {
-        const { pull, tip, empty, down } = V.dump;
+        const { pull, tip, empty, down, fold, gone } = V.dump;
         if (t < pull) travel('truck', dumpFrom, dumpAt, eased(t, 0, pull));
         else if (t < down) travel('truck', dumpFrom, dumpAt, 1);
         else {
-          travel('truck', dumpAt, dumpPark, eased(t, down, 1));
-          wheel.truck += Math.hypot(dumpAt.x - dumpFrom.x, dumpAt.y - dumpFrom.y) / V.rest.wheelRadius;
+          const share = eased(t, down, 1);
+          place(at.truck, dumpAt, dumpPark, share);
+          truckAway.drive(at.truck, share);
+          wheel.truck = (Math.hypot(dumpAt.x - dumpFrom.x, dumpAt.y - dumpFrom.y) + truckAway.distance * share) / V.rest.wheelRadius;
         }
+        cross(arm, ARM.rest, ARM.convoy, t, 0, fold);
+        excavatorAway.drive(at.excavator, eased(t, 0, gone));
+        wheel.excavator = excavatorAway.distance * eased(t, 0, gone) / V.rest.wheelRadius;
         frame.bed = eased(t, pull, tip) * (1 - eased(t, empty, down));
         frame.hole = eased(t, V.dump.fillStart, empty);
         const drain = range(t, DIGGER_CUES.dumpDrop, empty);
@@ -282,7 +293,6 @@ export function createMotion(places: Places, deck?: { left: number; right: numbe
         const { gather, end, bridgeRamp } = V.convoy;
         const approach = eased(t, 0, gather);
         const crossed = V.convoy.distance * eased(t, gather, end);
-        cross(arm, ARM.rest, ARM.convoy, t, 0, gather);
         cross(crane, CRANE.rest, CRANE.convoy, t, 0, gather);
         place(at.shiba, home.shiba, shibaConvoy, approach);
         for (let index = 0; index < DIGGER_MACHINES.length; index++) {

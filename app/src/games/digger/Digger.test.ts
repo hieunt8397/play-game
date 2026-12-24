@@ -210,7 +210,7 @@ describe('Digger scene', () => {
     expect(frame().bedLoad).toBe(3);
     expect(frame().visible.pile).toBe(false);
     fake.emissions.length = 0;
-    tap(350); play(scene, 1300);
+    tap(350); play(scene, DIGGER_MOVE_MS.dump * V.dump.slide - 100);
     expect(frame().bedLoad).toBe(3);
     expect(fake.emissions).toHaveLength(0);
     play(scene, 850);
@@ -225,12 +225,13 @@ describe('Digger scene', () => {
     expect(frame().spring).toBeGreaterThan(0);
     expect(frame().bedLoad).toBe(0);
     expect(frame().hole).toBe(1);
-    play(scene, 600);
+    play(scene, DIGGER_MOVE_MS.dump / 2);
     for (let i = 0; i < 3; i++) {
       tap(470); play(scene, 850);
       expect(frame().roadAtDrum).toBe(true);
+      expect(frame().at.excavator.x).toBeLessThan(diggerArt.places.excavator!.x);
       expect(fake.render.point).toHaveBeenCalledWith('drum', expect.any(Array));
-      play(scene, 750);
+      play(scene, DIGGER_MOVE_MS.roll - 850);
     }
     expect(frame().road).toBe(1);
     for (let i = 0; i < 3; i++) {
@@ -299,6 +300,53 @@ describe('Digger scene', () => {
 });
 
 describe('authored motion', () => {
+  it('never drives one machine into another, and keeps the road to the roller alone', () => {
+    // Half width, reach behind and reach ahead of each chassis on the ground, in metres at scale 1.
+    const size = { excavator: [1.15, 1.14, 1.14], truck: [1.09, 1.91, 1.95], roller: [1.08, 1.38, 1.55], crane: [1.13, 1.9, 1.98] } as const;
+    const motion = createMotion(diggerArt.places, diggerArt.deck);
+    const outline = (id: keyof typeof size, { x, y, yaw, scale }: { x: number; y: number; yaw: number; scale: number }) => {
+      const [half, back, front] = size[id];
+      return [[-half, -back], [half, -back], [half, front], [-half, front]].map(([side, ahead]) => [
+        x + scale * (side! * Math.cos(yaw) + ahead! * Math.sin(yaw)), y + scale * (side! * Math.sin(yaw) - ahead! * Math.cos(yaw))] as const);
+    };
+    type Outline = ReturnType<typeof outline>;
+    /** Separating axis test: how far two outlines reach into each other; negative is a gap. */
+    const overlap = (one: Outline, two: Outline): number => Math.min(...[one, two].flatMap((box) => [0, 1].map((edge) => {
+      const ax = box[edge + 1]![0] - box[edge]![0], ay = box[edge + 1]![1] - box[edge]![1];
+      const along = (points: Outline) => points.map(([x, y]) => (x * ax + y * ay) / Math.hypot(ax, ay));
+      const a = along(one), b = along(two);
+      return Math.min(Math.max(...a), Math.max(...b)) - Math.max(Math.min(...a), Math.min(...b));
+    })));
+    const dumped = { scoops: 3, dumped: true } as const;
+    const show: [DiggerMove['name'], number, DiggerSite][] = [
+      ['dump', 1, site({ step: 'dump', scoops: 3 })],
+      ...[1, 2, 3].map((number): [DiggerMove['name'], number, DiggerSite] => ['roll', number, site({ step: 'roll', ...dumped, passes: number - 1 })]),
+      ['span', 1, site({ step: 'bridge', ...dumped, passes: 3 })],
+      ['convoy', 1, site({ step: 'convoy', ...dumped, passes: 3, spans: 3 })],
+      ['reset', 1, site({ step: 'reset', ...dumped, passes: 3, spans: 3 })],
+    ];
+    for (const [name, number, state] of show) {
+      for (let share = 0; share <= 1; share += .01) {
+        const { at, visible } = motion.sample(state, move(name, share, number));
+        const seen = DIGGER_MACHINES.filter((id) => visible[id]).map((id) => [id, outline(id, at[id])] as const);
+        for (const [index, [id, one]] of seen.entries()) for (const [other, two] of seen.slice(index + 1)) {
+          expect(overlap(one, two), `${id} and ${other} during ${name} ${number} at ${share.toFixed(2)}`).toBeLessThan(.02);
+        }
+      }
+    }
+  });
+
+  it('leaves the pit without a jump: the dump ends where the rolling starts', () => {
+    const motion = createMotion(diggerArt.places, diggerArt.deck);
+    const { at, arm } = structuredClone(motion.sample(site({ step: 'dump', scoops: 3 }), move('dump', 1)));
+    const next = motion.sample(site({ step: 'roll', scoops: 3, dumped: true }), undefined);
+    for (const id of ['excavator', 'truck', 'roller'] as const) {
+      for (const key of ['x', 'y', 'yaw', 'scale'] as const) expect(next.at[id][key], `${id} ${key}`).toBeCloseTo(at[id][key], 6);
+    }
+    expect(arm.to).toBe('excavator.convoy');
+    expect(next.arm.from).toBe('excavator.convoy');
+  });
+
   it('starts reset at the final convoy position for Shiba and eases him home', () => {
     const motion = createMotion(diggerArt.places);
     const finale = site({ step: 'convoy', scoops: 3, dumped: true, passes: 3, spans: 3 });

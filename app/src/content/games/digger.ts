@@ -6,8 +6,8 @@ export const DIGGER_LINES = Object.fromEntries(
   DIGGER_VOICE_LINES.map(({ id, text }) => [id, text.replace(/\s*\|\s*/g, ' ')]),
 ) as Readonly<Record<(typeof DIGGER_VOICE_LINES)[number]['id'], string>>;
 
-export const DIGGER_MOVE_MS = { scoop: 2400, dump: 3400, roll: 1600, span: 2600, convoy: 10800, reset: 2450 } as const;
-export const DIGGER_CUES = { reveal: 0.28, drop: 0.65, dumpDrop: 0.43, clack: 0.87, horns: [0.105, 0.145, 0.184, 0.222] } as const;
+export const DIGGER_MOVE_MS = { scoop: 2400, dump: 4600, roll: 2000, span: 2600, convoy: 10800, reset: 2450 } as const;
+export const DIGGER_CUES = { reveal: 0.28, drop: 0.65, dumpDrop: 0.318, clack: 0.87, horns: [0.105, 0.145, 0.184, 0.222] } as const;
 export const DIGGER_CLUMPS = { scoop: { reduced: 5, normal: 18 }, dump: { reduced: 8, normal: 52 } } as const;
 export const DIGGER_HINT_MAX = 2;
 export const DIGGER_COUNTS = ['vo.digger.count.one', 'vo.digger.count.two', 'vo.digger.count.three'] as const;
@@ -49,21 +49,25 @@ export const DIGGER_VIS = {
   depth: { site: 1, fill: 1.5, road: 2, deck: 2.5, hint: 2.7, actors: 3, effects: 8 },
   hit: { size: 110, pointers: 5, pad: 10 },
   scoop: { dip: .27, curl: .38, lift: .49, swing: .61, open: .83, settle: .88, shake: .09, shakes: 2, crumbs: [.45, .51, .57], land: .78, dipEnd: .94, spring: .095 },
-  dump: { pull: .27, tip: .48, slide: .41, empty: .79, down: .89, gateAngle: .86, fillRise: .6, parkY: -3.9, loadSlide: .78, loadLift: .36, loadHeight: 1.25, spring: .14, springEnd: .91, fillStart: .53 },
-  roll: { go: .16, firstApproach: .41, end: .9, drumRadius: .59, drumOffset: .96, revealFloor: .06, revealFinal: .8, fillFlatten: .16 },
+  dump: {
+    pull: .2, tip: .355, slide: .303, empty: .584, down: .658, gateAngle: .86, fillRise: .6, loadSlide: .78, loadLift: .36, loadHeight: 1.25, spring: .14, springEnd: .673, fillStart: .392,
+    // Both leave the road before the roller needs it: the excavator drives out on the left, the truck parks in front.
+    fold: .1, gone: .62, excavatorAway: [[-5.6, 1.2, -8.5, 2.7, -11.5, 2.7]], parkScale: .85, truckAway: [[-4.9, -.9, -6.1, -5.1, -4.2, -6]],
+  },
+  roll: { startX: -6.4, go: .16, firstApproach: .41, end: .9, drumRadius: .59, drumOffset: .96, revealFloor: .06, revealFinal: .8, fillFlatten: .16 },
   span: { pick: .23, lift: .39, swing: .70, sway: .042, cycles: 2 },
   convoy: { gather: .246, end: .99, bridgeRamp: .52, distance: 23.6, deckLane: .85, laneY: -.12, routeSampleCount: 32, turnIn: .16 },
   lineup: {
-    roller: { start: 0, end: .97, paths: [[-.85, 1.05, -2.05, 3.37, -2.8, 2.98], [-3.55, 2.59, -2.05, -.1, -.33, -.12]] },
+    roller: { start: 0, end: .97, paths: [[-.85, 1.35, -2.05, 3.77, -2.8, 3.38], [-3.55, 2.99, -2.05, -.1, -.33, -.12]] },
     truck: { start: .09, end: .96, paths: [[-5.65, -5.1, -6.7, -3.48, -4.18, -3.18]] },
-    excavator: { start: .05, end: 1, paths: [[-5.1, 3.6, -10.9, 3.42, -8.03, 2.72]] },
+    excavator: { start: .05, end: 1, paths: [[-10.5, 2.72, -9.4, 2.72, -8.03, 2.72]] },
     crane: { start: 0, end: 1, paths: [[6.03, -.12, 4.31, -.12, 2.92, -.12], [0.34, -.12, -5.12, -.44, -9.1, -.44], [-12.02, -.44, -13.0, -2.9, -11.88, -2.9]] },
     merge: { roller: 1, truck: 4.85, excavator: 6.2, crane: 7.8 },
   },
   reset: {
     climb: .31, popEnd: .79, pop: .34, control: 2.9, actorSlide: 10, incomingY: { excavator: 2.67, truck: -5.7, roller: 4.7, crane: 6.9 },
-    truckTurns: [[-9.4, -5.7, -4.4, -6.2, -2.57, -4.97], [-.74, -3.74, -1.1, -.19, -1.9, .11]],
-    truckTurnOut: [-2.24, .24], stagger: .075, first: .1, exitTail: 3,
+    truckTurns: [[-9.4, -5.7, -4.4, -6.2, -2.57, -4.97], [-1.0, -3.74, -1.0, -.19, -1.75, .11]],
+    truckTurnOut: [-2.0, .19], stagger: .075, first: .1, exitTail: 3,
   },
   idle: { breathe: .009, bounce: .035, paw: .37, look: .11, lidShare: .065, rngSlot: 1 },
   surprise: { jump: .65, fromScale: .16, overshoot: .18, flight: .24 },
